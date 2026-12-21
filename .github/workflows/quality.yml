@@ -1,0 +1,81 @@
+name: Daily calculation quality
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'arena/**']
+  schedule:
+    # 03:00 UTC = 08:30 India Standard Time. Scheduled runs use the default branch.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calculation-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: UTC
+    steps:
+      - name: Check out code without retained credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        id: types
+        run: |
+          mkdir -p .quality
+          set -o pipefail
+          npm run lint 2>&1 | tee .quality/types.log
+      - name: Verify calculation and workflow regression suites
+        id: tests
+        if: ${{ !cancelled() && steps.types.outcome != 'skipped' }}
+        run: |
+          mkdir -p .quality
+          set -o pipefail
+          npm run verify 2>&1 | tee .quality/verification.log
+      - name: Build production assets
+        id: build
+        if: ${{ !cancelled() && steps.types.outcome != 'skipped' }}
+        run: |
+          mkdir -p .quality
+          set -o pipefail
+          npm run build 2>&1 | tee .quality/build.log
+      - name: Publish factual check summary
+        if: always()
+        env:
+          TYPES_RESULT: ${{ steps.types.outcome }}
+          TESTS_RESULT: ${{ steps.tests.outcome }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+        run: |
+          {
+            echo '## Calculation quality checks'
+            printf '| Gate | Result |\n| --- | --- |\n'
+            printf '| Type check | %s |\n' "$TYPES_RESULT"
+            printf '| Regression suites | %s |\n' "$TESTS_RESULT"
+            printf '| Production build | %s |\n' "$BUILD_RESULT"
+            echo ''
+            echo 'These gates check functional consistency, not predictive validity or competitor superiority.'
+            echo 'This workflow does not modify rules, collect birth profiles, or deploy code.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain quality diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculation-quality-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .quality/*.log
+          if-no-files-found: ignore
+          retention-days: 14

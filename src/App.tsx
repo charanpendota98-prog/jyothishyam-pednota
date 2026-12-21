@@ -1,3 +1,6 @@
+import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
+import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
+import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
 import {
@@ -74,6 +77,8 @@ import {
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
+  | 'birth_details'
+  | 'technical_book'
   | 'premium'
   | 'studio'
   | 'jathaka_book'
@@ -164,7 +169,7 @@ const INITIAL_PROFILES: BirthInput[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('premium');
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(CUSTOMER_WORKSPACES[0]);
   const [lang, setLang] = useState<AppLanguage>('te');
   const [tradition, setTradition] = useState<ZodiacTradition>('vedic');
   // Default to South Indian (Telugu tradition) Kundali chart
@@ -344,6 +349,8 @@ export default function App() {
     labelEn: string;
     icon: React.ReactNode;
   }[] = [
+    { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-4 h-4" /> },
+    { id: 'technical_book', labelTe: 'విస్తృత గణన వివరాలు (నిపుణుల కోసం)', shortTe: 'విస్తృత గణనలు', labelEn: 'Detailed calculation reference', icon: <Layers className="w-4 h-4" /> },
     {
       id: 'premium',
       labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
@@ -360,9 +367,9 @@ export default function App() {
     },
     {
       id: 'jathaka_book',
-      labelTe: `పూర్తి జాతక మహాగ్రంథం (${JATHAKAM_SECTION_COUNT} అధ్యాయాలు)`,
+      labelTe: 'పూర్తి జాతకం',
       shortTe: 'పూర్తి జాతకం',
-      labelEn: 'Full Jathakam Book',
+      labelEn: 'Complete horoscope',
       icon: <BookOpen className="w-4 h-4" />,
     },
     {
@@ -472,6 +479,9 @@ export default function App() {
     },
   ];
 
+  const primaryNavItems = CUSTOMER_WORKSPACES.map((id) => navItems.find((item) => item.id === id)!);
+  const readerMode = activeTab === 'jathaka_book' || activeTab === 'birth_details';
+
   return (
     <div className="min-h-screen app-canvas text-[#EDE8E0] flex flex-col pb-16 lg:pb-0">
       {/* STRICT 3-ZONE TOP BAR CONTRACT + MOBILE-FIRST ERGONOMIC HEADER */}
@@ -481,7 +491,7 @@ export default function App() {
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            setActiveTab('studio');
+            setActiveTab('jathaka_book');
             setIsMobileMenuOpen(false);
           }}
           className="flex items-center gap-2.5 shrink-0 group"
@@ -510,13 +520,13 @@ export default function App() {
             <span className="brand-wordmark font-display text-[19px] sm:text-[21px] font-bold tracking-tight">
               Jyotishyam
             </span>
-            <span className="brand-eyebrow mt-1 hidden sm:block">వైదిక జ్యోతిష పరిశోధన మందిరం</span>
+            <span className="brand-eyebrow mt-1 hidden sm:block">మీ వ్యక్తిగత జాతకం</span>
           </span>
         </a>
 
         {/* Primary navigation */}
         <nav className="hidden lg:flex nav-track nav-fade overflow-x-auto max-w-[62vw]">
-          {navItems.map((item) => (
+          {primaryNavItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
@@ -532,28 +542,17 @@ export default function App() {
 
         {/* Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#5BBFB5]/35 bg-[#5BBFB5]/10 text-[#6FD2C7] text-[10px] font-mono-tabular tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6FD2C7] aura-pulse" />
-            VSOP87 + ELP-2000 · లహిరి
-          </span>
-
-          <div className="hidden sm:block">
-            <button onClick={() => setIsRoyalCardOpen(true)} className="ghost-btn cursor-pointer">
-              <Share2 className="w-3.5 h-3.5" />
-              <span>1-పేజీ కార్డు</span>
-            </button>
-          </div>
 
           <button
             onClick={() => setIsToolDirectoryOpen(true)}
             className="ghost-btn cursor-pointer"
-            aria-label={lang === 'te' ? 'అన్ని జ్యోతిష్య సాధనాలు' : 'All astrology tools'}
+            aria-label={lang === 'te' ? 'నిపుణుల సాధనాలు' : 'Advanced tools'}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{lang === 'te' ? 'అన్ని సాధనాలు' : 'All tools'}</span>
+            <span className="hidden sm:inline">{lang === 'te' ? 'నిపుణుల సాధనాలు' : 'Advanced tools'}</span>
           </button>
 
-          <button onClick={() => setIsDrawerOpen(true)} className="gold-btn cursor-pointer">
+          <button onClick={() => setIsDrawerOpen(true)} aria-label={lang === 'te' ? 'జాతక ప్రొఫైల్స్' : 'Saved profiles'} className="gold-btn cursor-pointer">
             <span className="hidden sm:inline">{lang === 'te' ? 'ప్రొఫైల్స్' : 'Profiles'}</span>
             <span className="font-mono-tabular">{savedProfiles.length}</span>
           </button>
@@ -575,7 +574,7 @@ export default function App() {
             ప్రధాన విభాగాలు (Main Navigation Menu)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {navItems.map((item) => {
+            {primaryNavItems.map((item) => {
               const isAct = activeTab === item.id;
               return (
                 <button
@@ -629,6 +628,7 @@ export default function App() {
       )}
 
       {/* Chart identity band — the native's five key coordinates at a glance */}
+      {!readerMode && (
       <div className="kpi-band px-3 sm:px-5 lg:px-7 py-2.5 no-print">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
@@ -709,11 +709,15 @@ export default function App() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Workspace Container */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
+        {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
+
         {activeTab === 'premium' && (
-          <PremiumConsultationView input={birthInput} tradition={tradition} lang={lang} onOpenBook={() => setActiveTab('jathaka_book')} onOpenAgents={() => setActiveTab('agent_studio')} onEditProfile={() => setActiveTab('studio')} />
+          <PremiumConsultationView input={birthInput} tradition={tradition} lang={lang} onOpenBook={() => setActiveTab('jathaka_book')} onOpenAgents={() => setActiveTab('agent_studio')} onEditProfile={() => setActiveTab('birth_details')} />
         )}
 
         {activeTab === 'studio' && (
@@ -1667,7 +1671,7 @@ export default function App() {
 
         {activeTab === 'gochara' && <GocharaView chart={chart} lang={lang} />}
 
-        {activeTab === 'jathaka_book' && (
+        {activeTab === 'technical_book' && (
           <div className="pt-4">
             <JathakamBookShell
               titleTe="విషయ సూచిక & పఠన సహాయం"
@@ -1678,7 +1682,6 @@ export default function App() {
                 selectedPlanetId={selectedPlanetId}
                 onSelectPlanet={(p) => setSelectedPlanetId(p.id)}
                 lang={lang}
-                externalPdfTrigger={externalPdfTrigger}
               />
             </JathakamBookShell>
           </div>
@@ -1843,42 +1846,11 @@ export default function App() {
                 <circle cx="20" cy="20" r="4" fill="currentColor" />
               </svg>
             </span>
-            Jyotishyam — సంపూర్ణ తెలుగు జాతక చక్రం &amp; సిద్ధాంత దృగ్గణిత జ్యోతిష వేదిక
+            Jyotishyam · {lang === 'te' ? 'మీ వ్యక్తిగత జాతకం' : 'Your personal horoscope'}
           </span>
           <div className="flex flex-wrap items-center gap-4">
-            <button onClick={() => setActiveTab('jathaka_book')} className="hover:text-[#EDE8E0]">
-              పూర్తి జాతక గ్రంథం
-            </button>
-            <button onClick={() => setActiveTab('dasha_vargas')} className="hover:text-[#EDE8E0]">
-              వింశోత్తరి దశలు
-            </button>
-            <button onClick={() => setActiveTab('panchanga_lots')} className="hover:text-[#EDE8E0]">
-              పంచాంగం
-            </button>
-            <button onClick={() => setActiveTab('synastry')} className="hover:text-[#EDE8E0]">
-              వివాహ పొందిక
-            </button>
-            <button onClick={() => setActiveTab('classical_ai')} className="hover:text-[#EDE8E0]">
-              జ్యోతిష్య AI
-            </button>
-            <button onClick={() => setActiveTab('prashna')} className="hover:text-[#EDE8E0]">
-              ప్రశ్న శాస్త్రం
-            </button>
-            <button onClick={() => setActiveTab('hindu_calendar')} className="hover:text-[#EDE8E0]">
-              హిందూ పంచాంగం
-            </button>
-            <button onClick={() => setActiveTab('jathaka_deep')} className="hover:text-[#EDE8E0]">
-              సూక్ష్మ జాతకం
-            </button>
-            <button onClick={() => setActiveTab('gochara')} className="hover:text-[#EDE8E0]">
-              గోచార ఫలం
-            </button>
-            <button onClick={() => setActiveTab('vastu')} className="hover:text-[#EDE8E0]">
-              వాస్తు శాస్త్రం
-            </button>
-            <button onClick={() => setActiveTab('granthas')} className="hover:text-[#EDE8E0]">
-              గ్రంథ మండలం
-            </button>
+            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'పూర్తి జాతకం' : 'Complete horoscope'}</button>
+            <button onClick={() => setActiveTab('birth_details')}>{lang === 'te' ? 'జన్మ వివరాలు' : 'Birth details'}</button>
           </div>
         </div>
       </footer>
@@ -1900,12 +1872,12 @@ export default function App() {
                   {lang === 'te' ? 'జ్యోతిష్య వర్క్‌స్పేస్' : 'Jyotish workspace'}
                 </div>
                 <h2 id="tool-directory-title" className="mt-1 font-display text-xl font-bold text-[#F4F0E8]">
-                  {lang === 'te' ? 'అన్ని సాధనాలు ఒకేచోట' : 'All tools in one workspace'}
+                  {lang === 'te' ? 'నిపుణుల సాధనాలు' : 'Advanced tools'}
                 </h2>
                 <p className="mt-1 text-xs text-[#EDE8E0]/55">
                   {lang === 'te'
-                    ? `${navItems.length} గణన విభాగాలు · తెలుగు / English`
-                    : `${navItems.length} calculation areas · Telugu / English`}
+                    ? 'సాధారణ పఠనానికి పూర్తి జాతకం చాలు. అదనపు పరిశోధన, గణన వివరాలు ఇక్కడ మాత్రమే.'
+                    : 'The complete horoscope is the main reading. Optional research and calculation references are kept here.'}
                 </p>
               </div>
               <button
@@ -1978,8 +1950,8 @@ export default function App() {
         aria-label="Mobile Bottom Navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090C18]/95 backdrop-blur-md border-t border-[#C9A96E]/35 px-1 py-1.5 no-print shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
       >
-        <div className="grid grid-cols-6 gap-0.5 max-w-md mx-auto">
-          {(['premium', 'studio', 'jathaka_book', 'gochara', 'hindu_calendar'] as ActiveWorkspaceTab[])
+        <div className="grid grid-cols-4 gap-0.5 max-w-md mx-auto">
+          {CUSTOMER_WORKSPACES
             .map((id) => navItems.find((n) => n.id === id))
             .filter((n): n is NonNullable<typeof n> => Boolean(n))
             .map((item) => {
@@ -2005,7 +1977,7 @@ export default function App() {
                     {item.icon}
                   </span>
                   <span className="text-[9.5px] leading-tight truncate max-w-full font-medium">
-                    {lang === 'te' ? item.shortTe : item.labelEn.split(' ')[0]}
+                    {lang === 'te' ? item.shortTe : item.labelEn}
                   </span>
                 </button>
               );

@@ -1,3 +1,4 @@
+import { AdvancedSkillPanel } from './AdvancedSkillPanel.tsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Play, Download, ShieldCheck, GitBranch, Search, Loader2, X, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import { AGENT_CATALOG, AGENTS, SKILLS, WORKFLOWS, type WorkflowId } from '../agents/catalog.ts';
@@ -68,7 +69,7 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
     anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const invalidRelationship = workflow === 'relationship' && (!partner || tradition !== 'vedic');
-  const visibleSkills = SKILLS.filter((s) => `${s.name.en} ${s.name.te} ${s.description.en} ${s.description.te} ${s.agent}`.toLowerCase().includes(query.toLowerCase()));
+  const visibleSkills = SKILLS.filter((s) => `${s.id} ${s.name.en} ${s.name.te} ${s.description.en} ${s.description.te} ${s.agent}`.toLowerCase().includes(query.toLowerCase()));
   const evidenceCount = run?.steps.reduce((n, s) => n + (s.output?.evidence.length ?? 0), 0) ?? 0;
 
   return <div className="space-y-6 text-[#EDE8E0]">
@@ -88,10 +89,14 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
       </div>
     </section>
 
+    <section className="rounded-xl border border-[#5BBFB5]/20 bg-[#5BBFB5]/5 p-4 text-xs leading-6 text-white/65" aria-label={t('Advanced skills and quality policy', 'Advanced skills, నాణ్యత విధానం')}>
+      <strong className="text-[#5BBFB5]">{t('New: precision, strength and transit laboratories.', 'కొత్తవి: సమయ, బల, గోచార పరిశోధన విధానాలు.')}</strong>{' '}{t('Inspect structured calculations and evidence, not a fabricated certainty score. Birth-time sampling is not rectification; automated quality tests cannot establish predictive truth.', 'నిర్మిత ఖచ్చితత్వ శాతాలకు బదులు గణన పట్టికలు, ఆధారాలు పరిశీలించండి. జన్మసమయ నమూనాలు శుద్ధి కాదు; ఆటోమేటిక్ పరీక్షలు భవిష్యవాణులను నిజమని నిరూపించవు.')}
+    </section>
+
     <section className={`${panel} p-5 md:p-6`}>
       <h3 className="text-lg font-semibold">{t('01 / Choose your council', '01 / పరిశీలన విధానం ఎంచుకోండి')}</h3>
       <p className="mt-1 text-xs text-white/50">{t('The coordinator selects only the skills needed for your workflow.', 'ఎంచుకున్న విధానానికి అవసరమైన skills మాత్రమే నడుస్తాయి.')}</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {WORKFLOWS.map((w) => <button key={w.id} type="button" aria-pressed={workflow === w.id} onClick={() => setWorkflow(w.id)} className={`rounded-xl border p-4 text-left transition-colors ${workflow === w.id ? 'border-[#C9A96E]/70 bg-[#C9A96E]/10' : 'border-white/10 bg-[#090C18]/50 hover:border-white/30'}`}>
           <div className="mb-3 flex items-center justify-between"><GitBranch className={`h-4 w-4 ${workflow === w.id ? 'text-[#C9A96E]' : 'text-white/40'}`} /><span className="text-[10px] text-white/40">{w.skills.length + 3} skills</span></div>
           <div className={`text-sm font-semibold ${workflow === w.id ? 'text-[#C9A96E]' : ''}`}>{w.name[lang]}</div>
@@ -104,7 +109,7 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
           <div><div className="mb-2 text-xs text-white/65">{t('Active birth profile', 'ఎంచుకున్న జన్మ వివరాలు')}</div><div className={`${field} border-dashed text-white/65`}>{input.name}<div className="mt-1 text-[11px] text-white/40">{input.date} · {input.time} · {tradition} · {input.ayanamsa}</div></div></div>
         </div>
         {workflow === 'relationship' && <div><label htmlFor="agent-partner" className="mb-2 block text-xs text-white/65">{t('Compare with an explicitly selected profile', 'పోలిక కోసం భాగస్వామి జాతకం ఎంచుకోండి')}</label><select id="agent-partner" className={field} required value={partnerKey} onChange={(e) => setPartnerKey(e.target.value)}><option value="">{t('Select partner…', 'భాగస్వామిని ఎంచుకోండి…')}</option>{partners.map((p) => <option key={profileKey(p)} value={profileKey(p)}>{p.name} · {p.date}</option>)}</select>{tradition !== 'vedic' && <p className="mt-2 text-xs text-amber-300" role="alert">{t('Select the Vedic tradition in the workspace to use Ashta Koota.', 'అష్టకూట పొందిక కోసం workspaceలో వైదిక సంప్రదాయాన్ని ఎంచుకోండి.')}</p>}</div>}
-        <div><label className="mb-2 block text-xs text-white/65" htmlFor="agent-topic">{t('Optional source-search keywords (not an AI chat prompt)', 'ఐచ్ఛిక గ్రంథ శోధన పదాలు (AI chat ప్రశ్న కాదు)')}</label><input id="agent-topic" className={field} maxLength={400} placeholder={t('e.g. Jupiter, Navamsa, Career', 'ఉదా: Jupiter, Navamsa, Career')} value={topic} onChange={(e) => setTopic(e.target.value)} /><p className="mt-1.5 text-[11px] text-white/40">{t('English keywords and common Telugu terms are supported. Unmatched searches return no references, not unrelated defaults.', 'English పదాలు, సాధారణ తెలుగు పదాలు ఉపయోగించవచ్చు. సరిపోలకపోతే సంబంధం లేని సూచనలు చూపించబడవు.')}</p></div>
+        {selected.skills.includes('sources') && <div><label className="mb-2 block text-xs text-white/65" htmlFor="agent-topic">{t('Optional source-search keywords (not an AI chat prompt)', 'ఐచ్ఛిక గ్రంథ శోధన పదాలు (AI chat ప్రశ్న కాదు)')}</label><input id="agent-topic" className={field} maxLength={400} placeholder={t('e.g. Jupiter, Navamsa, Career', 'ఉదా: Jupiter, Navamsa, Career')} value={topic} onChange={(e) => setTopic(e.target.value)} /><p className="mt-1.5 text-[11px] text-white/40">{t('English keywords and common Telugu terms are supported. Unmatched searches return no references, not unrelated defaults.', 'English పదాలు, సాధారణ తెలుగు పదాలు ఉపయోగించవచ్చు. సరిపోలకపోతే సంబంధం లేని సూచనలు చూపించబడవు.')}</p></div>}
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[#090C18] p-3 text-[10px] text-white/50" aria-label={t('Execution plan', 'అమలు ప్రణాళిక')}><GitBranch className="mr-1 h-3.5 w-3.5 text-[#5BBFB5]" />{plan.map((id, i) => <React.Fragment key={id}>{i > 0 && <ArrowRight className="h-3 w-3 opacity-40" />}<span>{SKILLS.find((s) => s.id === id)?.name[lang]}</span></React.Fragment>)}</div>
         <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
           <button type="submit" disabled={busy || invalidRelationship} className="inline-flex items-center gap-2 rounded-lg bg-[#C9A96E] px-5 py-2.5 text-sm font-semibold text-[#090C18] disabled:opacity-40 hover:enabled:bg-[#ddbf89]">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}{busy ? t('Running council…', 'పరిశీలన జరుగుతోంది…') : t('Run agent workflow', 'ఏజెంట్ workflow నడపండి')}</button>
@@ -129,12 +134,12 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
       <div className="mt-3 space-y-3">{run.steps.map((step, i) => {
         const meta = SKILLS.find((s) => s.id === step.id);
         const agent = AGENTS.find((a) => a.id === step.agent);
-        return <details key={step.id} className="group rounded-lg border border-white/10 bg-[#090C18]/60" open={step.status !== 'completed' || step.output?.coverage !== 'available' ? true : undefined}>
+        return <details key={step.id} data-skill-id={step.id} className="group min-w-0 rounded-lg border border-white/10 bg-[#090C18]/60" open={step.status !== 'completed' || step.output?.coverage !== 'available' ? true : undefined}>
           <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-4 hover:bg-white/[0.02]"><span className="text-[11px] tabular-nums text-white/30">{String(i + 1).padStart(2, '0')}</span>{step.status === 'completed' && step.output?.coverage === 'available' ? <CheckCircle2 className="h-4 w-4 text-[#5BBFB5]" /> : <AlertTriangle className="h-4 w-4 text-amber-300" />}<span className="flex-1 text-sm font-medium">{meta?.name[lang] ?? step.id}<span className="mt-1 block text-[10px] font-normal text-white/40">{agent?.name[lang]} · {step.durationMs} ms · {step.status} · {step.output?.coverage}</span></span><span className="text-xs text-[#C9A96E] group-open:rotate-90">›</span></summary>
-          <div className="space-y-4 border-t border-white/5 p-4">
+          <div className="min-w-0 space-y-4 border-t border-white/5 p-4">
             {step.error && <p className="text-sm text-amber-200">{step.error}</p>}
-            {step.output && <><p className="text-xs leading-6 text-white/60">{step.output.summary}</p><div className="space-y-3">{step.output.findings.map((f, idx) => <div key={`${idx}-${f.title}`} className="border-l-2 border-[#C9A96E]/40 pl-3"><h4 className="text-sm font-medium text-[#C9A96E]">{f.title}</h4><p className="mt-1 text-xs leading-6 text-white/70">{f.detail}</p><div className="mt-1 break-words text-[10px] text-[#5BBFB5]/70">{f.evidenceIds.join(' · ')}</div></div>)}</div>
-              {step.output.evidence.length > 0 && <div className="space-y-2"><h4 className="text-xs font-semibold text-white/50">{t('Evidence records', 'ఆధార వివరాలు')}</h4>{step.output.evidence.map((e) => <div key={e.id} className="rounded-md border border-white/5 bg-[#0F1326] p-3 text-xs"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium text-[#5BBFB5]">{e.label}</span><span className="text-[10px] text-white/35">{e.kind}</span></div><p className="mt-1.5 leading-6 text-white/70">{e.value}</p><p className="mt-1 break-all font-mono text-[10px] text-white/30">{e.id} · {e.source}</p></div>)}</div>}
+            {step.output && <><p className="text-xs leading-6 text-white/60">{step.output.summary}</p>{step.output.data && <AdvancedSkillPanel data={step.output.data} lang={lang} />}<div className="space-y-3">{step.output.findings.map((f, idx) => <div key={`${idx}-${f.title}`} className="border-l-2 border-[#C9A96E]/40 pl-3"><h4 className="text-sm font-medium text-[#C9A96E]">{f.title}</h4><p className="mt-1 break-words text-xs leading-6 text-white/70">{f.detail}</p><div className="mt-1 break-words text-[10px] text-[#5BBFB5]/70">{f.evidenceIds.join(' · ')}</div></div>)}</div>
+              {step.output.evidence.length > 0 && <div className="space-y-2"><h4 className="text-xs font-semibold text-white/50">{t('Evidence records', 'ఆధార వివరాలు')}</h4>{step.output.evidence.map((e) => <div key={e.id} className="rounded-md border border-white/5 bg-[#0F1326] p-3 text-xs"><div className="flex flex-wrap justify-between gap-2"><span className="font-medium text-[#5BBFB5]">{e.label}</span><span className="text-[10px] text-white/35">{e.kind}</span></div><p className="mt-1.5 break-words leading-6 text-white/70">{e.value}</p><p className="mt-1 break-all font-mono text-[10px] text-white/30">{e.id} · {e.source}</p></div>)}</div>}
             </>}
           </div>
         </details>;

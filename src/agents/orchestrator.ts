@@ -1,3 +1,4 @@
+import { advancedSkillImplementations, type AdvancedSkillData } from './advancedSkills.ts';
 import {
   calculateChart, calculateSynastryComparison, calculateVimshottariDasha,
   ZODIAC_SIGNS, type CompleteChartResult,
@@ -24,6 +25,7 @@ export interface SkillOutput {
   evidence: Evidence[];
   warnings: string[];
   checks?: ReviewCheck[];
+  data?: AdvancedSkillData;
 }
 export interface AgentRun {
   version: string;
@@ -39,7 +41,7 @@ export interface AgentRun {
   warnings: string[];
   checks: ReviewCheck[];
 }
-interface Context { request: AgentRequest; chart?: CompleteChartResult }
+interface Context { request: AgentRequest; chart?: CompleteChartResult; signal?: AbortSignal }
 const out = (summary: string, findings: Finding[] = [], evidence: Evidence[] = [], warnings: string[] = []): SkillOutput => ({ summary, findings, evidence, warnings, coverage: 'available' });
 const outputOf = (steps: ReadonlyMap<string, SkillStep>, id: string) => steps.get(id)?.output as SkillOutput | undefined;
 const fact = (id: string, label: string, value: string, source: string): Evidence => ({ id, label, value, source, kind: 'calculation' });
@@ -51,6 +53,7 @@ function implementations(context: Context): Record<SkillId, ExecutableSkill<Cont
   const chart = () => { if (!context.chart) throw new Error('Chart unavailable'); return context.chart; };
   const vedicOnly = () => ({ ...out(t('Not applicable in this tradition.', 'ఈ సంప్రదాయానికి వర్తించదు.'), [], [], [t('Vedic-only skill omitted for a tropical chart. Choose Vedic to use this skill.', 'ట్రాపికల్ చక్రంలో వైదిక skill అమలు చేయలేదు. వైదిక సంప్రదాయాన్ని ఎంచుకోండి.')]), coverage: 'not_applicable' as const });
   return {
+    ...advancedSkillImplementations(r, chart, context.signal),
     chart: () => {
       const c = calculateChart(r.input, r.tradition, new Date(`${r.asOf}T12:00:00Z`));
       context.chart = c;
@@ -69,7 +72,7 @@ function implementations(context: Context): Record<SkillId, ExecutableSkill<Cont
     },
     houses: () => {
       const c = chart();
-      const houses = r.workflow === 'career' ? [2, 6, 9, 10, 11] : r.workflow === 'relationship' ? [2, 5, 7, 11] : r.workflow === 'complete' ? Array.from({ length: 12 }, (_, i) => i + 1) : [1, 4, 7, 9, 10];
+      const houses = r.workflow === 'career' ? [2, 6, 9, 10, 11] : r.workflow === 'relationship' ? [2, 5, 7, 11] : ['complete', 'strength'].includes(r.workflow) ? Array.from({ length: 12 }, (_, i) => i + 1) : [1, 4, 7, 9, 10];
       const evidence = houses.map((h) => {
         const house = c.houses[h - 1];
         const lord = c.planets.find((p) => p.id === house.lord);
@@ -168,7 +171,7 @@ function implementations(context: Context): Record<SkillId, ExecutableSkill<Cont
 export async function runAgentWorkflow(raw: unknown, signal?: AbortSignal): Promise<AgentRun> {
   const start = performance.now();
   const request = parseAgentRequest(raw);
-  const context: Context = { request };
+  const context: Context = { request, signal };
   const selected = WORKFLOWS.find((w) => w.id === request.workflow)!;
   const ids: SkillId[] = ['chart', ...selected.skills, 'synthesis', 'review'];
   const handlers = implementations(context);

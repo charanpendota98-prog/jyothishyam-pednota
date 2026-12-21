@@ -129,3 +129,7 @@ npm run build
 The premium gate covers month-end/leap/year clamping; DST spring gaps/fall folds and civil-date crossings; invalid requests and boundary years; cancellation before/during work; twelve integrity checks; four domains/sixteen evidence references; exact UTC sensitivity deltas; twelve nine-graha reconciliations; favourable/vedha rules; geocentric/mean and topocentric/true/alternate-ayanamsa parity with the main chart engine; before-birth/outside-cycle dasha states; year-2200 truncation; localization/calculation parity; HTTP privacy/errors/capacity/window reset and disconnect propagation.
 
 Browser checks performed during implementation: Telugu and English five-page PDF downloads, exact screen-response/JSON equivalence, three chart renderings, all tabs and per-month evidence, five-page preview, stale-result clearing, 390px mobile overflow check and navigation to the existing full book. This is internal functional verification, **not an independent topocentric ephemeris fixture certification or a predictive accuracy assessment**.
+
+## Shared primitives
+
+Monthly sampling, finite period selection, convention-aligned transit positions and actual-instant birth-time sensitivity now live in `src/engine/consultationEvidence.ts`, shared with Agent Studio v1.2. The original premium helper/type exports are retained. This is an internal extraction, not a change to the premium report/PDF schema or a new accuracy certification. See [Advanced roadmap](ADVANCED_ROADMAP.md) for the continuous-quality plan.
