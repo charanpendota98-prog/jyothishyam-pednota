@@ -33,6 +33,8 @@ import type { SiderealMode } from './src/engine/astroCore.ts';
 import { computeGocharaReport } from './src/engine/gocharaVedhaEngine.ts';
 import { resolveLocalCivilTime } from './src/engine/localCivilTime.ts';
 import { GRANTHAS, GRANTHA_DOMAINS } from './src/engine/classicalSources.ts';
+import { agentRouter } from './src/agents/router.ts';
+import { premiumRouter } from './src/premium/router.ts';
 
 dotenv.config();
 
@@ -41,6 +43,8 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
+app.use('/api/agents', agentRouter);
+app.use('/api/premium', premiumRouter);
 
 /**
  * జెమినీ మోడల్ ఎంపిక.

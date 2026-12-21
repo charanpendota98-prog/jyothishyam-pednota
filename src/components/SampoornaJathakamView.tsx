@@ -49,6 +49,7 @@ import { SouthIndianKundaliSvg, type VargaDivision } from './ChartsSvg.tsx';
 import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from './ClassicalJathakaPdfDocument.tsx';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
 import { PrintSettingsModal } from './PrintSettingsModal.tsx';
+import { JathakaQualityPanel } from './JathakaQualityPanel.tsx';
 import { placeNameTe } from '../engine/placeNamesTe';
 import { TajikaVarshaphalaView } from './TajikaVarshaphalaView.tsx';
 import { RoyalWhatsAppSummaryModal } from './RoyalWhatsAppSummaryModal.tsx';
@@ -133,6 +134,7 @@ export const JATHAKAM_SECTION_COUNT = JATHAKAM_CHAPTERS.length - 1;
 
 export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   chart,
+  lang = 'te',
   selectedPlanetId,
   onSelectPlanet,
   externalPdfTrigger = 0,
@@ -395,6 +397,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       {/* INTERACTIVE SCREEN VIEW (Hidden automatically during Print / PDF export)              */}
       {/* ==================================================================================== */}
       <div className={isPrintBookMode ? 'hidden screen-interactive-only' : 'space-y-8 md:space-y-10 screen-interactive-only'}>
+      <JathakaQualityPanel chart={chart} report={jathakam} lang={lang} />
       {/* Traditional Telugu Jathaka Patrika Royal Header Banner */}
       <div className="bg-gradient-to-b from-[#141932] to-[#0F1326] border-2 border-[#C9A96E]/60 rounded-lg p-4 sm:p-6 md:p-8 shadow-2xl relative overflow-hidden">
         <div className="text-center space-y-2 border-b border-[#C9A96E]/25 pb-5">
@@ -420,13 +423,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               జాతకుని పేరు: {chart.input.name}
             </span>
             <span className="px-3 py-1.5 rounded bg-[#090C18]/90 border border-[#5BBFB5]/40 text-[#5BBFB5] font-bold">
-              లింగం: {(chart.input.gender ?? 'male') === 'female' ? '👧 స్త్రీ / అమ్మాయి (Female)' : '👦 పురుషుడు / అబ్బాయి (Male)'}
+              లింగం: {chart.input.gender === 'female' ? 'స్త్రీ (Female)' : chart.input.gender === 'male' ? 'పురుషుడు (Male)' : 'నమోదు చేయలేదు'}
             </span>
             <span className="px-3 py-1.5 rounded bg-[#090C18]/90 border border-[#C9A96E]/35 font-mono-tabular font-semibold">
               జన్మ తేదీ: {chart.input.date} · సమయం: {chart.input.time} ({jathakam.udayadiIshtaGhatikaluTe})
             </span>
             <span className="px-3 py-1.5 rounded bg-[#090C18]/90 border border-[#C9A96E]/35 font-semibold">
-              జన్మ స్థలం: {placeNameTe(chart.input.city)} ({chart.input.lat.toFixed(2)}°N, {chart.input.lng.toFixed(2)}°E)
+              జన్మ స్థలం: {placeNameTe(chart.input.city)} ({Math.abs(chart.input.lat).toFixed(2)}°{chart.input.lat < 0 ? 'S' : 'N'}, {Math.abs(chart.input.lng).toFixed(2)}°{chart.input.lng < 0 ? 'W' : 'E'})
             </span>
           </div>
 
@@ -3775,7 +3778,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   అధ్యాయం 7 · వింశోత్తరి దశా-అంతర్దశ-ప్రత్యంతర్దశ కాలచక్రం (81 భుక్తులతో)
                 </div>
                 <h2 className="text-2xl font-bold text-[#EDE8E0] mt-1">
-                  ప్రస్తుత గోచార & వింశోత్తరి దశా-భుక్తి ఫలితములు
+                  వింశోత్తరి దశా-భుక్తి కాలాలు & జన్మస్థాన సందర్భం
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
@@ -4079,7 +4082,9 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     <h3 className="text-base font-bold text-[#EDE8E0]">{dosha.nameTe}</h3>
                     <span
                       className={`px-2.5 py-0.5 rounded text-xs font-bold shrink-0 ${
-                        !dosha.isPresent
+                        dosha.isPresent === null
+                          ? 'bg-white/5 text-[#EDE8E0]/65 border border-white/15'
+                          : !dosha.isPresent
                           ? 'bg-[#5BBFB5]/15 text-[#5BBFB5] border border-[#5BBFB5]/35'
                           : 'bg-[#E0A96D]/15 text-[#E0A96D] border border-[#E0A96D]/35'
                       }`}

@@ -31,6 +31,8 @@ import { DashaVargaView } from './components/DashaVargaView.tsx';
 import { PanchangaAdvancedView } from './components/PanchangaAdvancedView.tsx';
 import { SynastryMilanView } from './components/SynastryMilanView.tsx';
 import { ClassicalAiView } from './components/ClassicalAiView.tsx';
+import { AgentStudioView } from './components/AgentStudioView.tsx';
+import { PremiumConsultationView } from './components/PremiumConsultationView.tsx';
 import { PrashnaShastraView } from './components/PrashnaShastraView.tsx';
 import { NamakaranaShastraView } from './components/NamakaranaShastraView.tsx';
 import { TajikaVarshaphalaView } from './components/TajikaVarshaphalaView.tsx';
@@ -68,9 +70,11 @@ import {
   Share2,
   Search,
   LayoutGrid,
+  Crown,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
+  | 'premium'
   | 'studio'
   | 'jathaka_book'
   | 'varshaphala'
@@ -78,6 +82,7 @@ type ActiveWorkspaceTab =
   | 'dasha_vargas'
   | 'panchanga_lots'
   | 'synastry'
+  | 'agent_studio'
   | 'classical_ai'
   | 'prashna'
   | 'vastu'
@@ -159,7 +164,7 @@ const INITIAL_PROFILES: BirthInput[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('studio');
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('premium');
   const [lang, setLang] = useState<AppLanguage>('te');
   const [tradition, setTradition] = useState<ZodiacTradition>('vedic');
   // Default to South Indian (Telugu tradition) Kundali chart
@@ -189,7 +194,7 @@ export default function App() {
   const [toolQuery, setToolQuery] = useState('');
 
   const handleTriggerFullPdfDownload = () => {
-    setActiveTab('studio');
+    setActiveTab('jathaka_book');
     setIsMobileMenuOpen(false);
     setExternalPdfTrigger((prev) => prev + 1);
   };
@@ -328,9 +333,9 @@ export default function App() {
     } catch {}
   };
 
-  const activeMaha = chart.dashas.find((d) => d.isCurrent) ?? chart.dashas[0];
+  const activeMaha = chart.dashas.find((d) => d.isCurrent);
   const activeAntar =
-    activeMaha.antardashas.find((a) => a.isCurrent) ?? activeMaha.antardashas[0];
+    activeMaha?.antardashas.find((a) => a.isCurrent);
 
   const navItems: {
     id: ActiveWorkspaceTab;
@@ -339,6 +344,13 @@ export default function App() {
     labelEn: string;
     icon: React.ReactNode;
   }[] = [
+    {
+      id: 'premium',
+      labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
+      shortTe: 'ప్రీమియం',
+      labelEn: 'Premium Consultation',
+      icon: <Crown className="w-4 h-4" />,
+    },
     {
       id: 'studio',
       labelTe: 'సంపూర్ణ జాతకం',
@@ -394,6 +406,13 @@ export default function App() {
       shortTe: 'వివాహ పొందిక',
       labelEn: 'Synastry & Milan',
       icon: <Heart className="w-4 h-4" />,
+    },
+    {
+      id: 'agent_studio',
+      labelTe: 'అడ్వాన్స్‌డ్ ఏజెంట్లు & Skills',
+      shortTe: 'ఏజెంట్లు',
+      labelEn: 'Agent Studio & Skills',
+      icon: <Layers className="w-4 h-4" />,
     },
     {
       id: 'classical_ai',
@@ -518,10 +537,12 @@ export default function App() {
             VSOP87 + ELP-2000 · లహిరి
           </span>
 
-          <button onClick={() => setIsRoyalCardOpen(true)} className="hidden sm:inline-flex ghost-btn cursor-pointer">
-            <Share2 className="w-3.5 h-3.5" />
-            <span>1-పేజీ కార్డు</span>
-          </button>
+          <div className="hidden sm:block">
+            <button onClick={() => setIsRoyalCardOpen(true)} className="ghost-btn cursor-pointer">
+              <Share2 className="w-3.5 h-3.5" />
+              <span>1-పేజీ కార్డు</span>
+            </button>
+          </div>
 
           <button
             onClick={() => setIsToolDirectoryOpen(true)}
@@ -582,7 +603,7 @@ export default function App() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#C9A96E] text-[#090C18] rounded-lg shadow-md hover:bg-[#d8b97e] transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              పూర్తి జాతకం PDF డౌన్‌లోడ్ (12 Pages)
+              పూర్తి జాతకం PDF డౌన్‌లోడ్
             </button>
 
             <div className="flex items-center bg-[#090C18] p-1 rounded-lg border border-white/10">
@@ -642,9 +663,9 @@ export default function App() {
             <div className="kpi-chip">
               <span className="kpi-label">ప్రస్తుత దశ</span>
               <span className="kpi-value violet">
-                {TELUGU_PLANETS[activeMaha.lord]?.nameTe ?? activeMaha.lord}
+                {activeMaha ? TELUGU_PLANETS[activeMaha.lord]?.nameTe ?? activeMaha.lord : 'అందుబాటులో లేదు'}
                 <span className="text-[#EDE8E0]/40"> / </span>
-                {TELUGU_PLANETS[activeAntar.lord]?.nameTe ?? activeAntar.lord}
+                {activeAntar ? TELUGU_PLANETS[activeAntar.lord]?.nameTe ?? activeAntar.lord : 'అందుబాటులో లేదు'}
               </span>
             </div>
             <div className="kpi-chip hidden md:flex">
@@ -691,6 +712,10 @@ export default function App() {
 
       {/* Main Workspace Container */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+        {activeTab === 'premium' && (
+          <PremiumConsultationView input={birthInput} tradition={tradition} lang={lang} onOpenBook={() => setActiveTab('jathaka_book')} onOpenAgents={() => setActiveTab('agent_studio')} onEditProfile={() => setActiveTab('studio')} />
+        )}
+
         {activeTab === 'studio' && (
           <div className="space-y-6 sm:space-y-10">
             {/* Hero — the promise of the platform, with primary trust signals */}
@@ -784,13 +809,13 @@ export default function App() {
                   03 · ప్రస్తుత మహాదశ & అంతర్దశ
                 </div>
                 <div className="text-base sm:text-lg font-display font-bold text-[#EDE8E0] mt-1">
-                  {TELUGU_PLANETS[activeMaha.lord]?.nameTe ?? activeMaha.lord} —{' '}
+                  {activeMaha ? TELUGU_PLANETS[activeMaha.lord]?.nameTe ?? activeMaha.lord : 'అందుబాటులో లేదు'} —{' '}
                   <span className="text-[#C9A96E]">
-                    {TELUGU_PLANETS[activeAntar.lord]?.nameTe ?? activeAntar.lord} భుక్తి
+                    {activeAntar ? TELUGU_PLANETS[activeAntar.lord]?.nameTe ?? activeAntar.lord : 'అందుబాటులో లేదు'} భుక్తి
                   </span>
                 </div>
                 <div className="text-xs font-mono-tabular text-[#EDE8E0]/65 mt-1">
-                  {activeAntar.startDate} → {activeAntar.endDate}
+                  {activeAntar ? `${activeAntar.startDate} → ${activeAntar.endDate}` : 'గణించిన దశా పరిధి వెలుపల ఉంది'}
                 </div>
               </div>
 
@@ -1621,6 +1646,10 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'agent_studio' && (
+          <AgentStudioView input={birthInput} savedProfiles={savedProfiles} tradition={tradition} lang={lang} />
+        )}
+
         {activeTab === 'classical_ai' && (
           <ClassicalAiView
             chart={chart}
@@ -1949,8 +1978,8 @@ export default function App() {
         aria-label="Mobile Bottom Navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090C18]/95 backdrop-blur-md border-t border-[#C9A96E]/35 px-1 py-1.5 no-print shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
       >
-        <div className="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
-          {(['studio', 'jathaka_book', 'gochara', 'hindu_calendar'] as ActiveWorkspaceTab[])
+        <div className="grid grid-cols-6 gap-0.5 max-w-md mx-auto">
+          {(['premium', 'studio', 'jathaka_book', 'gochara', 'hindu_calendar'] as ActiveWorkspaceTab[])
             .map((id) => navItems.find((n) => n.id === id))
             .filter((n): n is NonNullable<typeof n> => Boolean(n))
             .map((item) => {

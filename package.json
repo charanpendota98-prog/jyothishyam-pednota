@@ -23,13 +23,21 @@
     "verify:shadbala": "tsx scripts/verify-shadbala.ts",
     "verify:sampradaya": "tsx scripts/verify-sampradaya.ts",
     "verify:astro": "tsx scripts/verify-astro.ts",
-    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya",
+    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya && npm run verify:jathaka-quality && npm run verify:agents && npm run verify:premium",
     "verify:drik": "tsx scripts/verify-drik-timing.ts",
     "verify:conventions": "tsx scripts/verify-conventions.ts",
     "verify:onlinejyotish": "tsx scripts/verify-onlinejyotish.ts",
-    "verify:onlinejyotish-transits": "tsx scripts/verify-onlinejyotish-transits.ts"
+    "verify:onlinejyotish-transits": "tsx scripts/verify-onlinejyotish-transits.ts",
+    "verify:agents": "tsx scripts/verify-agents.ts",
+    "verify:jathaka-quality": "tsx scripts/verify-jathaka-quality.ts",
+    "verify:premium": "tsx scripts/verify-premium.ts"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-sans-telugu": "^5.3.1",
+    "@fontsource/noto-serif-telugu": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
@@ -45,14 +53,14 @@
     "vite": "^8.3.0"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }

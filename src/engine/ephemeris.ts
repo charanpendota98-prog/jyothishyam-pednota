@@ -423,6 +423,9 @@ export interface FixedStarContact {
 }
 
 export interface CompleteChartResult {
+  /** Reference instant for time-dependent flags; optional for legacy fixtures. */
+  referenceUtcIso?: string;
+  tradition?: ZodiacTradition;
   input: BirthInput;
   calculationMethod: PlanetCalculationMethod;
   utcIso: string;
@@ -1276,6 +1279,7 @@ export function calculateVimshottariDasha(
   let cursorMs = birthDateUTC.getTime() - elapsedYearsAtBirth * MS_PER_YEAR;
   const birthMs = birthDateUTC.getTime();
   const refMs = referenceDateUTC.getTime();
+  const afterBirth = refMs >= birthMs;
 
   for (let i = 0; i < 9; i++) {
     const idx = (startLordIndex + i) % 9;
@@ -1310,7 +1314,7 @@ export function calculateVimshottariDasha(
           lord: pratInfo.lord,
           startDate: fmtLocalDate(effectivePratStartMs),
           endDate: fmtLocalDate(pratEndMs),
-          isCurrent: refMs >= pratStartMs && refMs < pratEndMs,
+          isCurrent: afterBirth && refMs >= pratStartMs && refMs < pratEndMs,
         });
         pratCursorMs = pratEndMs;
       }
@@ -1324,7 +1328,7 @@ export function calculateVimshottariDasha(
         startDate: fmtLocalDate(effectiveAntarStartMs),
         endDate: fmtLocalDate(antarEndMs),
         durationMonths: Number((antarYears * 12).toFixed(1)),
-        isCurrent: refMs >= antarStartMs && refMs < antarEndMs,
+        isCurrent: afterBirth && refMs >= antarStartMs && refMs < antarEndMs,
         pratyantardashas,
       });
 
@@ -1338,7 +1342,7 @@ export function calculateVimshottariDasha(
       balanceYMD: i === 0 ? { years: balYears, months: balMonths, days: balDays } : undefined,
       startDate: fmtLocalDate(Math.max(birthMs, mahaStartMs)),
       endDate: fmtLocalDate(mahaEndMs),
-      isCurrent: refMs >= mahaStartMs && refMs < mahaEndMs,
+      isCurrent: afterBirth && refMs >= mahaStartMs && refMs < mahaEndMs,
       antardashas,
     });
 
@@ -2069,8 +2073,10 @@ function calculateFixedStars(
 // Primary Entry Point: Calculate Full Natal / Horoscope Chart
 export function calculateChart(
   input: BirthInput,
-  tradition: ZodiacTradition = 'vedic'
+  tradition: ZodiacTradition = 'vedic',
+  referenceDateUTC: Date = new Date(),
 ): CompleteChartResult {
+  if (!Number.isFinite(referenceDateUTC.getTime())) throw new Error('Invalid chart reference instant.');
   const useSidereal = tradition === 'vedic';
   const calculationMethod: PlanetCalculationMethod = input.calculationMethod ?? 'geocentric';
   const observer = new Astronomy.Observer(input.lat, input.lng, 0);
@@ -2246,7 +2252,7 @@ export function calculateChart(
   const dashas = calculateVimshottariDasha(
     moonPlanet.siderealLon,
     dateUTC,
-    new Date(),
+    referenceDateUTC,
     input.tzOffsetHours
   );
   const panchanga = calculatePanchanga(
@@ -2263,6 +2269,8 @@ export function calculateChart(
   const fixedStars = calculateFixedStars(planets, ayanamsaDeg, useSidereal);
 
   const result: CompleteChartResult = {
+    referenceUtcIso: referenceDateUTC.toISOString(),
+    tradition,
     input,
     calculationMethod,
     utcIso: dateUTC.toISOString(),
