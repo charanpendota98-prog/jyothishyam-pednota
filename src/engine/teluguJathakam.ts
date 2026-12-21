@@ -469,8 +469,9 @@ export interface DwadashaBhavaPredictionTe {
 export interface DoshaPariharaItemTe {
   nameTe: string;
   statusTe: string;
-  isPresent: boolean;
-  severityTe: 'నిర్దోషం / శుభం' | 'మధ్యమ దోషం (పరిహార యోగ్యము)' | 'ప్రధాన దోషం (శాంతి ఆవశ్యకం)';
+  /** null means this section does not assess presence/absence. */
+  isPresent: boolean | null;
+  severityTe: 'నిర్దోషం / శుభం' | 'మధ్యమ దోషం (పరిహార యోగ్యము)' | 'ప్రధాన దోషం (శాంతి ఆవశ్యకం)' | 'జన్మ స్థితి మాత్రమే';
   explanationTe: string;
   remedyTe: string;
 }
@@ -620,7 +621,7 @@ export interface AshtakavargaRasiRowTe {
 export interface TarabalaRowTe {
   taraNumber: number;
   taraNameTe: string;
-  natureTe: 'పరమ శుభం' | 'శుభం' | 'అశుభం / పరిహారం';
+  natureTe: 'పరమ శుభం' | 'శుభం' | 'అశుభం / పరిహారం' | 'మిశ్రమ / జాగ్రత్త కాలం';
   nakshatrasTe: string;
   phalamTe: string;
 }
@@ -695,6 +696,7 @@ export interface CompleteTeluguJathakamReport {
   sampoornaDashaKalachakram: MahadashaRoadmapItemTe[];
   doshaParikshana: DoshaPariharaItemTe[];
   currentDashaPhalamTe: {
+    available: boolean;
     mahadashaTe: string;
     antardashaTe: string;
     pratyantardashaTe: string;
@@ -2086,7 +2088,7 @@ export function generateTeluguSampoornaJathakam(
     natureTe: TarabalaRowTe['natureTe'];
     phalamTe: string;
   }[] = [
-    { num: 1, nameTe: '1. జన్మ తార (Janma Tara)', natureTe: 'మిశ్రమ / జాగ్రత్త కాలం' as unknown as TarabalaRowTe['natureTe'], phalamTe: 'దేహ ఆయాసం, సాధారణ పనులకు మధ్యమం; అభిషేకం/దైవ దర్శనానికి శుభం.' },
+    { num: 1, nameTe: '1. జన్మ తార (Janma Tara)', natureTe: 'మిశ్రమ / జాగ్రత్త కాలం', phalamTe: 'దేహ ఆయాసం, సాధారణ పనులకు మధ్యమం; అభిషేకం/దైవ దర్శనానికి శుభం.' },
     { num: 2, nameTe: '2. సంపత్ తార (Sampat Tara)', natureTe: 'పరమ శుభం', phalamTe: 'ధన లాభం, ఆర్థిక వృద్ధి, వ్యాపార & నూతన కార్య ప్రారంభాలకు అత్యుత్తమం.' },
     { num: 3, nameTe: '3. విపత్ తార (Vipat Tara)', natureTe: 'అశుభం / పరిహారం', phalamTe: 'ఆటంకాలు, ప్రయాణాలలో జాగ్రత్త అవసరం; ముఖ్య శుభకార్యాలకు వర్జ్యం.' },
     { num: 4, nameTe: '4. క్షేమ తార (Kshema Tara)', natureTe: 'పరమ శుభం', phalamTe: 'ఆరోగ్యం, గృహ-వాహన కొనుగోలు, వివాహ & శుభకార్యాలకు పరమ శుభప్రదం.' },
@@ -2096,7 +2098,6 @@ export function generateTeluguSampoornaJathakam(
     { num: 8, nameTe: '8. మిత్ర తార (Mitra Tara)', natureTe: 'శుభం', phalamTe: 'మిత్ర సహకారం, భాగస్వామ్య వ్యాపారం, ఆభరణాలు & శుభకార్యాలకు అనుకూలం.' },
     { num: 9, nameTe: '9. పరమ మిత్ర తార (Parama Mitra Tara)', natureTe: 'పరమ శుభం', phalamTe: 'ఉన్నత అధికారుల అనుగ్రహం, రాజయోగం, సమస్త శుభకార్యాలకు శ్రేష్ఠం.' },
   ];
-  taraDefs[0].natureTe = 'శుభం';
 
   const tarabalaChakraTe: TarabalaRowTe[] = taraDefs.map((t, idx) => {
     const n1 = TELUGU_NAKSHATRAS[(birthNakIdx + idx) % 27].nameTe;
@@ -2111,7 +2112,7 @@ export function generateTeluguSampoornaJathakam(
     };
   });
 
-  // Dosha Parikshana (Kuja Dosha, Kala Sarpa Dosha, Sade Sati, Guru-Chandala / Rahu-Ketu)
+  // Natal Kuja / Kala Sarpa conditions and natal Saturn context. Current Sade Sati requires transits.
   const kujaHousesFromLagna = [1, 2, 4, 7, 8, 12];
   const marsHouseFromLagna = mars.house;
   const marsHouseFromMoon = ((mars.d1Sign - moon.d1Sign + 12) % 12) + 1;
@@ -2167,41 +2168,52 @@ export function generateTeluguSampoornaJathakam(
         : `రాహు-కేతు ఇరువైపులా గ్రహాలు ఉన్నందున కాలసర్ప దోషం లేదు (నిర్దోషం)`,
       severityTe: hasKalaSarpa ? 'మధ్యమ దోషం (పరిహార యోగ్యము)' : 'నిర్దోషం / శుభం',
       explanationTe: hasKalaSarpa
-        ? 'సప్త గ్రహాలు రాహు-కేతు అక్షానికి ఒకే వైపు ఉండటం వల్ల ప్రారంభ దశలో ఆటంకాలు ఎదురైనా, 32వ ఏట నుండి ఆకస్మిక రాజయోగం మరియు ఉన్నత విజయం కలుగుతాయి.'
+        ? 'సప్త గ్రహాలు రాహు-కేతు అక్షానికి ఒకే వైపు ఉన్నట్లు గణన చూపుతోంది. కాలసర్ప వ్యాఖ్యానంలో సంప్రదాయ భేదాలు ఉన్నాయి; దీనితో మాత్రమే నిర్దిష్ట వయస్సులో ఆటంకం లేదా విజయం నిర్ణయించలేం.'
         : `రాహువు ${TELUGU_RASIS[rahu.d1Sign].nameTe}లో మరియు కేతువు ${TELUGU_RASIS[ketu.d1Sign].nameTe}లో ఉండి ఇతర గ్రహాలు స్వతంత్రంగా ఉన్నందున కాలసర్ప దోషం వర్తించదు.`,
       remedyTe: 'శ్రీకాళహస్తి క్షేత్ర దర్శనం లేదా దుర్గా-గణపతి ఆరాధన, నాగ ప్రతిష్ఠ అభిషేకం సర్వశుభాలను ఇస్తాయి.',
     },
     {
-      nameTe: 'శని స్థితి & ఏలినాటి శని పరిశీలన (Shani & Sade Sati)',
-      isPresent: [12, 1, 2, 8].includes(((saturn.d1Sign - moon.d1Sign + 12) % 12) + 1),
+      nameTe: 'జన్మ శని స్థితి (గోచార శని పరీక్ష కాదు)',
+      isPresent: null,
       statusTe: `జన్మ కుండలిలో శని ${TELUGU_RASIS[saturn.d1Sign].nameTe}లో (${saturn.house}వ భావంలో) స్థితి`,
-      severityTe: 'నిర్దోషం / శుభం',
-      explanationTe: `ఆయుష్కారకుడైన శని మీ జాతకంలో ${saturn.house}వ భావంలో ${saturnNakTe.nameTe} నక్షత్రంలో ఉన్నాడు. క్రమశిక్షణ, కఠిన పరిశ్రమ మరియు న్యాయబద్ధమైన జీవనం ద్వారా శని స్థిరమైన ఆస్తులను, దీర్ఘాయుష్షును ప్రసాదిస్తాడు.`,
+      severityTe: 'జన్మ స్థితి మాత్రమే',
+      explanationTe: `జన్మ శని ${saturn.house}వ భావంలో ${saturnNakTe.nameTe} నక్షత్రంలో ఉన్నాడు. ఇది జనన సమయ స్థితి మాత్రమే; ఏలినాటి శని లేదా అష్టమ శని ప్రస్తుతం ఉందని లేదా లేదని చెప్పే గణన కాదు. వాటికి ఎంచుకున్న తేదీ నాటి గోచార శనిని జన్మ చంద్రునితో పోల్చాలి.`,
       remedyTe: 'శనివారం నాడు శ్రీ వేంకటేశ్వర స్వామి లేదా మందపల్లి శనీశ్వర / ఆంజనేయ స్వామి దర్శనం, నువ్వుల నూనెతో దీపారాధన శుభప్రదం.',
     },
   ];
 
-  // Current Vimshottari Dasha, Antardasha & Pratyantardasha Telugu Prediction
-  const activeMaha = chart.dashas.find((d) => d.isCurrent) ?? chart.dashas[0];
-  const activeAntar =
-    activeMaha.antardashas.find((a) => a.isCurrent) ?? activeMaha.antardashas[0];
-  const activePratyantar =
-    activeAntar.pratyantardashas.find((pr) => pr.isCurrent) ?? activeAntar.pratyantardashas[0];
-
-  const mahaMeta = TELUGU_PLANETS[activeMaha.lord] ?? TELUGU_PLANETS.Jupiter;
-  const antarMeta = TELUGU_PLANETS[activeAntar.lord] ?? TELUGU_PLANETS.Mercury;
-  const pratyantarMeta = TELUGU_PLANETS[activePratyantar.lord] ?? TELUGU_PLANETS.Venus;
-  const mahaPlanet = chart.planets.find((p) => p.id === activeMaha.lord);
-  const antarPlanet = chart.planets.find((p) => p.id === activeAntar.lord);
-
-  const currentDashaPhalamTe = {
-    mahadashaTe: `${mahaMeta.nameTe} మహాదశ (${activeMaha.years} సం.లు)`,
-    antardashaTe: `${antarMeta.nameTe} అంతర్దశ (భుక్తి)`,
-    pratyantardashaTe: `${pratyantarMeta.nameTe} ప్రత్యంతర్దశ (${activePratyantar.startDate} – ${activePratyantar.endDate})`,
-    periodRange: `${activeAntar.startDate} నుండి ${activeAntar.endDate} వరకు`,
-    phalamTe: `ప్రస్తుతం మీకు ${mahaMeta.nameTe} మహాదశలో ${antarMeta.nameTe} అంతర్దశ మరియు ${pratyantarMeta.nameTe} ప్రత్యంతర్దశ నడుస్తున్నది. మీ జాతకంలో దశానాథుడైన ${mahaMeta.nameTe} ${mahaPlanet?.house ?? 1}వ భావంలో (${TELUGU_RASIS[mahaPlanet?.d1Sign ?? 0].nameTe}) మరియు అంతర్దశానాథుడైన ${antarMeta.nameTe} ${antarPlanet?.house ?? 5}వ భావంలో (${TELUGU_RASIS[antarPlanet?.d1Sign ?? 0].nameTe}) సంచరిస్తున్నారు. ఈ కాలంలో ${mahaPlanet?.house ?? 1} మరియు ${antarPlanet?.house ?? 5} భావాలకు సంబంధించిన ఉద్యోగ, ఆర్థిక, కుటుంబ మరియు గృహ-వాహన ప్రయత్నాలు ఫలిస్తాయి. ముఖ్యమైన నిర్ణయాలలో గురు-పెద్దల సలహా తీసుకోవడం శ్రేయస్కరం.`,
-    pariharamTe: `ఈ దశా కాలంలో శుభ ఫలితాల వృద్ధి కొరకు ${mahaMeta.devataTe} మరియు ${antarMeta.devataTe} ఆరాధన చేయడం, "${mahaMeta.mantramTe}" మంత్రాన్ని ప్రతిరోజూ 108 సార్లు పఠించడం మరియు ${mahaMeta.danamTe} దానం చేయడం విశేష ఫలితాన్ని ఇస్తుంది.`,
-  };
+  // No first-period or invented-planet fallback when the reference date is uncovered.
+  const currentDashaPhalamTe = (() => {
+    const activeMaha = chart.dashas.find((d) => d.isCurrent);
+    const activeAntar = activeMaha?.antardashas.find((a) => a.isCurrent);
+    const activePratyantar = activeAntar?.pratyantardashas.find((p) => p.isCurrent);
+    const mahaMeta = activeMaha && TELUGU_PLANETS[activeMaha.lord];
+    const antarMeta = activeAntar && TELUGU_PLANETS[activeAntar.lord];
+    const pratMeta = activePratyantar && TELUGU_PLANETS[activePratyantar.lord];
+    const mahaPlanet = chart.planets.find((p) => p.id === activeMaha?.lord);
+    const antarPlanet = chart.planets.find((p) => p.id === activeAntar?.lord);
+    const reference = chart.referenceUtcIso ?? 'చక్రానికి ఇచ్చిన సూచన సమయం';
+    if (!activeMaha || !activeAntar || !activePratyantar || !mahaMeta || !antarMeta || !pratMeta || !mahaPlanet || !antarPlanet) {
+      return {
+        available: false,
+        mahadashaTe: 'మహాదశ అందుబాటులో లేదు',
+        antardashaTe: 'అంతర్దశ అందుబాటులో లేదు',
+        pratyantardashaTe: 'ప్రత్యంతర్దశ అందుబాటులో లేదు',
+        periodRange: 'గణించిన దశా పరిధి వెలుపల లేదా అసంపూర్ణ సమాచారం',
+        phalamTe: `${reference} నాటికి పూర్తి దశా క్రమం అందుబాటులో లేదు. మొదటి దశను ప్రస్తుత దశగా చూపలేదు; జనన సమయం, సూచన తేదీ, గణన పరిధి పరిశీలించండి.`,
+        pariharamTe: 'అందుబాటులో లేని దశ ఆధారంగా ప్రత్యేక పరిహారం సూచించబడదు.',
+      };
+    }
+    return {
+      available: true,
+      mahadashaTe: `${mahaMeta.nameTe} మహాదశ (${activeMaha.years} సం.లు)`,
+      antardashaTe: `${antarMeta.nameTe} అంతర్దశ (భుక్తి)`,
+      pratyantardashaTe: `${pratMeta.nameTe} ప్రత్యంతర్దశ (${activePratyantar.startDate} – ${activePratyantar.endDate})`,
+      periodRange: `${activeAntar.startDate} నుండి ${activeAntar.endDate} వరకు`,
+      phalamTe: `సూచన సమయం ${reference} నాటికి ${mahaMeta.nameTe} మహాదశలో ${antarMeta.nameTe} అంతర్దశ, ${pratMeta.nameTe} ప్రత్యంతర్దశ గణించబడ్డాయి. జన్మ కుండలిలో దశానాథుడైన ${mahaMeta.nameTe} ${mahaPlanet.house}వ భావంలో (${TELUGU_RASIS[mahaPlanet.d1Sign].nameTe}), అంతర్దశానాథుడైన ${antarMeta.nameTe} ${antarPlanet.house}వ భావంలో (${TELUGU_RASIS[antarPlanet.d1Sign].nameTe}) స్థితి కలిగి ఉన్నారు. ఇవి జన్మ స్థానాలు; ప్రస్తుత గోచార స్థానాలు కావు. సాంప్రదాయ వ్యాఖ్యానంలో ఈ భావాల అంశాలను పరిశీలిస్తారు; ఉద్యోగం, ఆర్థిక లాభం లేదా వివాహం తప్పకుండా జరుగుతాయని ఈ గణన నిర్ధారించదు.`,
+      pariharamTe: `ఆసక్తి ఉన్నవారు ${mahaMeta.devataTe}, ${antarMeta.devataTe} ఆరాధన లేదా స్వచ్ఛంద దానం వంటి సాంప్రదాయ ఆచారాలను ఎంచుకోవచ్చు. ఇవి ఐచ్ఛిక విశ్వాస ఆచారాలు మాత్రమే; ఫలితాలకు హామీ లేదా వైద్య, ఆర్థిక సలహాకు ప్రత్యామ్నాయం కాదు.`,
+    };
+  })();
 
   return {
     samvatsaramTe,

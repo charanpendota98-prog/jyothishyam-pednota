@@ -1,4 +1,22 @@
 @import "tailwindcss";
+@import "./premium/premium.css";
+@import "@fontsource/noto-sans-telugu/telugu-400.css";
+@import "@fontsource/noto-sans-telugu/telugu-500.css";
+@import "@fontsource/noto-sans-telugu/telugu-600.css";
+@import "@fontsource/noto-sans-telugu/telugu-700.css";
+@import "@fontsource/noto-serif-telugu/telugu-500.css";
+@import "@fontsource/noto-serif-telugu/telugu-600.css";
+@import "@fontsource/noto-serif-telugu/telugu-700.css";
+@import "@fontsource/cormorant-garamond/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
 
 @layer base {
   :root {
@@ -20,7 +38,7 @@
     --accent-rose: #DB8484;
     --font-display: 'Noto Serif Telugu', 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Noto Sans Telugu', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-mono: 'JetBrains Mono', 'Noto Sans Telugu', monospace;
     --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 44px -24px rgba(0, 0, 0, 0.9);
     --shadow-gold: 0 0 0 1px rgba(217, 185, 123, 0.28), 0 12px 34px -14px rgba(217, 185, 123, 0.35);
   }
@@ -175,7 +193,7 @@
 }
 
 .nav-track {
-  display: flex;
+  /* Display is controlled by hidden / lg:flex in the header. */
   align-items: center;
   gap: 2px;
   padding: 3px;

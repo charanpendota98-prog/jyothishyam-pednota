@@ -65,3 +65,11 @@ Birth-chart defaults follow OnlineJyotish's publicly exposed defaults where know
 ## Validation status
 
 Local HTTP smoke tests passed for daily Panchang, month Panchang, chart and matching; added engine-level IANA DST gap/fold tests and geocentric/topocentric calculation-method tests. v1 rejects unsupported ayanamsha, node, house-system, calculation-method, tradition and sunrise-convention values instead of substituting defaults. Comprehensive API schema/contract tests remain release work; smoke tests do not establish full route parity.
+
+## Agent workflow API (separate from the v1 calculation envelope)
+
+`GET /api/agents/catalog` lists the registered specialist agents, skills and workflow presets. `POST /api/agents/run` executes an evidence-linked deterministic workflow over the existing engines. These endpoints use an agent-run contract, not the `/v1` envelope above. See [Agent Studio](AGENT_STUDIO.md) for request/response fields, date/tradition conventions, privacy, request budgets and extension guidance.
+
+## Premium consultation API (separate from the v1 calculation envelope)
+
+`POST /api/premium/report` prepares the evidence-linked Vedic consultation used by the premium workspace, five-page bilingual briefing PDF and JSON export. It uses the normalized Agent Studio birth-input contract plus `asOf`, `lang` and `tradition`, but returns a consultation result rather than a `/v1` envelope or agent-run graph. See [Premium Consultation](PREMIUM_CONSULTATION.md) for the schema example, monthly-sampling rules, sensitivity/DST handling, calculation settings, cancellation, privacy and process-local capacity limits.
