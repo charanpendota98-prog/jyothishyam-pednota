@@ -19,3 +19,6 @@ jathaka-pandita*.html
 
 # persisted pandit profile store
 data/
+
+# local and CI quality diagnostics
+.quality/

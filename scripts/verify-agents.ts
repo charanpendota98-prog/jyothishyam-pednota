@@ -162,4 +162,4 @@ try {
   for (let i = 0; i < 60; i++) { const response = await post({}); if (response.status === 429) { limited = response; break; } }
   check(limited?.status === 429 && Number(limited.headers.get('retry-after')) > 0, 'Request budget provides Retry-After');
 } finally { server.closeAllConnections(); await new Promise<void>((resolve) => server.close(() => resolve())); }
-console.log(`✓ Agent Studio: ${assertions} checks passed (validation, dependency execution, 5 workflows, engine parity, localization, HTTP and admission budget).`);
+console.log(`✓ Agent Studio: ${assertions} checks passed (validation, dependency execution, ${WORKFLOWS.length} workflows, engine parity, localization, HTTP and admission budget).`);

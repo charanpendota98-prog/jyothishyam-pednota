@@ -1,4 +1,5 @@
 import express from 'express';
+import { createServer } from 'node:http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -908,11 +909,15 @@ app.delete('/api/profiles/:id', (req, res) => {
 
 async function startServer() {
   const PORT = Number(process.env.PORT ?? 3000);
+  const httpServer = createServer(app);
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
+        // Share the app's HTTP server: no competing listener on Vite's default
+        // WebSocket port, and the browser connects through the same preview origin.
+        ws: { server: httpServer },
         // Allow the sandbox preview proxy host (and any host in dev) so the
         // live preview can reach the Vite middleware.
         allowedHosts: true,
@@ -929,8 +934,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AstroSphere Observatory Server running at http://localhost:${PORT}`);
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`AstroSphere Observatory Server running on 0.0.0.0:${PORT}`);
   });
 }
 
