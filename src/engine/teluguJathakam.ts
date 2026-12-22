@@ -3,6 +3,7 @@ import { computePillarScore, buildPillarNarrative, PILLAR_SPECS } from './pillar
 import { mahadashaPhala } from './mahadashaPhalaEngine.ts';
 import { TELUGU_RASIS } from './rasiNames.ts';
 import { computeLagnaFunctional, PLANET_TE } from './lagnaFunctionalEngine.ts';
+import { naturalGrahaNature } from './grahaNature.ts';
 
 export type AppLanguage = 'te' | 'en';
 
@@ -1452,25 +1453,8 @@ export function generateTeluguSampoornaJathakam(
     }),
   ];
 
-  // ── శుభ/పాప స్వభావం — బృహత్ పరాశర అ.3 ────────────────────────────────────
-  // గురు, శుక్రులు నిత్య శుభులు; శుక్ల చంద్రుడు శుభుడు, కృష్ణ చంద్రుడు పాపుడు;
-  // బుధుడు పాపుల సహవాసంలో ఉంటే పాపుడు. సూర్యుడు, కుజుడు, శని, రాహు, కేతు పాపులు.
-  const shuklaPaksha = chart.panchanga.tithi.number <= 15;
-  const signOfPlanet = (id: string) => chart.planets.find((p) => p.id === id)?.d1Sign ?? -1;
-  const mercuryMalefic = (() => {
-    const msign = signOfPlanet('Mercury');
-    const mal =
-      ['Sun', 'Mars', 'Saturn'].filter((id) => signOfPlanet(id) === msign).length + (shuklaPaksha ? 0 : 1);
-    const ben =
-      ['Jupiter', 'Venus'].filter((id) => signOfPlanet(id) === msign).length + (shuklaPaksha ? 1 : 0);
-    return mal > ben;
-  })();
-  const grahaNature = (id: string): 'subha' | 'papa' => {
-    if (id === 'Moon') return shuklaPaksha ? 'subha' : 'papa';
-    if (id === 'Mercury') return mercuryMalefic ? 'papa' : 'subha';
-    if (id === 'Jupiter' || id === 'Venus') return 'subha';
-    return 'papa';
-  };
+  // ── శుభ/పాప స్వభావం — బృహత్ పరాశర అ.3 (ఒకే మూలం: grahaNature.ts) ────────────
+  const grahaNature = naturalGrahaNature(chart);
 
   // Build 12 Bhava (Dwadasha Bhava) detailed Telugu predictions with Aspects (Drishti) & Classical Sutras
   const bhavaDefinitions: {

@@ -5,7 +5,7 @@ import type { AppLanguage } from '../engine/teluguJathakam.ts';
 import { buildReaderReport, READER_CHAPTERS } from '../reports/readerReport.ts';
 import { planetName } from '../premium/presentation.ts';
 import { ReaderJathakamDocument } from './ReaderJathakamDocument.tsx';
-import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderGuidance, ReaderHouseCard, ReaderSpecialFactors, ReaderStrength, ReaderYogas } from './ReaderReportContent.tsx';
+import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderFavourable, ReaderGuidance, ReaderHouseCard, ReaderSpecialFactors, ReaderStrength, ReaderYogas } from './ReaderReportContent.tsx';
 
 interface Props { input: BirthInput; tradition: ZodiacTradition; lang: AppLanguage; onLang: (lang: AppLanguage) => void; onEdit: () => void; externalPdfTrigger?: number; onPdfTriggerHandled: () => void }
 export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, externalPdfTrigger = 0, onPdfTriggerHandled }: Props) {
@@ -63,6 +63,7 @@ export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, ext
       {section('strength', <ReaderStrength report={report} />)}
       {section('patterns', <><ReaderYogas report={report} /><ReaderSpecialFactors report={report} /></>)}
       {section('periods', <><ReaderCurrentPeriod report={report} /><div className="reader-table-wrap"><table><caption>{t('Full calculated Mahadasha cycle', 'గణించిన పూర్తి మహాదశల క్రమం')}</caption><thead><tr>{(lang === 'te' ? ['మహాదశ', 'ప్రారంభం', 'ముగింపు'] : ['Mahadasha', 'Start', 'End']).map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead><tbody>{report.chart.dashas.map((p, i) => <tr key={`${p.lord}-${i}`} data-current={p.isCurrent || undefined}><th scope="row">{planetName(p.lord, lang)}{p.isCurrent ? t(' · active', ' · ప్రస్తుతం') : ''}</th><td>{p.startDate}</td><td>{p.endDate}</td></tr>)}</tbody></table></div><label className="reader-antar-picker">{t('Choose a Mahadasha to read its subperiods', 'అంతర్దశలు చూడటానికి మహాదశ ఎంచుకోండి')}<select value={antarIndex} onChange={(e) => setAntarIndex(e.target.value)}><option value="-1">{t('Select a period', 'మహాదశ ఎంచుకోండి')}</option>{report.chart.dashas.map((p, i) => <option value={i} key={`${p.lord}-${i}`}>{planetName(p.lord, lang)} · {p.startDate} — {p.endDate}</option>)}</select></label>{report.chart.dashas[Number(antarIndex)] && <ReaderAntars period={report.chart.dashas[Number(antarIndex)]} lang={lang} />}<p className="reader-caption">{t('The PDF includes every listed Mahadasha and all its calculated subperiods, not just the selected table.', 'PDFలో ఎంచుకున్న పట్టిక మాత్రమే కాదు—పైనున్న ప్రతి మహాదశ, దాని గణించిన అన్ని అంతర్దశలూ ఉంటాయి.')}</p></>)}
+      {section('favourable', <ReaderFavourable report={report} />)}
       {section('guidance', <ReaderGuidance report={report} />)}
       <div ref={stage} className="reader-export-stage" aria-hidden="true"><ReaderJathakamDocument report={report} /></div>
     </>}

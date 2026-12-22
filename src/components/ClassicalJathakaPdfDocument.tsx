@@ -17,6 +17,8 @@ import {
   granthaAnchor,
   granthaPartsTe,
 } from '../engine/granthaPageMap.ts';
+import { computeFavourablePeriods } from '../engine/favourablePeriodsEngine.ts';
+import { FavourablePeriodsPrintPage } from './FavourablePeriodsPrintPage.tsx';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
 import { computeYogaVichara } from '../engine/yogaVicharaEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
@@ -384,6 +386,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const avastha = React.useMemo(() => computeGrahaAvastha(chart), [chart]);
   const samanvaya = React.useMemo(() => computeDashaGocharaSamanvaya(chart), [chart]);
   const shubhaKala = React.useMemo(() => computeShubhaKala(chart), [chart]);
+  const favourable = React.useMemo(() => computeFavourablePeriods(chart), [chart]);
   const granthaPrayoga = React.useMemo(() => buildGranthaPrayoga(chart), [chart]);
 
   const granthaSampradayaNote = React.useMemo(() => granthaSampradayaNoteTe(chart), [chart]);
@@ -3014,11 +3017,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
       </section>
 
+      <FavourablePeriodsPrintPage report={favourable} id="grantha-p32"
+        header={<PageHeaderStrip pageNum={32} pageTitleTe={`అనుకూల కాలాలు — వృత్తి · వివాహం · వ్యాపారం · గృహం (${favourable.asOfDate} నాటి గణన)`} />} />
+
       {/* ===================================================================== */}
       {/* PAGE: శుభ ముహూర్తాలు & శుభ దిక్కులు — ఈ జాతకుడికి కచ్చితమైన తేదీలు       */}
       {/* ===================================================================== */}
-      <section id="grantha-p32" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={32} pageTitleTe={`శుభ ముహూర్తాలు & శుభ దిక్కులు — ${shubhaKala.asOfISO} నుంచి`} />
+      <section id="grantha-p33" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={33} pageTitleTe={`శుభ ముహూర్తాలు & శుభ దిక్కులు — ${shubhaKala.asOfISO} నుంచి`} />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఏమి ఇస్తుంది: </strong>
@@ -3120,8 +3126,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       {/* PAGE: GOCHARA — నడుస్తున్న గోచారం · సాడే సాతి · వేధ                    */}
       {/* ===================================================================== */}
-      <section id="grantha-p33" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={33} pageTitleTe={`గోచార ఫలం — ${gochara.asOfISO} నాటి గ్రహ సంచారం (జన్మ రాశి ${gochara.janmaRasiTe} నుంచి) · సాడే సాతి · వేధ`} />
+      <section id="grantha-p34" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={34} pageTitleTe={`గోచార ఫలం — ${gochara.asOfISO} నాటి గ్రహ సంచారం (జన్మ రాశి ${gochara.janmaRasiTe} నుంచి) · సాడే సాతి · వేధ`} />
 
         <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9.5px] leading-snug text-justify">
           <strong className="text-[#7A1818]">గోచార నియమం: </strong>
@@ -3215,8 +3221,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       {/* PAGE 23: GRAHA SAHAYAKA — ఏ గ్రహం ఏ రంగానికి సహాయం                     */}
       {/* ===================================================================== */}
-      <section id="grantha-p34" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={34} pageTitleTe="గ్రహ సహాయకులు — ఏ గ్రహం ఏ జీవన రంగానికి తోడ్పడుతుంది" />
+      <section id="grantha-p35" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={35} pageTitleTe="గ్రహ సహాయకులు — ఏ గ్రహం ఏ జీవన రంగానికి తోడ్పడుతుంది" />
 
         <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
           <thead>
@@ -3268,8 +3274,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       {/* PAGE 24: GRANTHA MANDALA — SOURCE APPENDIX                             */}
       {/* ===================================================================== */}
-      <section id="grantha-p35" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={35} pageTitleTe="గ్రంథ మండలం — మూల ఆధార గ్రంథములు & సిద్ధాంత ప్రమాణం" />
+      <section id="grantha-p36" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={36} pageTitleTe="గ్రంథ మండలం — మూల ఆధార గ్రంథములు & సిద్ధాంత ప్రమాణం" />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[11px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">గ్రంథ ప్రమాణ వాక్యం: </strong>
@@ -3352,8 +3358,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       {/* PAGE: గణన పద్ధతి — సూత్రం & గ్రంథ ప్రమాణం (Method Appendix)               */}
       {/* ===================================================================== */}
-      <section id="grantha-p36" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={36} pageTitleTe="గణన పద్ధతి — ప్రతి అంకె వెనుక సూత్రం & గ్రంథ ప్రమాణం" />
+      <section id="grantha-p37" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={37} pageTitleTe="గణన పద్ధతి — ప్రతి అంకె వెనుక సూత్రం & గ్రంథ ప్రమాణం" />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">పద్ధతి: </strong>

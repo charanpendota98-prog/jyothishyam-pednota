@@ -59,7 +59,7 @@ report section · ❌ missing → backlog id (G#)
 | 14 | Graha Dosha and Remedies (kuja, rahu/ketu) | ✅ dosha_parihara (kuja dosha, kala sarpa in engines) | — |
 | 15 | Remedies (star remedies, dasa remedies) | 🔶 upaya_pariharas exists as one chapter | **G5** split nested entries: **Star Remedies** (nakshatra) + **Dasa Remedies** (dasha-lord) inside chapter |
 | 16 | Transit Forecast | 🔶 GocharaView is a tab, not a book chapter | **G6** add "Transit Forecast (గోచారం)" nested entry in book linking gochara + dashaGocharaSamanvaya |
-| 17 | Favourable Periods (Career, Marriage, Business, House) | 🔶 engine half-ready: shubhaKala has vivaha/grihapravesham/vyaparam — **no Career**, no dedicated section | **G7** (biggest gap) see Phase 1 below |
+| 17 | Favourable Periods (Career, Marriage, Business, House) | ✅ shipped via `favourablePeriodsEngine.ts` (dasha-bhukti × Jupiter-transit convergence) — Reader chapter, book ch.12, print p.32; golden-value verify checks added | **G7** (biggest gap) see Phase 1 below |
 | 18 | AshtakaVarga Predictions | ✅ phala_vivechana + ashtakavarga chapters | — |
 
 **Score after v2: 18/18 sections covered, with 6 chapters LifeSign does not
@@ -68,7 +68,9 @@ Siddhanta Verifications).**
 
 ## 4. Backlog (G1–G7) — concrete work items
 
-### G7 · Favourable Periods section — **Phase 1, do first**
+### G7 · Favourable Periods section — **Phase 1, do first** — ✅ Done
+
+**As shipped:** dedicated `src/engine/favourablePeriodsEngine.ts` (career/marriage/business/property; significators + qualifying Vimshottari bhuktis + Jupiter-from-Moon windows + ≥30-day convergences; non-guarantee notes), surfaced in the Reader (`favourable` chapter, 2 purposes/page in PDF), the technical book (`favourable_periods` chapter) and print grantha p.32 (36→37 pages, renumbered). The muhurta-activity route below (items 1–2) was superseded by this engine; items 3–4 landed in that form.
 The one structural miss. LifeSign sells four dated windows; we must ship
 four (plus extras they lack).
 

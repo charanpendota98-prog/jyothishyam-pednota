@@ -1,6 +1,6 @@
 import React from 'react';
 import { readerGroups, type ReaderReport } from '../reports/readerReport.ts';
-import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderGuidance, ReaderHouseCard, ReaderSpecialFactors, ReaderStrength, ReaderYogas } from './ReaderReportContent.tsx';
+import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderFavourable, ReaderGuidance, ReaderHouseCard, ReaderSpecialFactors, ReaderStrength, ReaderYogas } from './ReaderReportContent.tsx';
 
 export function readerDocumentPages(r: ReaderReport) {
   const t = (en: string, te: string) => r.lang === 'te' ? te : en;
@@ -12,6 +12,7 @@ export function readerDocumentPages(r: ReaderReport) {
     ...(r.chart.vedicYogas.length ? readerGroups(r.chart.vedicYogas.map((_y, i) => i), 7) : [[]]).map((indices, i) => ({ key: `yogas-${i}`, title: t('Yogas in this chart', 'ఈ జాతకంలోని యోగాలు'), content: <ReaderYogas report={r} indices={indices} /> })),
     { key: 'special', title: t('Special factors & active period', 'ప్రత్యేక అంశాలు & ప్రస్తుత దశ'), content: <><ReaderSpecialFactors report={r} /><ReaderCurrentPeriod report={r} /></> },
     ...readerGroups(r.chart.dashas, 2).map((periods, i) => ({ key: `periods-${i}`, title: t('Dasha & Antardasha calendar', 'దశలు & అంతర్దశల కాలపట్టిక'), content: <>{periods.map((period, j) => <ReaderAntars key={`${period.lord}-${j}`} period={period} lang={r.lang} />)}</> })),
+    ...readerGroups(r.favourable.purposes.map((p) => p.id), 2).map((ids, i) => ({ key: `favourable-${i}`, title: t(i ? 'Supportive periods: business & house' : 'Supportive periods: career & marriage', i ? 'అనుకూల కాలాలు: వ్యాపారం & గృహం' : 'అనుకూల కాలాలు: వృత్తి & వివాహం'), content: <ReaderFavourable report={r} purposes={ids} rows={4} /> })),
     { key: 'notes', title: t('Reading notes', 'గమనించాల్సిన విషయాలు'), content: <ReaderGuidance report={r} /> },
   ];
 }

@@ -74,6 +74,7 @@ import { computeGrahaAvastha } from '../src/engine/grahaAvasthaEngine.ts';
 import { computeShubhaKala } from '../src/engine/shubhaKalaEngine.ts';
 import { PRINT_RENDER_SCALE, renderDpi } from '../src/utils/pdfBookExporter.ts';
 import { computeDashaGocharaSamanvaya } from '../src/engine/dashaGocharaSamanvayaEngine.ts';
+import { computeFavourablePeriods, FAVOURABLE_RULE_NOTES } from '../src/engine/favourablePeriodsEngine.ts';
 import { generateTeluguSampoornaJathakam } from '../src/engine/teluguJathakam';
 import { auditJathakaClaims } from '../src/engine/jathakaClaimAudit';
 import { generateUpayaPariharaReport } from '../src/engine/upayaPariharaEngine';
@@ -1505,7 +1506,7 @@ check(
 check(
   'గ్రంథ అధ్యాయాల సంఖ్య — ఒకే మూలం (JATHAKAM_CHAPTERS) నుండి, UI లో నిజమైన అంకె',
   JATHAKAM_CHAPTERS.length === JATHAKAM_SECTION_COUNT + 1 &&
-    JATHAKAM_SECTION_COUNT === 21 &&
+    JATHAKAM_SECTION_COUNT === 22 &&
     BOOK_HTML.includes('అన్ని అధ్యాయాలు'),
   `${JATHAKAM_SECTION_COUNT} అధ్యాయాలు · ${JATHAKAM_CHAPTERS.length} ఎంపికలు`
 );
@@ -2428,6 +2429,50 @@ console.log('\n— షడ్బల స్థిరత్వం · పంచా�
 // ─────────────────────────────────────────────────────────────────────────
 //  ముద్రణా గ్రంథం (15 పుటల PDF) — నిజంగా రెండర్ అవుతుందా? (SSR)
 // ─────────────────────────────────────────────────────────────────────────
+// ---- అనుకూల కాలాలు (G7) — నమూనా జాతకంపై స్థిర విలువలు ----
+{
+  const favChart = chartOf({
+    name: 'FavourableRef', gender: 'male', date: '2001-01-15', time: '10:30',
+    lat: 17.3833, lng: 78.4833, tzOffsetHours: 5.5, city: 'Hyderabad', country: 'IN',
+    ayanamsa: 'lahiri', houseSystem: 'whole_sign',
+  });
+  const fav = computeFavourablePeriods(favChart, '2026-12-22');
+  const byId = (id: string) => fav.purposes.find((p) => p.id === id);
+  const sig = (id: string) => byId(id)?.significators.map((s) => s.id).join(',') ?? '';
+  check(
+    'అనుకూల కాలాలు — 4 విషయాలు, కారకులు నిర్ణీతమే',
+    fav.purposes.length === 4 && sig('career') === 'Jupiter' && sig('marriage') === 'Mercury,Jupiter,Venus' &&
+      sig('business') === 'Mercury,Jupiter,Saturn' && sig('property') === 'Mercury,Mars',
+    `career:${sig('career')} marriage:${sig('marriage')} business:${sig('business')} property:${sig('property')}`
+  );
+  const cnt = (id: string) => { const p = byId(id); return p ? `${p.dashaRows.length}/${p.jupiterWindows.length}/${p.convergences.length}` : '-'; };
+  check(
+    'అనుకూల కాలాలు — దశా-భుక్తి/గురు-గోచార/సంగమ గణనలు నమూనా జాతకంపై స్థిరం',
+    cnt('career') === '11/44/17' && cnt('marriage') === '10/26/18' && cnt('business') === '26/43/38' && cnt('property') === '13/40/18',
+    `career ${cnt('career')} · marriage ${cnt('marriage')} · business ${cnt('business')} · property ${cnt('property')}`
+  );
+  const rj = byId('career')?.dashaRows.find((d) => d.maha === 'Rahu' && d.antar === 'Jupiter');
+  check(
+    'అనుకూల కాలాలు — వృత్తి రాహు–గురు భుక్తి తేదీలు',
+    rj?.startDate === '2017-02-22' && rj?.endDate === '2019-07-18',
+    `${rj?.startDate} → ${rj?.endDate}`
+  );
+  const mNext = byId('marriage')?.convergences.find((c) => c.phase !== 'past');
+  const pNext = byId('property')?.convergences.find((c) => c.phase !== 'past');
+  check(
+    'అనుకూల కాలాలు — వివాహ/గృహ తదుపరి సంగమ కాలాలు',
+    mNext?.startDate === '2027-01-25' && mNext?.endDate === '2027-06-26' && mNext?.maha === 'Rahu' && mNext?.antar === 'Venus' &&
+      pNext?.startDate === '2032-03-05' && pNext?.endDate === '2032-06-11' && pNext?.maha === 'Rahu' && pNext?.antar === 'Mars',
+    `వివాహం ${mNext?.startDate} · గృహం ${pNext?.startDate}`
+  );
+  check(
+    'అనుకూల కాలాలు — గురు గోచారం చంద్రుని నుంచి 2/5/7/9/11 లోనే; హామీ-నిరాకరణ గమనిక ఉంది',
+    fav.purposes.every((p) => p.jupiterWindows.every((w) => [2, 5, 7, 9, 11].includes(w.houseFromMoon))) &&
+      FAVOURABLE_RULE_NOTES.te.some((n) => n.includes('హామీ కాదు')),
+    'గోచార స్థాన పరిమితి + నోట్'
+  );
+}
+
 console.log(`\n— ముద్రణా గ్రంథం (PDF ${JATHAKAM_PDF_PAGES} పుటలు) — SSR —`);
 {
   const jathakam = generateTeluguSampoornaJathakam(KUNDALI);

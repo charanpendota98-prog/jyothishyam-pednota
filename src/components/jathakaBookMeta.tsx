@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   BarChart3,
   Clock,
+  CalendarClock,
   ShieldCheck,
   Flame,
 } from 'lucide-react';
@@ -44,6 +45,7 @@ export type JathakamChapter =
   | 'phala_vivechana'
   | 'dosha_parihara'
   | 'upaya_pariharas'
+  | 'favourable_periods'
   | 'tajika_varshaphala'
   | 'pramana_pattika';
 
@@ -70,6 +72,7 @@ export const JATHAKAM_CHAPTERS: { id: JathakamChapter; labelTe: string; icon: Re
   { id: 'phala_vivechana', labelTe: '9A. సాముదాయిక అష్టకవర్గ ఫలం, 81 భుక్తి ఫలాలు & గ్రహ సహాయక సూచిక', icon: <BarChart3 className="w-3.5 h-3.5" /> },
   { id: 'dosha_parihara', labelTe: '10. దోష పరీక్ష (కుజ/కాలసర్ప/శని)', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
   { id: 'upaya_pariharas', labelTe: '11. ఉపాయములు & పరిహారాలు (Upaya & Pariharas)', icon: <Flame className="w-3.5 h-3.5" /> },
+  { id: 'favourable_periods', labelTe: '12. అనుకూల కాలాలు — వృత్తి · వివాహం · వ్యాపారం · గృహ నిర్మాణం', icon: <CalendarClock className="w-3.5 h-3.5" /> },
 ];
 
 /** నిజమైన అధ్యాయాల సంఖ్య ('అన్నీ' అనే ఎంపికను లెక్కించము) */

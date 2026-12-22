@@ -1,6 +1,7 @@
 import { calculateChart, type CompleteChartResult } from '../engine/ephemeris.ts';
 import { generateTeluguSampoornaJathakam, type AppLanguage } from '../engine/teluguJathakam.ts';
 import { checkChartIntegrity } from '../engine/jathakaQuality.ts';
+import { computeFavourablePeriods, type FavourablePeriodsReport } from '../engine/favourablePeriodsEngine.ts';
 import { parseAgentRequest, AgentValidationError } from '../agents/validation.ts';
 import { planetName, signName } from '../premium/presentation.ts';
 
@@ -11,6 +12,7 @@ export const READER_CHAPTERS = [
   { id: 'strength', te: 'గ్రహ బలాలు', en: 'Planetary strengths' },
   { id: 'patterns', te: 'యోగాలు & ప్రత్యేక అంశాలు', en: 'Yogas & special factors' },
   { id: 'periods', te: 'దశలు & అంతర్దశలు', en: 'Periods & subperiods' },
+  { id: 'favourable', te: 'అనుకూల కాలాలు', en: 'Supportive periods' },
   { id: 'guidance', te: 'గమనించాల్సిన విషయాలు', en: 'Reading notes' },
 ] as const;
 const HOUSE_TOPICS = [
@@ -32,6 +34,7 @@ export interface ReaderReport {
   version: '1.0.0'; lang: AppLanguage; asOf: string; referenceUtcIso: string;
   chart: CompleteChartResult; core: ReturnType<typeof generateTeluguSampoornaJathakam>;
   houses: ReaderHouse[]; running: { maha: string; antar: string | null; prat: string | null } | null;
+  favourable: FavourablePeriodsReport;
   notes: string[];
 }
 
@@ -69,6 +72,7 @@ export function buildReaderReport(raw: unknown): ReaderReport {
     ...(!chart.input.timezone ? [t('The recorded fixed UTC offset was used; historical timezone/DST rules were not inferred.', 'నమోదైన స్థిర UTC offset వాడాం; చారిత్రక timezone/DST నియమాలను ఊహించలేదు.')] : []),
     ...(chart.input.houseSystem !== 'whole_sign' ? [t('The selected house system is retained. Sign-chart boxes and computed houses can differ in this system.', 'ఎంచుకున్న భావ పద్ధతినే ఉంచాం. ఈ పద్ధతిలో రాశి చక్రపు గడులు, గణించిన భావ స్థానాలు వేరుగా ఉండవచ్చు.')] : []),
   ];
-  return { version: '1.0.0', lang: r.lang, asOf: r.asOf, referenceUtcIso: reference.toISOString(), chart, core, houses, running, notes };
+  const favourable = computeFavourablePeriods(chart, r.asOf);
+  return { version: '1.0.0', lang: r.lang, asOf: r.asOf, referenceUtcIso: reference.toISOString(), chart, core, houses, running, favourable, notes };
 }
 export const readerGroups = <T,>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));

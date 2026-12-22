@@ -70,7 +70,7 @@ export const GRAHA_NAMES_EN: Record<GrahaId, string> = {
   Ketu: 'Ketu',
 };
 
-const FAVOURABLE: Record<GrahaId, number[]> = {
+export const FAVOURABLE: Record<GrahaId, number[]> = {
   Sun: [3, 6, 10, 11],
   Moon: [1, 3, 6, 7, 10, 11],
   Mars: [3, 6, 11],

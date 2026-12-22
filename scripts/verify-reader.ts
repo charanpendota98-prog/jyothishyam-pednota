@@ -18,7 +18,7 @@ const variants: BirthInput[] = [input,
   { ...input, timezone: undefined, lat: -33.8688, lng: 151.2093, tzOffsetHours: 10 },
 ];
 check(CUSTOMER_WORKSPACES.join() === 'jathaka_book,birth_details,hindu_calendar', 'Primary navigation has one horoscope, birth details and calendar only');
-check(READER_CHAPTERS.length === 7 && new Set(READER_CHAPTERS.map((c) => c.id)).size === 7, 'Seven unique reading chapters');
+check(READER_CHAPTERS.length === 8 && new Set(READER_CHAPTERS.map((c) => c.id)).size === 8, 'Eight unique reading chapters');
 for (const fixture of variants) {
   const before = JSON.stringify(fixture);
   const report = buildReaderReport({ ...request, input: fixture });
@@ -56,6 +56,8 @@ for (const fixture of variants) {
 }
 const te = buildReaderReport(request);
 const en = buildReaderReport({ ...request, lang: 'en' });
+check(te.favourable.purposes.length === 4 && te.favourable.purposes.map((p) => p.id).join() === 'career,marriage,business,property', 'Reader report carries four favourable purposes in order');
+check(te.favourable.asOfDate === te.asOf && en.favourable.asOfDate === en.asOf, 'Favourable periods use the report as-of date');
 assert.deepEqual(te.chart, en.chart); checks++;
 check(en.houses.every((h) => !/[\u0C00-\u0C7F]/.test(h.reading)) && te.houses.every((h) => /[\u0C00-\u0C7F]/.test(h.reading)), 'Localized interpretation does not change arithmetic');
 const beforeBirth = buildReaderReport({ ...request, asOf: '1900-01-01' });

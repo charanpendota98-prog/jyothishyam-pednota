@@ -47,6 +47,7 @@ import {
 } from '../utils/pdfBookExporter.ts';
 import { SouthIndianKundaliSvg, type VargaDivision } from './ChartsSvg.tsx';
 import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from './ClassicalJathakaPdfDocument.tsx';
+import { FavourablePeriodsChapter } from './FavourablePeriodsChapter.tsx';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
 import { PrintSettingsModal } from './PrintSettingsModal.tsx';
 import { JathakaQualityPanel } from './JathakaQualityPanel.tsx';
@@ -4612,6 +4613,8 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
         </div>
       )}
+      {showSection('favourable_periods') && <FavourablePeriodsChapter chart={chart} />}
+
       {showSection('tajika_varshaphala') && (
         <div className="pt-2">
           <TajikaVarshaphalaView chart={chart} embeddedMode />

@@ -3,6 +3,7 @@ import { AYANAMSA_METADATA, type MahadashaPeriod } from '../engine/ephemeris.ts'
 import type { ReaderHouse, ReaderReport } from '../reports/readerReport.ts';
 import { planetName, signName } from '../premium/presentation.ts';
 import { ConsultationChart } from './ConsultationChart.tsx';
+import { qualifierText, significatorText, touchText, type FavourablePurposeId } from '../engine/favourablePeriodsEngine.ts';
 
 export function ReaderBirth({ report: r }: { report: ReaderReport }) {
   const t = (en: string, te: string) => r.lang === 'te' ? te : en;
@@ -54,4 +55,25 @@ export function ReaderGuidance({ report: r }: { report: ReaderReport }) {
     [r.lang === 'te' ? 'గ్రహ గణన / ఛాయాగ్రహాలు' : 'Calculation / nodes', `${c.calculationMethod} / ${c.nodeSphuta.convention}`],
     [r.lang === 'te' ? 'జన్మ అక్షాంశం / రేఖాంశం' : 'Birth latitude / longitude', `${c.input.lat} / ${c.input.lng}`],
   ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></>;
+}
+
+/** అనుకూల కాలాలు — రాబోయే దశ-గోచార సంగమం; సంఘటన హామీ కాదు. */
+export function ReaderFavourable({ report: r, purposes, rows = 5 }: { report: ReaderReport; purposes?: FavourablePurposeId[]; rows?: number }) {
+  const t = (en: string, te: string) => r.lang === 'te' ? te : en;
+  const list = r.favourable.purposes.filter((p) => !purposes || purposes.includes(p.id));
+  return <>
+    <p>{t('For each topic: upcoming times when the running subperiod and Jupiter’s transit are both traditionally supportive.', 'ప్రతి విషయానికి: నడిచే దశ-భుక్తి, గురు గోచారం రెండూ సాంప్రదాయంగా అనుకూలంగా ఉండే రాబోయే కాలాలు.')}</p>
+    {list.map((p) => {
+      const convergences = p.convergences.filter((c) => c.phase !== 'past').slice(0, rows);
+      const periods = convergences.length ? [] : p.dashaRows.filter((d) => d.phase !== 'past').slice(0, rows);
+      return <div className="reader-favourable" key={p.id} data-purpose={p.id}>
+        <h3>{r.lang === 'te' ? p.titleTe : p.titleEn}</h3>
+        <p className="reader-caption">{t(`Ages ${p.ageFrom}–${p.ageTo} · Relevant planets: `, `వయస్సు ${p.ageFrom}–${p.ageTo} · సంబంధిత గ్రహాలు: `)}{p.significators.map((s) => significatorText(s, p.id, r.lang)).join(' · ')}</p>
+        {convergences.length > 0 && <div className="reader-table-wrap"><table><thead><tr>{[t('From – to', 'ఎప్పటి నుంచి – వరకు'), t('Age', 'వయస్సు'), t('Dasha – bhukti', 'దశ – భుక్తి'), t('Jupiter transit', 'గురు గోచారం')].map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead><tbody>{convergences.map((c) => <tr key={`${c.startDate}-${c.antar}`} data-current={c.phase === 'current' || undefined}><th scope="row">{c.startDate} — {c.endDate}</th><td>{c.ageFrom}</td><td>{planetName(c.maha, r.lang)} – {planetName(c.antar, r.lang)}</td><td>{t(`${signName(c.signIndex, r.lang)}, ${c.houseFromMoon} from Moon`, `${signName(c.signIndex, r.lang)} (చంద్రుని నుంచి ${c.houseFromMoon})`)}{c.touches.length ? ` · ${touchText(c.touches, r.lang)}` : ''}</td></tr>)}</tbody></table></div>}
+        {!convergences.length && periods.length > 0 && <><p className="reader-caption">{t('No upcoming overlap with Jupiter’s transit in this age range; supportive subperiods are listed instead.', 'ఈ వయస్సు పరిధిలో గురు గోచారంతో కలిసే రాబోయే కాలం లేదు; అనుకూల భుక్తులు చూపుతున్నాం.')}</p><div className="reader-table-wrap"><table><thead><tr>{[t('From – to', 'ఎప్పటి నుంచి – వరకు'), t('Age', 'వయస్సు'), t('Dasha – bhukti', 'దశ – భుక్తి'), t('Significator', 'కార్యసాధకుడు')].map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead><tbody>{periods.map((d) => <tr key={`${d.startDate}-${d.antar}`} data-current={d.phase === 'current' || undefined}><th scope="row">{d.startDate} — {d.endDate}</th><td>{d.ageFrom}</td><td>{planetName(d.maha, r.lang)} – {planetName(d.antar, r.lang)}</td><td>{qualifierText(d, r.lang)}</td></tr>)}</tbody></table></div></>}
+        {!convergences.length && !periods.length && <p>{t('No further supportive subperiod falls inside this age range. This is not an adverse verdict.', 'ఈ వయస్సు పరిధిలో ఇకపై అనుకూల భుక్తి లేదు. ఇది ప్రతికూల తీర్పు కాదు.')}</p>}
+      </div>;
+    })}
+    <p className="reader-caption">{t('These are traditionally supportive periods, not a promise of a job, marriage, profit or house, and not a wedding or event date. Age shown is at the start of each period.', 'ఇవి సాంప్రదాయ అనుకూల కాలాలు మాత్రమే — ఉద్యోగం, వివాహం, లాభం లేదా గృహం తప్పక కలుగుతాయనే హామీ కాదు; సంఘటన తేదీ కాదు. వయస్సు ఆ కాలం ప్రారంభ సమయానిది.')}</p>
+  </>;
 }
