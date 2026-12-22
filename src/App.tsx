@@ -1,5 +1,9 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
 import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
+import { MarriageTabView } from './components/MarriageTabView.tsx';
+import { CareerTabView } from './components/CareerTabView.tsx';
+import { FutureTabView } from './components/FutureTabView.tsx';
+import { VastuEngineeringPlanView } from './components/VastuEngineeringPlanView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
@@ -154,6 +158,8 @@ import {
   Search,
   LayoutGrid,
   Crown,
+  Briefcase,
+  Building2,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
@@ -170,6 +176,10 @@ type ActiveWorkspaceTab =
   | 'agent_studio'
   | 'classical_ai'
   | 'prashna'
+  | 'marriage'
+  | 'career'
+  | 'future'
+  | 'vastu_engineering'
   | 'vastu'
   | 'hindu_calendar'
   | 'eclipses'
@@ -609,6 +619,34 @@ export default function App() {
       shortTe: 'గ్రహణాలు',
       labelEn: 'Eclipses',
       icon: <Orbit className="w-4 h-4" />,
+    },
+    {
+      id: 'marriage',
+      labelTe: 'వివాహం (Marriage)',
+      shortTe: 'వివాహం',
+      labelEn: 'Marriage',
+      icon: <Heart className="w-4 h-4" />,
+    },
+    {
+      id: 'career',
+      labelTe: 'ఉద్యోగం (Career)',
+      shortTe: 'ఉద్యోగం',
+      labelEn: 'Career',
+      icon: <Briefcase className="w-4 h-4" />,
+    },
+    {
+      id: 'future',
+      labelTe: 'భవిష్యత్ (Future)',
+      shortTe: 'భవిష్యత్',
+      labelEn: 'Future',
+      icon: <Orbit className="w-4 h-4" />,
+    },
+    {
+      id: 'vastu_engineering',
+      labelTe: 'వాస్తు + ఇంజనీరింగ్ ప్లాన్',
+      shortTe: 'వాస్తు+ఇంజనీర్',
+      labelEn: 'Vastu + Engineering Plan',
+      icon: <Building2 className="w-4 h-4" />,
     },
     {
       id: 'vastu',
@@ -1841,6 +1879,23 @@ export default function App() {
         {activeTab === 'jathaka_deep' && <JathakaDeepView chart={chart} lang={lang} />}
 
         {activeTab === 'granthas' && <GranthaSourcesView lang={lang} />}
+
+        {activeTab === 'marriage' && <MarriageTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'career' && <CareerTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'future' && <FutureTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'vastu_engineering' && (
+          <VastuEngineeringPlanView
+            defaultName={birthInput.name}
+            defaultPlaceName={birthInput.city}
+            defaultLat={chart.input.lat}
+            defaultLng={chart.input.lng}
+            defaultTzOffsetHours={chart.input.tzOffsetHours}
+            lang={lang}
+          />
+        )}
 
         {activeTab === 'vastu' && (
           <VastuShastraView
