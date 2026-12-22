@@ -1,5 +1,8 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
 import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
+import { MarriageTabView } from './components/MarriageTabView.tsx';
+import { CareerTabView } from './components/CareerTabView.tsx';
+import { FutureTabView } from './components/FutureTabView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
@@ -154,6 +157,7 @@ import {
   Search,
   LayoutGrid,
   Crown,
+  Briefcase,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
@@ -170,6 +174,9 @@ type ActiveWorkspaceTab =
   | 'agent_studio'
   | 'classical_ai'
   | 'prashna'
+  | 'marriage'
+  | 'career'
+  | 'future'
   | 'vastu'
   | 'hindu_calendar'
   | 'eclipses'
@@ -608,6 +615,27 @@ export default function App() {
       labelTe: 'సూర్య & చంద్ర గ్రహణాలు',
       shortTe: 'గ్రహణాలు',
       labelEn: 'Eclipses',
+      icon: <Orbit className="w-4 h-4" />,
+    },
+    {
+      id: 'marriage',
+      labelTe: 'వివాహం (Marriage)',
+      shortTe: 'వివాహం',
+      labelEn: 'Marriage',
+      icon: <Heart className="w-4 h-4" />,
+    },
+    {
+      id: 'career',
+      labelTe: 'ఉద్యోగం (Career)',
+      shortTe: 'ఉద్యోగం',
+      labelEn: 'Career',
+      icon: <Briefcase className="w-4 h-4" />,
+    },
+    {
+      id: 'future',
+      labelTe: 'భవిష్యత్ (Future)',
+      shortTe: 'భవిష్యత్',
+      labelEn: 'Future',
       icon: <Orbit className="w-4 h-4" />,
     },
     {
@@ -1841,6 +1869,12 @@ export default function App() {
         {activeTab === 'jathaka_deep' && <JathakaDeepView chart={chart} lang={lang} />}
 
         {activeTab === 'granthas' && <GranthaSourcesView lang={lang} />}
+
+        {activeTab === 'marriage' && <MarriageTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'career' && <CareerTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'future' && <FutureTabView chart={chart} lang={lang} />}
 
         {activeTab === 'vastu' && (
           <VastuShastraView
