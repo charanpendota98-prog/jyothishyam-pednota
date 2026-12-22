@@ -1504,9 +1504,13 @@ check(
 );
 check(
   'గ్రంథ అధ్యాయాల సంఖ్య — ఒకే మూలం (JATHAKAM_CHAPTERS) నుండి, UI లో నిజమైన అంకె',
-  JATHAKAM_CHAPTERS.length === JATHAKAM_SECTION_COUNT + 1 &&
-    JATHAKAM_SECTION_COUNT === 21 &&
-    BOOK_HTML.includes('అన్ని అధ్యాయాలు'),
+    JATHAKAM_CHAPTERS.length === JATHAKAM_SECTION_COUNT + 1 &&
+    JATHAKAM_SECTION_COUNT === 25 &&
+    BOOK_HTML.includes('అన్ని అధ్యాయాలు') &&
+    BOOK_HTML.includes('అనుకూల కాలాలు') &&
+    BOOK_HTML.includes('ఉపగ్రహాలు') &&
+    BOOK_HTML.includes('గోచార ఫలం') &&
+    BOOK_HTML.includes('దశా కోన్'),
   `${JATHAKAM_SECTION_COUNT} అధ్యాయాలు · ${JATHAKAM_CHAPTERS.length} ఎంపికలు`
 );
 // ---- PDF పుస్తకం: పుటల సంఖ్య ఒకే మూలం నుంచి, పుట నంబర్లు వరుసగా ----
@@ -1778,9 +1782,14 @@ check(
   const NOW = Date.UTC(2026, 9, 23, 3, 0, 0);
   const sk = computeShubhaKala(CHARAN_REF, NOW, 6);
   check(
-    'శుభ ముహూర్తాలు — 5 కార్యాలకూ తేదీలు (వివాహం, గృహప్రవేశం, వ్యాపారం, వాహనం, విద్యారంభం)',
-    sk.windows.length === 5 && sk.windows.every((w) => w.dates.length >= 1),
+    'శుభ ముహూర్తాలు — 6 కార్యాలకూ తేదీలు (ఉద్యోకం, వివాహం, గృహప్రవేశం, వ్యాపారం, వాహనం, విద్యారంభం)',
+    sk.windows.length === 6 && sk.windows.every((w) => w.dates.length >= 1),
     sk.windows.map((w) => `${w.labelTe}:${w.dates.length}`).join(' · ')
+  );
+  check(
+    'అనుకూల కాలాలు — ఉద్యోకం (వృత్తి ప్రారంభం) చర్య ముహూరత్ జాబితాలో ఉంది, ఉత్తమ తేదీలుతో',
+    sk.windows.some((w) => w.id === 'udyogam' && w.dates.length >= 1),
+    sk.windows.map((w) => w.id).join(',')
   );
   check(
     'శుభ ముహూర్తాలు — ప్రతి తేదీ భవిష్యత్తులో, నిజమైన ISO తేదీ, పంచాంగం నిండుగా ఉంది',
