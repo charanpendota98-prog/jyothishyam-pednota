@@ -5,7 +5,7 @@ import { CareerTabView } from './components/CareerTabView.tsx';
 import { FutureTabView } from './components/FutureTabView.tsx';
 import { VastuEngineeringPlanView } from './components/VastuEngineeringPlanView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
-import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
 import {
   AYANAMSA_METADATA,
@@ -160,6 +160,7 @@ import {
   Crown,
   Briefcase,
   Building2,
+  ArrowRight,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
@@ -312,6 +313,16 @@ export default function App() {
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
   const [isToolDirectoryOpen, setIsToolDirectoryOpen] = useState<boolean>(false);
   const [toolQuery, setToolQuery] = useState('');
+  const [fabSnoozeJson, setFabSnoozeJson] = useState('');
+  const lastAppliedJson = useRef(JSON.stringify(birthInput));
+  useEffect(() => {
+    if (activeTab === 'jathaka_book') lastAppliedJson.current = JSON.stringify(birthInput);
+  }, [activeTab, birthInput]);
+  const currentInputJson = JSON.stringify(birthInput);
+  const detailsPending =
+    activeTab !== 'jathaka_book' &&
+    currentInputJson !== lastAppliedJson.current &&
+    currentInputJson !== fabSnoozeJson;
 
   const handleTriggerFullPdfDownload = () => {
     setActiveTab('jathaka_book');
@@ -439,6 +450,11 @@ export default function App() {
     chart.planets.find((p) => p.id === selectedPlanetId) ?? chart.planets[0];
 
   const handleSaveProfile = async () => {
+    if (!birthInput.name.trim()) {
+      setSaveNotice('ముందు పేరు నింపండి!');
+      setTimeout(() => setSaveNotice(null), 2500);
+      return;
+    }
     // Demo seeds are read-only: saving over one creates a personal copy with a
     // fresh id instead of mutating the public seed for every visitor.
     const isSeedId = INITIAL_PROFILES.some((seed) => seed.id === birthInput.id);
@@ -499,161 +515,161 @@ export default function App() {
     labelEn: string;
     icon: React.ReactNode;
   }[] = [
-    { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-4 h-4" /> },
-    { id: 'technical_book', labelTe: 'విస్తృత గణన వివరాలు (నిపుణుల కోసం)', shortTe: 'విస్తృత గణనలు', labelEn: 'Detailed calculation reference', icon: <Layers className="w-4 h-4" /> },
+    { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-5 h-5" /> },
+    { id: 'technical_book', labelTe: 'విస్తృత గణన వివరాలు (నిపుణుల కోసం)', shortTe: 'విస్తృత గణనలు', labelEn: 'Detailed calculation reference', icon: <Layers className="w-5 h-5" /> },
     {
       id: 'premium',
       labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
       shortTe: 'ప్రీమియం',
       labelEn: 'Premium Consultation',
-      icon: <Crown className="w-4 h-4" />,
+      icon: <Crown className="w-5 h-5" />,
     },
     {
       id: 'studio',
       labelTe: 'సంపూర్ణ జాతకం',
       shortTe: 'జాతకం',
       labelEn: 'Chart Studio',
-      icon: <Compass className="w-4 h-4" />,
+      icon: <Compass className="w-5 h-5" />,
     },
     {
       id: 'jathaka_book',
       labelTe: 'పూర్తి జాతకం',
       shortTe: 'పూర్తి జాతకం',
       labelEn: 'Complete horoscope',
-      icon: <BookOpen className="w-4 h-4" />,
+      icon: <BookOpen className="w-5 h-5" />,
     },
     {
       id: 'phala_studio',
       labelTe: 'రాశి ఫలాలు & ముహూర్త స్టూడియో (ఏ తేదీకైనా)',
       shortTe: 'రాశి ఫలాలు',
       labelEn: 'Rashi Phala Studio',
-      icon: <Sparkles className="w-4 h-4" />,
+      icon: <Sparkles className="w-5 h-5" />,
     },
     {
       id: 'varshaphala',
       labelTe: 'వార్షిక ఫలితాలు & 12-నెలలు (Varshaphala)',
       shortTe: 'వర్షఫలం',
       labelEn: 'Varshaphala & 12-Month',
-      icon: <Calendar className="w-4 h-4" />,
+      icon: <Calendar className="w-5 h-5" />,
     },
     {
       id: 'namakarana',
       labelTe: 'నామకరణ శాస్త్రం (పేరు పెట్టడం)',
       shortTe: 'నామకరణం',
       labelEn: 'Baby Naming & Akshara',
-      icon: <Star className="w-4 h-4" />,
+      icon: <Star className="w-5 h-5" />,
     },
     {
       id: 'dasha_vargas',
       labelTe: 'దశలు & వర్గ చక్రాలు',
       shortTe: 'దశలు & వర్గాలు',
       labelEn: 'Dasha & Vargas',
-      icon: <Clock className="w-4 h-4" />,
+      icon: <Clock className="w-5 h-5" />,
     },
     {
       id: 'panchanga_lots',
       labelTe: 'పంచాంగం & ముహూర్త శోధన',
       shortTe: 'ముహూర్తం',
       labelEn: 'Panchanga & Muhurta',
-      icon: <Calendar className="w-4 h-4" />,
+      icon: <Calendar className="w-5 h-5" />,
     },
     {
       id: 'synastry',
       labelTe: 'వివాహ పొందిక (36 గుణాలు)',
       shortTe: 'వివాహ పొందిక',
       labelEn: 'Synastry & Milan',
-      icon: <Heart className="w-4 h-4" />,
+      icon: <Heart className="w-5 h-5" />,
     },
     {
       id: 'agent_studio',
       labelTe: 'అడ్వాన్స్‌డ్ ఏజెంట్లు & Skills',
       shortTe: 'ఏజెంట్లు',
       labelEn: 'Agent Studio & Skills',
-      icon: <Layers className="w-4 h-4" />,
+      icon: <Layers className="w-5 h-5" />,
     },
     {
       id: 'classical_ai',
       labelTe: 'జ్యోతిష్య AI సిద్ధాంతి',
       shortTe: 'AI సిద్ధాంతి',
       labelEn: 'Classical AI',
-      icon: <Sparkles className="w-4 h-4" />,
+      icon: <Sparkles className="w-5 h-5" />,
     },
     {
       id: 'prashna',
       labelTe: 'ప్రశ్న జ్యోతిష్యం (Horary)',
       shortTe: 'ప్రశ్న శాస్త్రం',
       labelEn: 'Prashna Shastra',
-      icon: <HelpCircle className="w-4 h-4" />,
+      icon: <HelpCircle className="w-5 h-5" />,
     },
     {
       id: 'granthas',
       labelTe: 'గ్రంథ మండలం (మూల ఆధారాలు)',
       shortTe: 'గ్రంథాలు',
       labelEn: 'Classical Sources',
-      icon: <Library className="w-4 h-4" />,
+      icon: <Library className="w-5 h-5" />,
     },
     {
       id: 'jathaka_deep',
       labelTe: 'జాతక సూక్ష్మ చక్రం (అవకహడ · వర్గాలు · షడ్బల)',
       shortTe: 'సూక్ష్మ జాతకం',
       labelEn: 'Deep Jathaka',
-      icon: <Layers className="w-4 h-4" />,
+      icon: <Layers className="w-5 h-5" />,
     },
     {
       id: 'gochara',
       labelTe: 'గోచార ఫలం (రాశి గతులు)',
       shortTe: 'గోచారం',
       labelEn: 'Gochara & Transits',
-      icon: <Orbit className="w-4 h-4" />,
+      icon: <Orbit className="w-5 h-5" />,
     },
     {
       id: 'hindu_calendar',
       labelTe: 'హిందూ పంచాంగం & క్యాలెండర్',
       shortTe: 'పంచాంగం',
       labelEn: 'Hindu Calendar',
-      icon: <Calendar className="w-4 h-4" />,
+      icon: <Calendar className="w-5 h-5" />,
     },
     {
       id: 'eclipses',
       labelTe: 'సూర్య & చంద్ర గ్రహణాలు',
       shortTe: 'గ్రహణాలు',
       labelEn: 'Eclipses',
-      icon: <Orbit className="w-4 h-4" />,
+      icon: <Orbit className="w-5 h-5" />,
     },
     {
       id: 'marriage',
       labelTe: 'వివాహం (Marriage)',
       shortTe: 'వివాహం',
       labelEn: 'Marriage',
-      icon: <Heart className="w-4 h-4" />,
+      icon: <Heart className="w-5 h-5" />,
     },
     {
       id: 'career',
       labelTe: 'ఉద్యోగం (Career)',
       shortTe: 'ఉద్యోగం',
       labelEn: 'Career',
-      icon: <Briefcase className="w-4 h-4" />,
+      icon: <Briefcase className="w-5 h-5" />,
     },
     {
       id: 'future',
       labelTe: 'భవిష్యత్ (Future)',
       shortTe: 'భవిష్యత్',
       labelEn: 'Future',
-      icon: <Orbit className="w-4 h-4" />,
+      icon: <Orbit className="w-5 h-5" />,
     },
     {
       id: 'vastu_engineering',
       labelTe: 'వాస్తు + ఇంజనీరింగ్ ప్లాన్',
       shortTe: 'వాస్తు+ఇంజనీర్',
       labelEn: 'Vastu + Engineering Plan',
-      icon: <Building2 className="w-4 h-4" />,
+      icon: <Building2 className="w-5 h-5" />,
     },
     {
       id: 'vastu',
       labelTe: 'వాస్తు శాస్త్రం (నామ & గృహ)',
       shortTe: 'వాస్తు',
       labelEn: 'Vastu Shastra',
-      icon: <Home className="w-4 h-4" />,
+      icon: <Home className="w-5 h-5" />,
     },
   ];
 
@@ -675,7 +691,7 @@ export default function App() {
           className="flex items-center gap-2.5 shrink-0 group"
         >
           <span className="brand-sigil">
-            <svg viewBox="0 0 40 40" className="w-[22px] h-[22px] sigil-spin" aria-hidden="true">
+            <svg viewBox="0 0 40 40" className="w-7 h-7 sigil-spin" aria-hidden="true">
               <g stroke="currentColor" strokeWidth="1.05" fill="none" opacity="0.85">
                 {Array.from({ length: 12 }).map((_, i) => {
                   const a = (i * Math.PI) / 6;
@@ -779,7 +795,7 @@ export default function App() {
               onClick={handleTriggerFullPdfDownload}
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#C9A96E] text-[#090C18] rounded-lg shadow-md hover:bg-[#d8b97e] transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-5 h-5" />
               పూర్తి జాతకం PDF డౌన్‌లోడ్
             </button>
 
@@ -854,7 +870,7 @@ export default function App() {
 
           <div className="hidden sm:flex flex-wrap items-center gap-2">
             <button onClick={handleTriggerFullPdfDownload} className="gold-btn cursor-pointer">
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-5 h-5" />
               పూర్తి జాతకం PDF
             </button>
 
@@ -893,8 +909,8 @@ export default function App() {
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
         <WorkspaceBoundary>
         <Suspense fallback={<ViewLoadingFallback />}>
-        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
-        {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
+        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
+        {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} savedProfiles={savedProfiles} onSave={handleSaveProfile} onDelete={handleDeleteProfile} onLoadProfile={(p) => setBirthInput(p)} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
         {activeTab === 'premium' && (
           <PremiumConsultationView input={birthInput} tradition={tradition} lang={lang} onOpenBook={() => setActiveTab('jathaka_book')} onOpenAgents={() => setActiveTab('agent_studio')} onEditProfile={() => setActiveTab('birth_details')} />
@@ -967,7 +983,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
+              <div className="premium-card bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
                 <div className="flex items-center justify-between">
                   <div className="text-[11px] font-mono-tabular text-[#5BBFB5]">
                     02 · జన్మ రాశి, నక్షత్రం & నామాక్షరం
@@ -988,7 +1004,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
+              <div className="premium-card bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
                 <div className="text-[11px] font-mono-tabular text-[#9B8FD4]">
                   03 · ప్రస్తుత మహాదశ & అంతర్దశ
                 </div>
@@ -1003,7 +1019,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
+              <div className="premium-card bg-[#0F1326] border border-white/10 rounded-xl p-3.5 sm:p-4">
                 <div className="text-[11px] font-mono-tabular text-[#C9A96E]">
                   04 · ఉదయాది ఇష్ట ఘడియలు & దశా శేషం
                 </div>
@@ -1028,13 +1044,13 @@ export default function App() {
                 className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#141932] border border-[#C9A96E]/45 text-xs font-bold text-[#C9A96E]"
               >
                 <span className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4" />
+                  <SlidersHorizontal className="w-5 h-5" />
                   జన్మ వివరముల నమోదు / మార్పు ({birthInput.name.split('(')[0].trim()})
                 </span>
                 {isMobileBirthFormOpen ? (
-                  <ChevronUp className="w-4 h-4" />
+                  <ChevronUp className="w-5 h-5" />
                 ) : (
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-5 h-5" />
                 )}
               </button>
             </div>
@@ -1053,13 +1069,29 @@ export default function App() {
                         రాష్ట్రం & జిల్లా ఎంచుకోగానే అక్షాంశ-రేఖాంశాలు ఆటోమేటిక్‌గా సెట్ అవుతాయి
                       </p>
                     </div>
-                    <button
-                      onClick={handleSaveProfile}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#141932] hover:bg-white/10 text-[#C9A96E] border border-[#C9A96E]/40 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                      {saveNotice || 'సేవ్ చేయండి'}
-                    </button>
+                    <div className="flex flex-col gap-2 shrink-0">
+                      <button
+                        onClick={handleSaveProfile}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-bold bg-[#C9A96E] hover:bg-[#d8b97e] text-[#090C18] border border-[#C9A96E] rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-md"
+                      >
+                        <Bookmark className="w-5 h-5" />
+                        {saveNotice || 'సేవ్ చేయండి'}
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('birth_details')}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-bold bg-[#141932] hover:bg-white/10 text-[#5BBFB5] border border-[#5BBFB5]/40 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Search className="w-5 h-5" />
+                        వెతకండి / పూర్తి ఫారం
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('jathaka_book')}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-bold bg-[#C9A96E] hover:bg-[#d8b97e] text-[#090C18] border border-[#C9A96E] rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-md"
+                      >
+                        <BookOpen className="w-5 h-5" />
+                        జాతకం పుస్తకం చూడండి
+                      </button>
+                    </div>
                   </div>
 
                   {/* Quick Profile Selector Bar */}
@@ -1369,6 +1401,37 @@ export default function App() {
                     </select>
                     <p className="mt-1 text-[10px] leading-relaxed text-[#EDE8E0]/45">
                       Topocentric ఎంపికలో గ్రహాల స్థానాలకు జన్మస్థల parallax వర్తిస్తుంది; రాహు/కేతు గణితం భూకేంద్రంగానే ఉంటుంది.
+                    </p>
+                  </div>
+
+                  {/* Bottom action block — what to press after entering details */}
+                  <div className="pt-4 mt-2 border-t border-white/10 space-y-3">
+                    <p className="text-[11px] font-semibold text-[#C9A96E]">
+                      వివరాలు నింపాక — ఇక్కడి బటన్ నొక్కండి:
+                    </p>
+                    <button
+                      onClick={() => setActiveTab('jathaka_book')}
+                      className="premium-shine w-full inline-flex items-center justify-center gap-2.5 px-5 py-4 min-h-[60px] text-base font-bold bg-[#C9A96E] hover:bg-[#d8b97e] text-[#090C18] border border-[#C9A96E] rounded-2xl transition-colors cursor-pointer shadow-xl"
+                    >
+                      <BookOpen className="w-6 h-6" />
+                      ఈ వివరాలతో జాతకం తీయండి
+                    </button>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        onClick={handleSaveProfile}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] text-sm font-bold bg-[#141932] hover:bg-white/10 text-[#EDE8E0] border border-white/15 rounded-xl transition-colors cursor-pointer"
+                      >
+                        <Bookmark className="w-5 h-5" /> సేవ్ చేయండి
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('birth_details')}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-3.5 min-h-[52px] text-sm font-bold bg-[#141932] hover:bg-white/10 text-[#5BBFB5] border border-[#5BBFB5]/40 rounded-xl transition-colors cursor-pointer"
+                      >
+                        <Search className="w-5 h-5" /> పూర్తి ఫారం / వెతకండి
+                      </button>
+                    </div>
+                    <p className="text-[10px] leading-relaxed text-[#EDE8E0]/50">
+                      పై వివరాలు మారితే కుండలి వెంటనే మారుతుంది; జాతకం పుస్తకం కూడా కొత్త వివరాలతోనే తెరుచుకుంటుంది.
                     </p>
                   </div>
                 </div>
@@ -1964,7 +2027,7 @@ export default function App() {
                   }}
                   className="w-full py-2.5 px-4 bg-[#141932] hover:bg-white/10 border border-[#C9A96E]/40 rounded-lg text-xs font-semibold text-[#C9A96E] flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-5 h-5" />
                   కొత్త జాతకం సృష్టించండి (Create New)
                 </button>
               </div>
@@ -2008,7 +2071,7 @@ export default function App() {
                             className="p-1 text-[#EDE8E0]/40 hover:text-[#D47B7B] transition-colors"
                             title="Delete Profile"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-5 h-5" />
                           </button>
                         )}
                       </div>
@@ -2039,6 +2102,33 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating "generate jathakam" bar — appears whenever new details are filled */}
+      {detailsPending && (
+        <div className="details-fab no-print" role="status">
+          <div className="details-fab-info">
+            <strong>{lang === 'te' ? 'కొత్త వివరాలు నింపారు — ఇప్పుడు జాతకం తీయండి' : 'New details entered — generate the horoscope now'}</strong>
+            <small>
+              {birthInput.name || '—'} · {birthInput.date} · {birthInput.time} · {birthInput.city}
+            </small>
+          </div>
+          <button
+            onClick={() => setActiveTab('jathaka_book')}
+            className="premium-shine details-fab-btn"
+          >
+            <Sparkles className="w-5 h-5" />
+            {lang === 'te' ? 'జాతకం తీయండి' : 'Generate Horoscope'}
+            <ArrowRight className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setFabSnoozeJson(currentInputJson)}
+            className="details-fab-close"
+            aria-label={lang === 'te' ? 'మూసివేయండి' : 'Dismiss'}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 
@@ -2115,7 +2205,7 @@ export default function App() {
                   const query = toolQuery.trim().toLocaleLowerCase();
                   return !query || `${item.labelTe} ${item.shortTe} ${item.labelEn}`.toLocaleLowerCase().includes(query);
                 })
-                .map((item) => (
+                .map((item, toolIndex) => (
                   <button
                     key={item.id}
                     onClick={() => {
@@ -2123,13 +2213,13 @@ export default function App() {
                       setIsToolDirectoryOpen(false);
                       setToolQuery('');
                     }}
-                    className={`group flex min-h-24 items-start gap-3 rounded-xl border p-4 text-left transition-all ${
+                    className={`premium-card group flex min-h-24 items-start gap-3 rounded-xl border p-4 text-left transition-all ${
                       activeTab === item.id
                         ? 'border-[#C9A96E]/60 bg-[#C9A96E]/10'
                         : 'border-white/10 bg-white/[0.025] hover:border-[#C9A96E]/40 hover:bg-white/[0.05]'
                     }`}
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#C9A96E]/25 bg-[#C9A96E]/10 text-[#E4C68C]">
+                    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl tool-tile tool-tile--${(toolIndex % 4) + 1}`}>
                       {item.icon}
                     </span>
                     <span>
@@ -2177,7 +2267,7 @@ export default function App() {
                   }`}
                 >
                   <span
-                    className={`grid place-items-center w-8 h-7 rounded-lg transition-all ${
+                    className={`grid place-items-center w-10 h-9 rounded-xl transition-all ${
                       isAct
                         ? 'bg-gradient-to-b from-[#F1DCAE] to-[#C9A96E] text-[#1A1408] shadow-[0_6px_16px_-8px_rgba(217,185,123,0.9)]'
                         : ''
@@ -2197,10 +2287,10 @@ export default function App() {
               isMobileMenuOpen ? 'text-[#F1DCAE]' : 'text-[#EDE8E0]/55'
             }`}
           >
-            <span className="grid place-items-center w-8 h-7 rounded-lg">
-              <Menu className="w-4 h-4" />
+            <span className="grid place-items-center w-10 h-9 rounded-xl">
+              <Menu className="w-5 h-5" />
             </span>
-            <span className="text-[9.5px] leading-tight font-medium">మరిన్ని</span>
+            <span className="text-[10px] leading-tight font-medium">మరిన్ని</span>
           </button>
         </div>
       </nav>

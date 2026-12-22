@@ -1,7 +1,9 @@
 .reader-workspace { --reader-ink:#303b35; --reader-muted:#6d766b; --reader-line:#dedfce; color:var(--reader-ink); display:grid; gap:20px; min-width:0; font-size:15px; line-height:2; }
 .reader-workspace h1,.reader-workspace h2,.reader-workspace h3,.reader-document h1,.reader-document h2,.reader-document h3 { color:#334e43; font-weight:600; }
-.reader-cover { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; padding:34px; border:1px solid #dcd9c7; border-radius:14px; background:linear-gradient(120deg,#fffcf5,#f1f3e9); }.reader-eyebrow { display:block; color:#927449; font-size:10px; letter-spacing:.24em; }.reader-cover h1 { font-family:'Noto Serif Telugu',serif; font-size:clamp(27px,3.5vw,38px); line-height:1.7; margin:10px 0; }.reader-cover p { color:#747b6e; font-size:13px; max-width:650px; }.reader-native { display:block; font-size:19px; color:#7c633d; margin-top:18px; overflow-wrap:anywhere; font-weight:500; }.reader-cover-actions { display:flex; flex-direction:column; gap:9px; min-width:210px; }
-.reader-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 17px; background:#fffcf5; color:#526250; border:1px solid #bac7b8; border-radius:7px; font-size:12px; font-weight:600; line-height:1.9; cursor:pointer; }.reader-button svg { width:15px; height:15px; flex-shrink:0; }.reader-button.primary { background:#345b4e; color:#fffcf5; border-color:#345b4e; }.reader-button:disabled { opacity:.45; cursor:not-allowed; }.reader-button:focus-visible,.reader-contents button:focus-visible,.reader-topic-links button:focus-visible { outline:2px solid #b58d46; outline-offset:3px; }
+/* Animated gradient headings must stay transparent so background-clip:text shows */
+.reader-workspace h1.gradient-text-animated,.reader-document h1.gradient-text-animated,.birth-panel h1.gradient-text-animated { color:transparent; -webkit-background-clip:text; background-clip:text; }
+.reader-cover { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; padding:34px; border:1px solid #dcd9c7; border-radius:14px; background:linear-gradient(120deg,#fffcf5,#f1f3e9); }.reader-eyebrow { display:block; color:#927449; font-size:10px; letter-spacing:.24em; }.reader-cover h1 { font-family:'Noto Serif Telugu',serif; font-size:clamp(27px,3.5vw,38px); line-height:1.7; margin:10px 0; }.reader-cover p { color:#747b6e; font-size:13px; max-width:650px; }.reader-native { display:block; font-size:19px; color:#7c633d; margin-top:18px; overflow-wrap:anywhere; font-weight:500; }.reader-cover-actions { display:flex; flex-direction:column; gap:11px; min-width:250px; }
+.reader-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:13px 19px; min-height:48px; background:#fffcf5; color:#526250; border:1px solid #bac7b8; border-radius:7px; font-size:12px; font-weight:600; line-height:1.9; cursor:pointer; }.reader-button svg { width:18px; height:18px; flex-shrink:0; }.reader-button.primary { background:#345b4e; color:#fffcf5; border-color:#345b4e; }.reader-button:disabled { opacity:.45; cursor:not-allowed; }.reader-button:focus-visible,.reader-contents button:focus-visible,.reader-topic-links button:focus-visible { outline:2px solid #b58d46; outline-offset:3px; }
 .reader-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:15px 25px; color:#d0c8b5; font-size:11px; padding:0 2px; }.reader-toolbar label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }.reader-toolbar input,.reader-toolbar select { background:#101725; color:#e0d9cc; color-scheme:dark; border:1px solid #ffffff25; border-radius:6px; padding:7px 10px; min-height:36px; font-size:11px; }.reader-language { display:flex; gap:4px; padding:3px; border:1px solid #ffffff20; border-radius:7px; background:#0e1624; }.reader-language button { border:0; padding:6px 12px; border-radius:4px; background:transparent; color:#b0b7bc; font-size:11px; cursor:pointer; }.reader-language [aria-pressed=true] { background:#e0cb9d; color:#263b32; }
 .reader-contents { display:flex; flex-wrap:wrap; gap:7px; padding:15px; background:#f2f2e8; border:1px solid #dcdccd; border-radius:10px; }.reader-contents button { display:flex; align-items:center; gap:7px; border:1px solid transparent; border-radius:5px; background:transparent; color:#53634f; padding:7px 9px; font-size:11px; cursor:pointer; }.reader-contents button:hover { background:#fffdf7; border-color:#d6d2bd; }.reader-contents button>span { color:#9b8257; font-size:10px; }.reader-start-note { color:#b1b8b3; font-size:12px; padding:0 3px; line-height:1.9; }
 .reader-section { background:#fffcf7; border:1px solid #dfdcca; border-radius:12px; padding:30px 34px; min-width:0; scroll-margin-top:90px; }.reader-section-heading { display:flex; align-items:center; gap:12px; padding-bottom:18px; margin-bottom:21px; border-bottom:1px solid #dcdccc; }.reader-section-heading>span { color:#a78a54; font-size:13px; font-family:Georgia,serif; }.reader-section h2 { font-family:'Noto Serif Telugu',serif; font-size:23px; line-height:1.8; }.reader-section h3 { font-size:16px; margin:20px 0 10px; line-height:1.9; }.reader-section p { margin:10px 0; }.reader-section p,.reader-paper p { overflow-wrap:anywhere; }.reader-section .reader-caption { font-size:12px; color:#77816e; }
@@ -22,3 +24,400 @@
 @media(max-width:640px) { .reader-form-pair { grid-template-columns:1fr; }.reader-birth-form input,.reader-birth-form select { font-size:16px; } }
 
 .reader-birth-form .reader-offset-confirm { display:flex; align-items:flex-start; gap:10px; margin-top:18px; font-size:12px; }.reader-birth-form .reader-offset-confirm input { width:16px; margin-top:5px; flex-shrink:0; }
+
+/* ══════════════════════════════════════════════════════════════════
+   Birth Details Wizard — advanced, easy, big icons & buttons
+   ══════════════════════════════════════════════════════════════════ */
+.birth-wizard { gap: 18px; }
+.birth-hero { display:flex; gap:18px; align-items:flex-start; padding:26px; border:1px solid #dcd9c7; border-radius:16px; background:linear-gradient(120deg,#fffcf5,#f1f3e9); }
+.birth-hero-icon { width:64px; height:64px; border-radius:18px; display:grid; place-items:center; background:linear-gradient(150deg,#F1DCAE,#D9B97B); color:#1A1408; flex-shrink:0; box-shadow:0 10px 24px -12px rgba(217,185,123,.8); }
+.birth-hero-text { min-width:0; flex:1; }
+.birth-hero-text h1 { font-family:'Noto Serif Telugu',serif; font-size:clamp(24px,3vw,32px); line-height:1.6; margin:6px 0; }
+.birth-hero-text p { color:#747b6e; font-size:13px; margin:0; }
+.birth-steps-dots { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.birth-step-dot { font-size:11px; font-weight:700; padding:6px 12px; border-radius:999px; background:#eef2e7; color:#6d766b; border:1px solid #d6d2bd; }
+.birth-step-dot.is-active { background:#345b4e; color:#fffcf5; border-color:#345b4e; }
+
+.birth-card { background:#fffcf7; border:1px solid #dfdcca; border-radius:16px; padding:24px; display:grid; gap:18px; }
+.birth-card-head { display:flex; gap:14px; align-items:flex-start; padding-bottom:16px; border-bottom:1px solid #e7e4d5; }
+.birth-card-head h2 { font-family:'Noto Serif Telugu',serif; font-size:19px; line-height:1.6; margin:0; }
+.birth-card-head p { font-size:12px; color:#77816e; margin:2px 0 0; }
+.birth-card-icon { width:52px; height:52px; border-radius:14px; display:grid; place-items:center; flex-shrink:0; }
+.birth-card-icon--gold { background:#F1DCAE; color:#7c633d; }
+.birth-card-icon--teal { background:#d9efe9; color:#0F5E56; }
+.birth-card-icon--violet { background:#e6e1f5; color:#4c3f8a; }
+.birth-step-num { margin-left:auto; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#345b4e; color:#fffcf5; font-weight:800; font-size:15px; flex-shrink:0; }
+.birth-count-badge { margin-left:auto; min-width:36px; height:36px; padding:0 10px; border-radius:999px; display:grid; place-items:center; background:#345b4e; color:#fffcf5; font-weight:800; font-size:14px; }
+
+.birth-search-card { border-color:#bcae83; background:linear-gradient(180deg,#fffcf5,#f7f6ee); }
+.birth-search-input { display:flex; align-items:center; gap:10px; background:#fffef9; border:2px solid #c4cbb9; border-radius:12px; padding:0 14px; min-height:52px; }
+.birth-search-input:focus-within { border-color:#345b4e; box-shadow:0 0 0 3px rgba(52,91,78,.15); }
+.birth-search-input input { flex:1; min-width:0; border:0; outline:0; background:transparent; font-size:15px; color:#3c5947; padding:12px 0; }
+.birth-search-input svg { color:#927449; }
+.birth-clear-btn { width:36px; height:36px; border-radius:8px; display:grid; place-items:center; color:#6d766b; }
+.birth-clear-btn:hover { background:#f1f2e8; }
+
+.birth-profile-list, .birth-place-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; max-height:320px; overflow-y:auto; }
+.birth-profile-item { display:flex; gap:8px; align-items:center; }
+.birth-profile-main { flex:1; display:flex; gap:12px; align-items:center; text-align:left; padding:12px; border-radius:12px; border:1px solid #dcdccb; background:#fffef9; min-height:56px; }
+.birth-profile-main:hover { border-color:#345b4e; background:#f7f6ee; }
+.birth-profile-avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#345b4e; color:#fffcf5; font-weight:800; font-size:18px; flex-shrink:0; }
+.birth-profile-meta { min-width:0; }
+.birth-profile-meta strong { display:block; font-size:14px; color:#334e43; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.birth-profile-meta small { display:block; font-size:11px; color:#77816e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.birth-delete-btn { width:44px; height:44px; border-radius:10px; display:grid; place-items:center; color:#9b553e; border:1px solid #e6c9c0; background:#fff5f2; flex-shrink:0; }
+.birth-delete-btn:hover { background:#ffe9e3; }
+.birth-empty { font-size:13px; color:#77816e; margin:0; padding:12px; background:#f7f6ee; border-radius:10px; text-align:center; }
+
+.birth-form { display:grid; gap:18px; }
+.birth-field { display:grid; gap:8px; }
+.birth-label { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#4a5a4d; }
+.birth-label svg { color:#927449; }
+.birth-input { width:100%; min-height:52px; background:#fffef9; border:2px solid #c4cbb9; border-radius:12px; padding:12px 14px; font-size:16px; color:#3c5947; }
+.birth-input:focus { outline:0; border-color:#345b4e; box-shadow:0 0 0 3px rgba(52,91,78,.15); }
+.birth-hint { font-size:11px; color:#8b8c78; }
+.birth-form-pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+.birth-gender-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.birth-gender-card { display:flex; flex-direction:column; align-items:center; gap:2px; padding:18px 12px; border-radius:16px; border:2px solid #dcdccb; background:#fffef9; min-height:110px; justify-content:center; }
+.birth-gender-card:hover { border-color:#bcae83; }
+.birth-gender-card.is-active { border-color:#345b4e; background:#eaf0e3; box-shadow:0 0 0 3px rgba(52,91,78,.12); }
+.birth-gender-card--female.is-active { border-color:#0F5E56; background:#d9efe9; }
+.birth-gender-emoji { font-size:32px; line-height:1; }
+.birth-gender-card strong { font-size:15px; color:#334e43; }
+.birth-gender-card small { font-size:11px; color:#77816e; }
+
+.birth-place-item { width:100%; display:flex; gap:12px; align-items:center; text-align:left; padding:12px; border-radius:12px; border:1px solid #dcdccb; background:#fffef9; min-height:56px; }
+.birth-place-item:hover { border-color:#345b4e; background:#f7f6ee; }
+.birth-place-item svg { color:#0F5E56; }
+.birth-place-check { color:#345b4e !important; margin-left:auto; }
+.birth-place-meta { min-width:0; }
+.birth-place-meta strong { display:block; font-size:14px; color:#334e43; }
+.birth-place-meta small { display:block; font-size:11px; color:#77816e; }
+
+.birth-selected-place { display:flex; gap:12px; align-items:center; padding:14px; border-radius:12px; background:#eaf0e3; border:1px solid #c7d4bc; }
+.birth-selected-place svg { color:#345b4e; }
+.birth-selected-place strong { display:block; font-size:14px; color:#334e43; }
+.birth-selected-place small { display:block; font-size:11px; color:#6a7d5d; }
+
+.birth-toggle-btn { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border-radius:12px; border:1px dashed #bcae83; background:#fffcf5; color:#7c633d; font-size:13px; font-weight:700; }
+.birth-toggle-btn:hover { background:#f7f6ee; }
+.birth-custom-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:16px; border-radius:12px; background:#f7f6ee; border:1px solid #dcdccb; }
+
+.birth-advanced-head { width:100%; display:flex; gap:14px; align-items:center; text-align:left; padding:0; background:transparent; border:0; }
+.birth-advanced-text { flex:1; min-width:0; }
+.birth-advanced-text strong { display:block; font-size:16px; color:#334e43; }
+.birth-advanced-text small { display:block; font-size:12px; color:#77816e; margin-top:2px; }
+.birth-advanced-body { display:grid; gap:16px; padding-top:16px; border-top:1px solid #e7e4d5; }
+.birth-check { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:#6d766b; padding:12px; background:#f7f6ee; border-radius:10px; }
+.birth-check input { width:20px; height:20px; margin-top:2px; flex-shrink:0; }
+
+.birth-summary { display:flex; gap:14px; align-items:center; padding:18px; border-radius:14px; background:linear-gradient(120deg,#345b4e,#2a4a3f); color:#fffcf5; }
+.birth-summary svg { color:#F1DCAE; }
+.birth-summary strong { display:block; font-size:14px; }
+.birth-summary small { display:block; font-size:12px; opacity:.85; margin-top:2px; }
+
+.birth-alert { display:flex; gap:10px; align-items:flex-start; padding:14px 16px; border-radius:12px; font-size:13px; line-height:1.7; }
+.birth-alert--error { background:#fdf0ec; border:1px solid #e6c9c0; color:#7a3b2a; }
+.birth-alert--success { background:#eaf0e3; border:1px solid #c7d4bc; color:#375f4b; }
+
+.birth-action-bar { position:sticky; bottom:12px; z-index:20; display:grid; grid-template-columns:1fr 1fr 1.4fr 1fr; gap:10px; padding:12px; border-radius:18px; background:rgba(255,252,247,.96); border:1px solid #dcd9c7; box-shadow:0 18px 40px -18px rgba(0,0,0,.35); backdrop-filter:blur(10px); }
+.birth-action-btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:64px; padding:10px 12px; border-radius:14px; border:2px solid transparent; font-size:13px; text-align:left; }
+.birth-action-btn span { display:grid; gap:0; }
+.birth-action-btn strong { font-size:14px; line-height:1.3; }
+.birth-action-btn small { font-size:10px; opacity:.8; line-height:1.3; }
+.birth-action-btn--save { background:#fffef9; border-color:#345b4e; color:#345b4e; }
+.birth-action-btn--search { background:#fffef9; border-color:#0F5E56; color:#0F5E56; }
+.birth-action-btn--primary { background:linear-gradient(180deg,#F1DCAE,#D9B97B); border-color:#B08E4F; color:#1A1408; box-shadow:0 10px 24px -12px rgba(217,185,123,.9); }
+.birth-action-btn--cancel { background:#f1f2e8; border-color:#dcdccb; color:#6d766b; }
+.birth-action-btn:disabled { opacity:.45; cursor:not-allowed; }
+.birth-action-btn:not(:disabled):hover { transform:translateY(-1px); }
+.birth-action-hint { text-align:center; font-size:12px; color:#8b8c78; margin:0; }
+
+@media (max-width: 640px) {
+  .birth-hero { padding:20px; flex-direction:column; }
+  .birth-card { padding:18px; }
+  .birth-form-pair, .birth-custom-grid { grid-template-columns:1fr; }
+  .birth-action-bar { grid-template-columns:1fr 1fr; }
+  .birth-action-btn { min-height:60px; }
+  .birth-action-btn--primary { grid-column:span 2; order:-1; }
+}
+
+/* ── Wizard polish & fixes ───────────────────────────────────── */
+.birth-wizard { max-width:1060px; width:100%; margin-inline:auto; }
+button.birth-step-dot { cursor:pointer; transition:all .15s ease; }
+button.birth-step-dot:hover { border-color:#345b4e; }
+.birth-step-dot.is-done { background:#eaf0e3; color:#345b4e; border-color:#a7b393; }
+.birth-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.birth-chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:9px 15px; border-radius:999px; border:1px solid #dcdccb; background:#fffef9; color:#3c5947; font-size:13px; font-weight:600; cursor:pointer; }
+.birth-chip:hover { border-color:#345b4e; background:#eaf0e3; }
+.birth-place-item.is-selected { border-color:#345b4e; background:#eaf0e3; }
+.birth-place-item .birth-place-check { opacity:0; color:#345b4e; }
+.birth-place-item.is-selected .birth-place-check { opacity:1; }
+.birth-gender-icon { width:58px; height:58px; border-radius:50%; display:grid; place-items:center; margin-bottom:4px; }
+.birth-gender-icon--male { background:#d9efe9; color:#0F5E56; }
+.birth-gender-icon--female { background:#f5e0ee; color:#8a3f6d; }
+.birth-gender-card.is-active .birth-gender-icon--male { background:#0F5E56; color:#d9efe9; }
+.birth-gender-card.is-active .birth-gender-icon--female { background:#8a3f6d; color:#f5e0ee; }
+.birth-action-hint--warn { color:#9b553e; font-weight:700; }
+.birth-action-bar { padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
+.birth-wizard button:focus-visible, .birth-input:focus-visible, .birth-search-input:focus-within { outline:3px solid rgba(52,91,78,.4); outline-offset:2px; }
+@media(max-width:640px) {
+  .birth-action-btn--cancel { grid-column:span 2; }
+  .birth-chip { font-size:12px; padding:8px 12px; }
+}
+
+.reader-button.accent { background:#fdf6e6; border-color:#b58d46; color:#7c633d; }
+.reader-button.accent:hover { background:#f7ecd2; }
+
+/* ── Quick "new details → new jathakam" panel on the book page ── */
+.reader-quick { display:grid; gap:14px; padding:18px; border:2px solid #bcae83; border-radius:16px; background:linear-gradient(140deg,#fffcf5,#f4f1e2); }
+.reader-quick-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.reader-quick-current { min-width:0; display:grid; gap:2px; }
+.reader-quick-current strong { font-size:16px; color:#334e43; overflow-wrap:anywhere; }
+.reader-quick-current small { font-size:12px; color:#77816e; overflow-wrap:anywhere; }
+.reader-quick-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.reader-quick-form { display:grid; gap:14px; padding:16px; border:1px dashed #bcae83; border-radius:12px; background:#fffef9; }
+.reader-quick-help { margin:0; font-size:12px; color:#7c633d; }
+.reader-quick-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.reader-quick-apply { min-height:58px; font-size:15px; font-weight:800; }
+@media(max-width:640px) {
+  .reader-quick-pair { grid-template-columns:1fr; }
+  .reader-quick-actions { width:100%; }
+  .reader-quick-actions .reader-button { flex:1; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PREMIUM POLISH — wizard, quick panel, reader buttons
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes reader-gold-sweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  55%, 100% { transform: translateX(230%) skewX(-18deg); }
+}
+@keyframes reader-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes reader-pulse-ring {
+  0% { transform: scale(.82); opacity: .85; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+/* Hero — richer gradient + floating icon */
+.birth-hero {
+  background:
+    radial-gradient(1000px 260px at 12% -30%, rgba(241, 220, 174, .55), transparent 60%),
+    radial-gradient(700px 220px at 92% 130%, rgba(126, 112, 210, .18), transparent 60%),
+    linear-gradient(120deg, #fffcf5, #f1f3e9);
+  box-shadow: 0 26px 54px -30px rgba(124, 99, 61, .45);
+}
+.birth-hero-icon {
+  animation: reader-float-y 5s ease-in-out infinite;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.birth-hero-icon:hover {
+  transform: scale(1.07) rotate(-3deg);
+  box-shadow: 0 16px 36px -12px rgba(217, 185, 123, .9);
+}
+
+/* Progress bar under hero */
+.birth-progress { display:flex; align-items:center; gap:12px; margin-top:14px; }
+.birth-progress-track { flex:1; height:10px; border-radius:999px; background:#e3e0cd; overflow:hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+.birth-progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, #345b4e 0%, #7da98d 55%, #D9B97B 100%); transition: width .5s cubic-bezier(.2,.7,.3,1); box-shadow: 0 2px 8px rgba(52,91,78,.35); }
+.birth-progress-text { font-size:12px; font-weight:800; color:#7c633d; white-space:nowrap; }
+
+/* Cards — refined depth */
+.birth-card {
+  box-shadow: 0 18px 40px -28px rgba(90, 70, 30, .35);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.birth-card:hover {
+  border-color: #cbbd94;
+  box-shadow: 0 24px 50px -28px rgba(90, 70, 30, .45);
+}
+.birth-search-card { box-shadow: 0 20px 44px -26px rgba(176, 142, 79, .5); }
+
+/* Inputs — smooth focus */
+.birth-input, .birth-search-input {
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.birth-input:hover, .birth-search-input:hover { border-color: #b5a878; }
+
+/* Step dots — active pulse */
+.birth-step-dot.is-active { position: relative; }
+.birth-step-dot.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 2px solid rgba(52, 91, 78, .4);
+  animation: reader-pulse-ring 2.1s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Gender icons — springy */
+.birth-gender-icon { transition: transform .25s cubic-bezier(.2,.8,.3,1.2), background .25s ease, color .25s ease; }
+.birth-gender-card:hover .birth-gender-icon { transform: scale(1.1) rotate(-4deg); }
+
+/* Primary action button — auto-raying shine + glow */
+.birth-action-btn--primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.birth-action-btn--primary::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .65), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  animation: reader-gold-sweep 3.8s ease-in-out infinite;
+}
+.birth-action-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 42px -14px rgba(217, 185, 123, .85);
+}
+.birth-action-btn--primary:active { transform: scale(.98); }
+.birth-action-btn--save, .birth-action-btn--search, .birth-action-btn--cancel {
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+}
+.birth-action-btn--save:hover, .birth-action-btn--search:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(52, 91, 78, .5); }
+.birth-action-bar { box-shadow: 0 26px 60px -22px rgba(60, 45, 20, .45); }
+
+/* Quick panel on the book — premium gradient */
+.reader-quick {
+  background:
+    radial-gradient(600px 160px at 8% -40%, rgba(241, 220, 174, .6), transparent 60%),
+    linear-gradient(140deg, #fffcf5, #f4f1e2);
+  box-shadow: 0 22px 48px -26px rgba(176, 142, 79, .55);
+}
+.reader-quick-apply {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.reader-quick-apply::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  animation: reader-gold-sweep 3.8s ease-in-out infinite;
+}
+
+/* Reader buttons — refined hover */
+.reader-button {
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.reader-button:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -12px rgba(60, 74, 58, .4); }
+.reader-button:active { transform: scale(.97); }
+.reader-button.primary { box-shadow: 0 10px 24px -12px rgba(52, 91, 78, .55); }
+
+/* Cover — subtle premium gradient */
+.reader-cover {
+  background:
+    radial-gradient(800px 220px at 85% -40%, rgba(241, 220, 174, .5), transparent 60%),
+    linear-gradient(120deg, #fffcf5, #f1f3e9);
+  box-shadow: 0 22px 48px -28px rgba(124, 99, 61, .4);
+}
+
+/* Chips spring */
+.birth-chip { transition: transform .16s cubic-bezier(.2,.8,.3,1.25), background .16s ease, border-color .16s ease; }
+.birth-chip:hover { transform: translateY(-2px) scale(1.03); }
+
+/* Profile rows */
+.birth-profile-main, .birth-place-item { transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease; }
+.birth-profile-main:hover, .birth-place-item:hover { transform: translateX(3px); box-shadow: 0 10px 22px -14px rgba(52, 91, 78, .4); }
+
+/* Contents strip + summary polish */
+.reader-contents { box-shadow: 0 14px 30px -22px rgba(90, 70, 30, .4); }
+.reader-contents button { transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+.reader-contents button:hover { transform: translateY(-2px); }
+.birth-summary {
+  background:
+    radial-gradient(400px 120px at 90% -60%, rgba(241, 220, 174, .35), transparent 60%),
+    linear-gradient(120deg, #345b4e, #2a4a3f);
+  box-shadow: 0 18px 40px -20px rgba(31, 66, 51, .6);
+}
+
+/* ── Action bar fixes: solid, compact, never garbled ─────────── */
+.birth-action-bar {
+  background: #FFFCF7;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #d6d2bd;
+  box-shadow: 0 -4px 18px -8px rgba(60, 45, 20, .18), 0 18px 44px -20px rgba(60, 45, 20, .45);
+}
+.birth-form { padding-bottom: 6px; }
+@media(max-width:640px) {
+  .birth-action-bar {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+    bottom: 8px;
+  }
+  .birth-action-btn {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 66px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .birth-action-btn span { text-align: center; }
+  .birth-action-btn strong { font-size: 11.5px; line-height: 1.25; }
+  .birth-action-btn small { display: none; }
+  .birth-action-btn--primary {
+    grid-column: 1 / -1;
+    order: -1;
+    flex-direction: row;
+    min-height: 58px;
+    gap: 10px;
+  }
+  .birth-action-btn--primary strong { font-size: 14px; }
+  .birth-action-btn--primary small { display: block; font-size: 10px; }
+  .birth-action-btn--cancel { grid-column: auto; }
+  .birth-action-btn svg { width: 22px; height: 22px; }
+  .birth-action-btn--primary svg { width: 26px; height: 26px; }
+}
+
+/* Sticky chapter tab bar (app-style) inside the jathaka book */
+.reader-contents {
+  position: sticky;
+  top: 62px;
+  z-index: 18;
+  background: #f2f2e8;
+  border: 1px solid #dcdccd;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -16px rgba(60, 45, 20, .35);
+}
+@media(max-width:640px) {
+  .reader-contents {
+    top: 56px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .reader-contents::-webkit-scrollbar { display: none; }
+  .reader-contents button { white-space: nowrap; }
+}
+
+/* CRITICAL FIX: on mobile the action bar sat BEHIND the fixed bottom nav.
+   Lift it clearly above the nav (and above the FAB space). */
+@media(max-width:640px) {
+  .birth-action-bar {
+    bottom: 76px;
+    z-index: 45;
+    border-radius: 16px;
+    box-shadow: 0 10px 34px -8px rgba(30, 22, 8, .45), 0 0 0 1px rgba(214, 210, 189, .9);
+  }
+  .birth-form { padding-bottom: 150px; }
+}

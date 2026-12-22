@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Download, Loader2, Pencil, X } from 'lucide-react';
+import { ArrowRight, Download, Loader2, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
+import { places, popularChips, placeLabel } from '../engine/placeOptions.ts';
 import type { BirthInput, ZodiacTradition } from '../engine/ephemeris.ts';
 import type { AppLanguage } from '../engine/teluguJathakam.ts';
 import { buildReaderReport, READER_CHAPTERS } from '../reports/readerReport.ts';
@@ -7,14 +8,44 @@ import { planetName } from '../premium/presentation.ts';
 import { ReaderJathakamDocument } from './ReaderJathakamDocument.tsx';
 import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderGuidance, ReaderHouseCard, ReaderSpecialFactors, ReaderStrength, ReaderYogas } from './ReaderReportContent.tsx';
 
-interface Props { input: BirthInput; tradition: ZodiacTradition; lang: AppLanguage; onLang: (lang: AppLanguage) => void; onEdit: () => void; externalPdfTrigger?: number; onPdfTriggerHandled: () => void }
-export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, externalPdfTrigger = 0, onPdfTriggerHandled }: Props) {
+interface Props { input: BirthInput; tradition: ZodiacTradition; lang: AppLanguage; onLang: (lang: AppLanguage) => void; onEdit: () => void; onUpdate: (input: BirthInput) => void; externalPdfTrigger?: number; onPdfTriggerHandled: () => void }
+export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, onUpdate, externalPdfTrigger = 0, onPdfTriggerHandled }: Props) {
   const t = (en: string, te: string) => lang === 'te' ? te : en;
   const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
   const [antarIndex, setAntarIndex] = useState('-1');
   const [fontSize, setFontSize] = useState('normal');
   const [exporting, setExporting] = useState<{ page: number; total: number } | null>(null);
   const [exportError, setExportError] = useState('');
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [qName, setQName] = useState(input.name);
+  const [qDate, setQDate] = useState(input.date);
+  const [qTime, setQTime] = useState(input.time);
+  const [qPlaceKey, setQPlaceKey] = useState('keep');
+  const [qError, setQError] = useState('');
+  const [qDone, setQDone] = useState(false);
+  useEffect(() => {
+    setQName(input.name); setQDate(input.date); setQTime(input.time); setQPlaceKey('keep'); setQError('');
+  }, [input]);
+  function quickApply() {
+    setQError('');
+    if (!qName.trim() || !qDate || !qTime) {
+      setQError(t('Please fill name, birth date and birth time.', 'పేరు, పుట్టిన తేదీ, పుట్టిన సమయం నింపండి.'));
+      return;
+    }
+    let next: BirthInput = { ...input, name: qName.trim(), date: qDate, time: qTime };
+    if (qPlaceKey.startsWith('chip-')) {
+      const c = popularChips[Number(qPlaceKey.slice(5))];
+      if (c) next = { ...next, city: lang === 'te' ? c.labelTe : c.labelEn, country: c.place.country, lat: c.place.lat, lng: c.place.lng, timezone: c.place.zone, tzOffsetHours: c.place.offset };
+    } else if (qPlaceKey.startsWith('place-')) {
+      const p = places.find((x) => x.key === qPlaceKey.slice(6));
+      if (p) next = { ...next, city: placeLabel(p, lang), country: p.country, lat: p.lat, lng: p.lng, timezone: p.zone, tzOffsetHours: p.offset };
+    }
+    onUpdate(next);
+    setQuickOpen(false);
+    setQDone(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => setQDone(false), 5000);
+  }
   const stage = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
   const fingerprint = JSON.stringify({ input, tradition, lang, asOf });
@@ -50,8 +81,62 @@ export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, ext
     return <section id={`reader-section-${id}`} className="reader-section" aria-labelledby={`reader-heading-${id}`}><div className="reader-section-heading"><span>{String(READER_CHAPTERS.indexOf(meta) + 1).padStart(2, '0')}</span><h2 id={`reader-heading-${id}`}>{meta[lang]}</h2></div>{content}</section>;
   }
   return <div className={`reader-workspace ${fontSize === 'large' ? 'reader-large' : ''}`} lang={lang}>
-    <header className="reader-cover"><div><span className="reader-eyebrow">JYOTHISHYAM</span><h1>{t('Your complete horoscope', 'మీ పూర్తి జాతకం')}</h1><p>{t('One personal report. A clear reading, from birth details to periods.', 'జన్మ వివరాల నుంచి దశల వరకు—ఒకే క్రమంలో, సులభంగా చదివే వ్యక్తిగత జాతకం.')}</p><strong className="reader-native">{input.name}</strong></div><div className="reader-cover-actions"><button className="reader-button primary" onClick={() => void download()} disabled={!report || Boolean(exporting)}>{exporting ? <Loader2 className="animate-spin" /> : <Download />}{exporting ? `${exporting.page}/${exporting.total || '…'}` : t('Download complete PDF', 'పూర్తి జాతకం PDF')}</button><button className="reader-button" onClick={onEdit}><Pencil />{t('Edit birth details', 'జన్మ వివరాలు సవరించండి')}</button></div></header>
+    <header className="reader-cover"><div><span className="reader-eyebrow">JYOTHISHYAM</span><h1>{t('Your complete horoscope', 'మీ పూర్తి జాతకం')}</h1><p>{t('One personal report. A clear reading, from birth details to periods.', 'జన్మ వివరాల నుంచి దశల వరకు—ఒకే క్రమంలో, సులభంగా చదివే వ్యక్తిగత జాతకం.')}</p><strong className="reader-native">{input.name}</strong></div><div className="reader-cover-actions"><button className="reader-button primary" onClick={() => void download()} disabled={!report || Boolean(exporting)}>{exporting ? <Loader2 className="animate-spin" /> : <Download />}{exporting ? `${exporting.page}/${exporting.total || '…'}` : t('Download complete PDF', 'పూర్తి జాతకం PDF')}</button><button className="reader-button accent" onClick={onEdit}><Pencil />{t('Edit birth details', '✏️ పుట్టిన వివరాలు మార్చుకోండి')}</button></div></header>
     <div className="reader-toolbar"><div className="reader-language" aria-label={t('Report language', 'జాతకం భాష')}><button aria-pressed={lang === 'te'} onClick={() => onLang('te')}>తెలుగు</button><button aria-pressed={lang === 'en'} onClick={() => onLang('en')}>English</button></div><label>{t('Period analysis date · 12:00 UTC', 'దశల పరిశీలన తేదీ · 12:00 UTC')}<input type="date" aria-label={t('Period analysis date', 'దశల పరిశీలన తేదీ')} min="1800-01-01" max="2200-12-31" value={asOf} onChange={(e) => setAsOf(e.target.value)} /></label><label>{t('Text size', 'అక్షర పరిమాణం')}<select aria-label={t('Text size', 'అక్షర పరిమాణం')} value={fontSize} onChange={(e) => setFontSize(e.target.value)}><option value="normal">{t('Normal', 'సాధారణం')}</option><option value="large">{t('Large', 'పెద్దవి')}</option></select></label></div>
+    <section className="reader-quick" aria-label={t('Update birth details', 'జన్మ వివరాలు మార్చుకోండి')}>
+      <div className="reader-quick-bar">
+        <div className="reader-quick-current">
+          <strong>{input.name || '—'}</strong>
+          <small>{input.date} · {input.time} · {input.city}</small>
+        </div>
+        <div className="reader-quick-actions">
+          <button type="button" className="reader-button primary" aria-expanded={quickOpen} onClick={() => { setQuickOpen((v) => !v); setQDone(false); }}>
+            <RefreshCw />{quickOpen ? t('Close', 'మూసివేయండి') : t('New details → new jathakam', 'కొత్త వివరాలతో జాతకం')}
+          </button>
+          <button type="button" className="reader-button accent" onClick={onEdit}>
+            <Pencil />{t('Full form', 'పూర్తి ఫారం')}
+          </button>
+        </div>
+      </div>
+      {quickOpen && (
+        <div className="reader-quick-form">
+          <p className="reader-quick-help">{t('Change the details below and press the big button — the whole book updates immediately.', 'కింది వివరాలు మార్చి, పెద్ద బటన్ నొక్కండి — మొత్తం జాతకం వెంటనే మారుతుంది.')}</p>
+          <div className="reader-quick-pair">
+            <label className="birth-field">
+              <span className="birth-label">{t('Full name', 'పూర్తి పేరు')} *</span>
+              <input className="birth-input" maxLength={120} value={qName} onChange={(e) => setQName(e.target.value)} placeholder={t('Name', 'పేరు')} />
+            </label>
+            <label className="birth-field">
+              <span className="birth-label">{t('Birth place', 'జన్మ స్థలం')}</span>
+              <select className="birth-input" value={qPlaceKey} onChange={(e) => setQPlaceKey(e.target.value)}>
+                <option value="keep">{t('Keep current place', 'ప్రస్తుత స్థలం ఉంచండి')} — {input.city}</option>
+                <optgroup label={t('Popular cities', 'ప్రసిద్ధ నగరాలు')}>
+                  {popularChips.map((c, i) => <option key={c.place.key} value={`chip-${i}`}>{lang === 'te' ? c.labelTe : c.labelEn}</option>)}
+                </optgroup>
+                <optgroup label={t('All places', 'అన్ని స్థలాలు')}>
+                  {places.map((p) => <option key={p.key} value={`place-${p.key}`}>{placeLabel(p, lang)}</option>)}
+                </optgroup>
+              </select>
+            </label>
+          </div>
+          <div className="reader-quick-pair">
+            <label className="birth-field">
+              <span className="birth-label">{t('Birth date', 'పుట్టిన తేదీ')} *</span>
+              <input className="birth-input" type="date" min="1800-01-01" max="2200-12-31" value={qDate} onChange={(e) => setQDate(e.target.value)} />
+            </label>
+            <label className="birth-field">
+              <span className="birth-label">{t('Birth time', 'పుట్టిన సమయం')} *</span>
+              <input className="birth-input" type="time" step="1" value={qTime} onChange={(e) => setQTime(e.target.value)} />
+            </label>
+          </div>
+          {qError && <p role="alert" className="birth-alert birth-alert--error">{qError}</p>}
+          <button type="button" className="reader-button primary reader-quick-apply" onClick={quickApply}>
+            <Sparkles />{t('Take jathakam with these new details', 'ఈ కొత్త వివరాలతో జాతకం తీయండి')}
+          </button>
+        </div>
+      )}
+      {qDone && <p role="status" className="birth-alert birth-alert--success">{t('✓ Jathakam updated with the new details — the book below is refreshed.', '✓ కొత్త వివరాలతో జాతకం అప్‌డేట్ అయింది — కింది పుస్తకం కొత్తదే!')}</p>}
+    </section>
     {(result.error || exportError) && <p className="reader-error" role="alert">{result.error || exportError}</p>}
     {exporting && <div className="reader-export-status" role="status">{t('Preparing every report section. Keep this page open.', 'జాతకంలోని అన్ని విభాగాలతో PDF సిద్ధమవుతోంది. ఈ తెర తెరిచి ఉంచండి.')} {exporting.page}/{exporting.total || '…'}<button onClick={() => { abort.current?.abort(); setExporting(null); }} className="reader-button"><X />{t('Cancel', 'రద్దు')}</button></div>}
     {report && <>
