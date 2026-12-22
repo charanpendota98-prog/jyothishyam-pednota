@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Printer,
   Scale,
+  ShieldAlert,
   BookOpen,
   Compass,
   Sparkles,
@@ -29,6 +30,8 @@ import {
 } from '../engine/teluguJathakam.ts';
 import { generateUpayaPariharaReport } from '../engine/upayaPariharaEngine.ts';
 import { computeShubhaKala } from '../engine/shubhaKalaEngine.ts';
+import { computeUpagrahas } from '../engine/upagrahaEngine.ts';
+import { computeDashaGocharaSamanvaya } from '../engine/dashaGocharaSamanvayaEngine.ts';
 import { generateVerificationAndAnalysisReport } from '../engine/jathakaVerifications.ts';
 import { generateAstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import { generateSiddhantaAdvancedAppendices } from '../engine/siddhantaAdvancedAppendices.ts';
@@ -36,6 +39,7 @@ import { generateSampoornaLifeChronicle } from '../engine/sampoornaLifeChronicle
 import { generateKundaliSookshmaNadiReport } from '../engine/kundaliSookshmaNadiEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
 import { computeAvakahada } from '../engine/avakahadaEngine.ts';
+import { computeVargaVimshopaka, computeVargaBheda } from '../engine/vargaVimsopakaEngine.ts';
 import { computeYogaVichara } from '../engine/yogaVicharaEngine.ts';
 import { computeJeevitaVistara } from '../engine/jeevitaVistaraEngine.ts';
 import { computePanditaVicharam } from '../engine/panditaVicharamEngine.ts';
@@ -125,6 +129,10 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const yogaVichara = useMemo(() => computeYogaVichara(chart), [chart]);
   const lifeVistara = useMemo(() => computeJeevitaVistara(chart), [chart]);
   const shubhaKala = useMemo(() => computeShubhaKala(chart), [chart]);
+  const upagrahaReport = useMemo(() => computeUpagrahas(chart), [chart]);
+  const transitSamanvaya = useMemo(() => computeDashaGocharaSamanvaya(chart), [chart]);
+  const vargaReport = useMemo(() => computeVargaVimshopaka(chart), [chart]);
+  const vargaBheda = useMemo(() => computeVargaBheda(vargaReport), [vargaReport]);
   const pandita = useMemo(() => computePanditaVicharam(chart), [chart]);
   const samanyaya = useMemo(() => computeSampradayaSamanyaya(chart), [chart]);
   const avPhala = useMemo(() => computeAshtakavargaPhala(chart), [chart]);
@@ -3366,6 +3374,50 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
         </div>
       )}
 
+      {/* G3 · VargaBheda table — D-1 vs D-9 / D-10 placement conflicts (వర్గ-భేదం) */}
+      {showSection('shodashavarga_jaimini') && (
+        <div className="bg-[#0F1326] border border-[#C9A96E]/40 rounded-xl p-4 sm:p-6 md:p-8 print-avoid-break mt-6">
+          <div className="border-b border-white/10 pb-3 mb-4">
+            <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold">
+              గ3 · వర్గ-భేదం (VargaBheda) — D-1 vs D-9 / D-10
+            </div>
+            <h3 className="text-lg font-bold text-[#EDE8E0] mt-0.5">
+              వర్గ-భేద పట్టిక — గ్రహం D-1 (రాశి) లో ఎక్కడుంటే, D-9 (నవాంశ) & D-10 (దశాంశ) లో ఎక్కడుంటుందో చూపిస్తుంది.
+            </h3>
+            <p className="text-xs text-[#EDE8E0]/75 mt-1 leading-relaxed">
+              ఒకే గ్రహం D-1, D-9, D-10 మూడూ వేర్వేరు రాశులలో ఉంటే దానిని వర్గ-భేదం అంటారు — వర్గాలు విరుద్ధ ఫలం ఇస్తాయని శాస్త్రం సూచిస్తుంది.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[10px] border-collapse">
+              <thead>
+                <tr className="text-[#EDE8E0]/55 border-b border-white/10">
+                  <th className="text-left pb-2">గ్రహం</th>
+                  <th className="text-left pb-2">D-1 రాశి</th>
+                  <th className="text-left pb-2">D-9 రాశి</th>
+                  <th className="text-left pb-2">D-10 రాశి</th>
+                  <th className="text-left pb-2">వర్గ-భేదం (సూచన)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {vargaBheda.map((r) => (
+                  <tr key={r.bodyId} className={`text-[#EDE8E0]/85 border-b border-white/5 ${r.hasBheda ? 'bg-[#E8A317]/10' : ''}`}>
+                    <td className="py-1.5 font-bold">{r.nameTe}</td>
+                    <td className="py-1.5">{r.d1RasiTe}</td>
+                    <td className="py-1.5">{r.d9RasiTe}</td>
+                    <td className="py-1.5">{r.d10RasiTe}</td>
+                    <td className="py-1.5">{r.hasBheda ? r.bhedaTe : 'ఏటీ ద్వారం తో సరిపోతుంది'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="bg-[#090C18]/70 border border-white/10 rounded-lg p-3 text-[10px] text-[#EDE8E0]/70 mt-3 leading-relaxed">
+            <strong className="text-[#C9A96E]">శాస్త్ర దృక్పథం:</strong> ఒక గ్రహం D-1 లో శుభ రాశిలో ఉంటే కానీ D-9/ D-10 లో లోప రాశిలో ఉంటే, వర్గ-భేదం వల్ల ఆ గ్రహం ఫలితం మిశ్రమంగా ఉంటుంది — దశలలో ఫలితం ఒక్కటే కాదని సూచిస్తుంది.
+          </div>
+        </div>
+      )}
+
       {/* CHAPTER 3 (NEW): SHADBALA 6-FOLD PLANETARY STRENGTH, 12-RASI ASHTAKAVARGA & 9-TARA TARABALA CHAKRA */}
       {showSection('shadbala_ashtakavarga') && (
         <div className="space-y-8 print-page-break">
@@ -3760,6 +3812,19 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                 <div className="text-xs font-bold text-[#C9A96E]">ప్రస్తుత దశా శాంతి & ఉపాసన పరిహారం:</div>
                 <p className="text-xs text-[#EDE8E0]/85 leading-relaxed">
                   {jathakam.currentDashaPhalamTe.pariharamTe}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* G4 · Paryanthar Dasa note — in this tradition pratyantar is the paryanthar band */}
+          <div className="bg-[#090C18]/70 border border-[#C9A96E]/35 rounded-lg p-4 md:p-5 space-y-2 print-avoid-break">
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#C9A96E] mt-0.5" />
+              <div>
+                <div className="text-xs font-bold text-[#C9A96E] uppercase tracking-wider">పర్యంతర దశ = ప్ర్త్యంతర్దశ (Paryanthar = Pratyantar)</div>
+                <p className="text-[10px] text-[#EDE8E0]/85 leading-relaxed">
+                  ఈ సంప్రదాయంలో పర్యంతర దశానే ప్ర్త్యంతర్దశ (pratyantar-dasha) — దశా-భుక్తి-ప్ర్త్యంతర్దశ మూడు స్థాయిలే వింశోత్తరి క్రమంలో ఉన్నాయి. ప్రత్యంతర్దశే పార్యంతర దశాగా దానే సూచన. 
                 </p>
               </div>
             </div>
@@ -4540,6 +4605,47 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             </div>
           )}
 
+          {/* G5 · Remedies split — Star (Nakshatra) + Dasa remedies, per LifeSign Remedies section */}
+          <div className="mt-8 border-t border-white/10 pt-6 print-avoid-break">
+            <div className="border-b border-white/10 pb-3 mb-4">
+              <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold">
+                ఉపాయ విభజన — Star Remedies · Dasa Remedies (నక్షత్ర · దశా పరిహారం)
+              </div>
+              <h3 className="text-lg font-bold text-[#EDE8E0] mt-0.5">
+                నక్షత్ర పరిహారం & దశా పరిహారం (Star Remedies & Dasa Remedies)
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* 1. Star / Nakshatra remedies */}
+              <div className="bg-[#090C18] border border-[#5BBFB5]/35 rounded-xl p-4">
+                <div className="text-xs font-bold text-[#5BBFB5] uppercase tracking-wider mb-2">
+                  1. నక్షత్ర పరిహారం (Star / Nakshatra Remedies)
+                </div>
+                <p className="text-[11px] text-[#EDE8E0]/85 leading-relaxed mb-2">
+                  జన్మ నక్షత్ర అధిపతికి అనుకూలమైన పరిహారాలు — నక్షత్ర పద్ధతిలో ప్రత్యేక పూజ, మంత్రం & రుద్రాక్ష. దిన చర్యలో ఇవి ఉపయోగపడతాయి.
+                </p>
+                <div className="mt-2 text-[10px] text-[#EDE8E0]/55">
+                  శాశ్వత పరిహారం: {upayaReport.ratnaShastra.rudrakshaKavachamTe.nakshatraRudrakshaTe || 'జన్మ నక్షత్రాధిపతికి రుద్రాక్ష & మంత్ర పరిహారం పురోహితుడు సూచిస్తారు.'}
+                </div>
+              </div>
+              {/* 2. Dasa / dasha-lord remedies */}
+              <div className="bg-[#090C18] border border-[#E8A317]/35 rounded-xl p-4">
+                <div className="text-xs font-bold text-[#E8A317] uppercase tracking-wider mb-2">
+                  2. దశా పరిహారం (Dasa / Dasha-lord Remedies)
+                </div>
+                <p className="text-[11px] text-[#EDE8E0]/85 leading-relaxed mb-2">
+                  నడిచే మహదశ · భుక్తి · చేసినధశాధిపతుల ఆధారంగా తక్షణ పరిహారం — గ్రహ శాంతి, దానం & మంత్ర జపం.
+                </p>
+                <p className="text-[11px] text-[#EDE8E0]/70 mb-1">
+                  {upayaReport.activeDashaRemedyFocusTe.immediatePariharaTe}
+                </p>
+                <div className="mt-2 text-[10px] text-[#EDE8E0]/55">
+                  ప్రస్తుత దశా: {upayaReport.activeDashaRemedyFocusTe.mahaLordTe} మహాదశ · {upayaReport.activeDashaRemedyFocusTe.bhuktiLordTe} భుక్తి · {upayaReport.activeDashaRemedyFocusTe.antarLordTe} అంతర ({upayaReport.activeDashaRemedyFocusTe.periodRange})
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Traditional Siddhanti Colophon / Seal for Print & PDF */}
           <div className="bg-[#0F1326] border border-[#C9A96E]/40 rounded-lg p-6 text-center space-y-1.5 print-avoid-break">
             <div className="text-xs font-bold text-[#C9A96E] tracking-widest">
@@ -4623,6 +4729,156 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       {/* ==================================================================================== */}
       {/* FAQ: ANUKULA KALALU — FAVOURABLE PERIODS (ఉద్యోకం · వివాహం · వ్యాపారం · గృహప్రవేశం) */}
       {/* ==================================================================================== */}
+
+      {/* ==================================================================================== */}
+      {/* CHAPTER: UPAGRAHAS (ఉపగ్రహాలు — Dhumadi · Gulikadi groups)                    */}
+      {/* ==================================================================================== */}
+      {showSection('upagrahas') && (
+        <div className="space-y-8 print-page-break">
+          <div className="bg-[#0F1326] border-2 border-[#C9A96E]/55 rounded-xl p-4 sm:p-6 md:p-8 shadow-xl print-avoid-break">
+            <div className="border-b border-white/10 pb-4">
+              <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-[#C9A96E]" />
+                ఉపగ్రహాలు (Upagrahas — చాయా గ్రహాలు)
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#EDE8E0] mt-1">
+                Dhumadi · Gulikadi groups — దూమాది & గులికాది ఉపగ్రహ రాశీ ఫలం
+              </h2>
+              <p className="text-xs text-[#EDE8E0]/70 mt-2 leading-relaxed">
+                సూర్య గ్రహ స్థానం నుండి లెక్కించబడిన ధూమాది ఉపగ్రహాలు (ధూమ, వ్యతీపాత, పరివేష, ఇంద్రచాప, ఉపకేతు) మరియు వారాధిపతి నుండి లెక్కించబడిన గులికాది ఉపగ్రహాలు (మృత్యు, అర్థప్రహర, యమకంటక, కాల, గులిక, పరిధి, కోదండ). ఇవి కుండలిలోని ప్రతి భావం మేలె ప్రభావం చూపుతాయి. ఇవి సూచన మాత్రమే — హామీ కాదు.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mt-4">
+            {[
+              { group: 'Dhumadi Group (ధూమాది)', kind: 'sun' as const, color: '#C9A96E' },
+              { group: 'Gulikadi Group (గులికాది)', kind: 'kala' as const, color: '#E8A317' },
+            ].map(({group, kind, color}) => {
+              const rows = upagrahaReport.rows.filter((r) => r.kind === kind);
+              return (
+                <div key={group} className="bg-[#090C18] border border-[#C9A96E]/35 rounded-xl p-3.5">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <h3 className="text-sm font-bold text-[#C9A96E]">{group}</h3>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded text-[#5BBFB5] border-[#5BBFB5]/40 bg-[#5BBFB5]/10`}>
+                      {rows.length} ఉపగ్రహాలు
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-[10px] border-collapse">
+                      <thead>
+                        <tr className="text-[#EDE8E0]/55 border-b border-white/10 mb-1">
+                          <th className="text-left pb-1">నామం</th>
+                          <th className="text-left pb-1">రాశి</th>
+                          <th className="text-left pb-1">భావం</th>
+                          <th className="text-left pb-1">కాలం</th>
+                          <th className="text-left pb-1">స్వభావం</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.id} className="text-[#EDE8E0]/80 border-b border-white/5 last:border-0">
+                            <td className="py-1 font-bold">{r.nameTe} ({r.nameEn})</td>
+                            <td className="py-1">{r.rasiTe}</td>
+                            <td className="py-1">{r.house}వ భావం</td>
+                            <td className="py-1">{r.dms}</td>
+                            <td className="py-1">{r.natureTe}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="mt-2 text-[10px] text-[#EDE8E0]/70 leading-relaxed">
+                    {rows.map((r) => <span key={r.id} className="block">{r.nameTe}: {r.effectTe}</span>)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="bg-[#090C18]/70 border border-white/10 rounded-lg p-3 text-[10px] text-[#EDE8E0]/70 mt-3 leading-relaxed">
+            <strong className="text-[#C9A96E]">పద్ధతి:</strong> {upagrahaReport.methodNoteTe} · {upagrahaReport.caveatTe}
+          </div>
+        </div>
+      )}
+
+
+      {/* ==================================================================================== */}
+      {/* CHAPTER: TRANSIT FORECAST (గోచార ఫలం — దశా × గోచార సమన్వయం)                  */}
+      {/* ==================================================================================== */}
+      {showSection('transit_forecast') && (
+        <div className="space-y-8 print-page-break">
+          <div className="bg-[#0F1326] border-2 border-[#C9A96E]/55 rounded-xl p-4 sm:p-6 md:p-8 shadow-xl print-avoid-break">
+            <div className="border-b border-white/10 pb-4">
+              <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#C9A96E]" />
+                గోచార ఫలం (Transit Forecast)
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#EDE8E0] mt-1">
+                దశా × గోచార సమన్వయం — శని, గురు, రాహు రాశి మార్పులతో నెలల వారీ తీర్ప్పు
+              </h2>
+              <p className="text-xs text-[#EDE8E0]/70 mt-2 leading-relaxed">
+                దశా-భుక్తి మరియు ప్రస్తుత గోచారం — రెండింటి సమన్వయం. శని, గురు, రాహు గ్రహాల రాశి మార్పులు, నెలల వారీగా సమన్వయ స్కోరు మరియు తీర్ప్పు. ఇవి సూచన మాత్రమే — హామీ కాదు.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mt-4">
+            <div className="bg-[#090C18] border border-[#5BBFB5]/35 rounded-xl p-3">
+              <div className="text-xs font-bold text-[#5BBFB5] uppercase tracking-wider mb-1">అత్యంత అనుకూల నెల</div>
+              <div className="text-sm font-bold text-[#5BBFB5]">{transitSamanvaya.strongestMonth.monthTe}</div>
+              <div className="text-[10px] text-[#EDE8E0]/70">{transitSamanvaya.strongestMonth.score}/100 · {transitSamanvaya.strongestMonth.mdTe} · {transitSamanvaya.strongestMonth.adTe}</div>
+            </div>
+            <div className="bg-[#090C18] border border-[#E8A317]/35 rounded-xl p-3">
+              <div className="text-xs font-bold text-[#E8A317] uppercase tracking-wider mb-1">శ్రమతో కూడిన నెల</div>
+              <div className="text-sm font-bold text-[#E8A317]">{transitSamanvaya.weakestMonth.monthTe}</div>
+              <div className="text-[10px] text-[#EDE8E0]/70">{transitSamanvaya.weakestMonth.score}/100 · {transitSamanvaya.weakestMonth.mdTe} · {transitSamanvaya.weakestMonth.adTe}</div>
+            </div>
+            <div className="bg-[#090C18] border border-white/15 rounded-xl p-3">
+              <div className="text-xs font-bold text-[#EDE8E0]/70 uppercase tracking-wider mb-1">ప్రస్తుత దశా-భుక్తి</div>
+              <div className="text-sm font-bold text-[#EDE8E0]">{transitSamanvaya.runningTe}</div>
+              <div className="text-[10px] text-[#EDE8E0]/70">{transitSamanvaya.summaryTe}</div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-[10px] border-collapse">
+              <thead>
+                <tr className="text-[#EDE8E0]/55 border-b border-white/10">
+                  <th className="text-left pb-2">నెల</th>
+                  <th className="text-left pb-2">మహదశ · భుక్తి · చేసినధశ</th>
+                  <th className="text-left pb-2">గోచార రాశి మార్పు</th>
+                  <th className="text-left pb-2">శని · గురు · రాహు స్థానం</th>
+                  <th className="text-left pb-2">SAV బిందువులు</th>
+                  <th className="text-left pb-2">సమన్వయ స్కోరు</th>
+                  <th className="text-left pb-2">తీర్ప్పు</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transitSamanvaya.months.map((m) => {
+                  const scoreClass = m.score >= 72 ? 'text-[#5BBFB5]' : m.score >= 55 ? 'text-[#C9A96E]' : 'text-[#E8A317]';
+                  return (
+                    <tr key={m.monthTe} className="text-[#EDE8E0]/85 border-b border-white/5 last:border-0">
+                      <td className="py-1.5 font-bold">{m.monthTe}</td>
+                      <td className="py-1.5">{m.mdTe} · {m.adTe} · {m.pdTe}</td>
+                      <td className="py-1.5">{m.ingressTe}</td>
+                      <td className="py-1.5">{m.keyTransitsTe}</td>
+                      <td className="py-1.5">{m.savBindus}</td>
+                      <td className={`py-1.5 font-bold ${scoreClass}`}>{m.score}</td>
+                      <td className="py-1.5">{m.verdictTe}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="bg-[#090C18]/70 border border-white/10 rounded-lg p-3 text-[10px] text-[#EDE8E0]/70 mt-3 leading-relaxed">
+            <strong className="text-[#C9A96E]">పద్ధతి:</strong> {transitSamanvaya.methodNoteTe}
+          </div>
+        </div>
+      )}
+
       {showSection('favourable_periods') && (
         <div className="space-y-8 print-page-break">
           <div className="bg-[#0F1326] border-2 border-[#C9A96E]/55 rounded-xl p-4 sm:p-6 md:p-8 shadow-xl print-avoid-break">
@@ -4653,7 +4909,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                       <p className="text-[10px] text-[#EDE8E0]/75 leading-relaxed mb-2.5">{w.whyTe}</p>
                       {best ? (
                         <div className="space-y-1">
-                          <div className="text-[10px] text-[#EDE8E0]/55">అటుత్త ఉత్తమ తేదీ</div>
+                          <div className="text-[10px] text-[#EDE8E0]/55">రాబోయే ఉత్తమ తేదీ</div>
                           <div className="text-sm font-bold text-[#EDE8E0]">{best.dateISO}</div>
                           <div className="text-[10px] text-[#5BBFB5]">{best.dayTe} · {best.tithiTe} · స్కోరు {best.score}/100</div>
                         </div>

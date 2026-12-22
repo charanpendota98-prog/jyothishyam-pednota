@@ -629,3 +629,47 @@ export function computeVargaVimshopaka(chart: CompleteChartResult): VargaVimshop
       'షోడశ వర్గ స్థితులు బృహత్ పరాశర హోరా శాస్త్రం (అధ్యాయం 6) ప్రకారం; వింశోపక బలం అధ్యాయం 7 ప్రకారం — వర్గ విశ్వ (స్వక్షేత్రం 20, అతిమిత్ర 18, మిత్ర 15, సమ 10, శత్రు 7, అతిశత్రు 5) × వర్గ భారం ÷ 20. D-2 హోరలో బృహత్ పరాశర పద్ధతి (అయిష్య రాశి మొదటి సగం సూర్య హోర/సింహం) వాడబడింది; కొన్ని తెలుగు సాఫ్ట్‌వేర్‌లు దీనిని తారుమారుగా చూపిస్తాయి.',
   };
 }
+
+/** ---------- G3 · VargaBheda table ---------- */
+/** ఒక గ్రహం D-1 (రాశి) లో ఉన్న స్థానం, D-9 (నవాంశ) / D-10 (దశాంశ) లో వేరెక్కడ ఉంటే దానిని వర్గ-భేదం అంటారు. */
+/** క్లాసికల్: ఒకే గ్రహం వివిధ వర్గాల్లో విరుద్ధ ఫలం ఇస్తే, ఆ వర్గాల ఫలితం మధ్య 'భేదం' ఉంటుందని శాస్త్రం సూచిస్తుంది. */
+export interface VargaBhedaRow {
+  bodyId: VargaBodyId;
+  nameTe: string;
+  d1RasiTe: string;
+  d9RasiTe: string;
+  d10RasiTe: string;
+  bhedaTe: string;
+  hasBheda: boolean;
+}
+
+export function computeVargaBheda(report: VargaVimshopakaReport): VargaBhedaRow[] {
+  const chartByCode = new Map(report.charts.map((c) => [c.code, c]));
+  const d1 = chartByCode.get('D1')!;
+  const d9 = chartByCode.get('D9')!;
+  const d10 = chartByCode.get('D10')!;
+  const d1Pl = new Map(d1.placements.map((p) => [p.bodyId, p]));
+  const d9Pl = new Map(d9.placements.map((p) => [p.bodyId, p]));
+  const d10Pl = new Map(d10.placements.map((p) => [p.bodyId, p]));
+  const bodies: VargaBodyId[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+  return bodies.map((id) => {
+    const a = d1Pl.get(id);
+    const b = d9Pl.get(id);
+    const c = d10Pl.get(id);
+    const d1Rasi = a?.rasiTe ?? '—';
+    const d9Rasi = b?.rasiTe ?? '—';
+    const d10Rasi = c?.rasiTe ?? '—';
+    const notes: string[] = [];
+    if (a && b && a.signIndex !== b.signIndex) notes.push(`D-9 ${b.rasiTe}`);
+    if (a && c && a.signIndex !== c.signIndex) notes.push(`D-10 ${c.rasiTe}`);
+    return {
+      bodyId: id,
+      nameTe: PLANET_TE[id].nameTe,
+      d1RasiTe: d1Rasi,
+      d9RasiTe: d9Rasi,
+      d10RasiTe: d10Rasi,
+      bhedaTe: notes.length ? notes.join(' • ') : 'ఏటీ ద్వారం తో సరిపోతుంది',
+      hasBheda: notes.length > 0,
+    };
+  });
+}

@@ -1504,10 +1504,12 @@ check(
 );
 check(
   'గ్రంథ అధ్యాయాల సంఖ్య — ఒకే మూలం (JATHAKAM_CHAPTERS) నుండి, UI లో నిజమైన అంకె',
-  JATHAKAM_CHAPTERS.length === JATHAKAM_SECTION_COUNT + 1 &&
-    JATHAKAM_SECTION_COUNT === 22 &&
+    JATHAKAM_CHAPTERS.length === JATHAKAM_SECTION_COUNT + 1 &&
+    JATHAKAM_SECTION_COUNT === 24 &&
     BOOK_HTML.includes('అన్ని అధ్యాయాలు') &&
-    BOOK_HTML.includes('అనుకూల కాలాలు'),
+    BOOK_HTML.includes('అనుకూల కాలాలు') &&
+    BOOK_HTML.includes('ఉపగ్రహాలు') &&
+    BOOK_HTML.includes('గోచార ఫలం'),
   `${JATHAKAM_SECTION_COUNT} అధ్యాయాలు · ${JATHAKAM_CHAPTERS.length} ఎంపికలు`
 );
 // ---- PDF పుస్తకం: పుటల సంఖ్య ఒకే మూలం నుంచి, పుట నంబర్లు వరుసగా ----
