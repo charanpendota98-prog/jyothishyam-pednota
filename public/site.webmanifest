@@ -1,0 +1,21 @@
+{
+  "name": "Jyotishyam — సంపూర్ణ తెలుగు జాతక చక్రం",
+  "short_name": "Jyotishyam",
+  "description": "సంపూర్ణ తెలుగు జాతక చక్రం, పంచాంగం, దశలు, వివాహ పొందిక మరియు నిరయన వేద జ్యోతిష వేదిక.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05060E",
+  "theme_color": "#05060E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

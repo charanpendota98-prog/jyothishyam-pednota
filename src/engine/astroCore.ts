@@ -703,8 +703,6 @@ export interface RiseSetTimes {
  *  నిమిషం లోపు కుదిరింది. `RISE_CONVENTION` తో రెండూ లభ్యం.
  */
 
-/** క్షితిజ వక్రీభవనం (డిగ్రీలు) — 34′ */
-const HORIZON_REFRACTION_DEG = 34 / 60;
 const AU_KM = 149_597_870.7;
 const SUN_RADIUS_KM = 695_700;
 const MOON_RADIUS_KM = 1_737.4;

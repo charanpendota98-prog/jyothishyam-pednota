@@ -15,10 +15,10 @@
  * (dig bala, paksha, ayana, nathonnatha, tribhaga) against the reference
  * 116-page jathakam to the last virupa.
  */
-import type { CompleteChartResult, PlanetPosition } from './ephemeris';
-import type { SiderealMode, RiseSetTimes } from './astroCore';
-import { riseSetForLocalDate, civilWeekdayAt, sankrantiJd } from './astroCore';
-import { SAPTAVARGAJA_VIRUPAS, vargaDignity, type VargaDignityId } from './vargaVimsopakaEngine';
+import type { CompleteChartResult, PlanetPosition } from './ephemeris.ts';
+import type { SiderealMode, RiseSetTimes } from './astroCore.ts';
+import { riseSetForLocalDate, civilWeekdayAt, sankrantiJd } from './astroCore.ts';
+import { SAPTAVARGAJA_VIRUPAS, vargaDignity, type VargaDignityId } from './vargaVimsopakaEngine.ts';
 import { sputaDrishti } from './drishtiTables.ts';
 
 export const SEVEN_GRAHAS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;

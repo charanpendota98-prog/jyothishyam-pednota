@@ -31,7 +31,7 @@ import { computeGocharaReport } from '../engine/gocharaVedhaEngine.ts';
 import { computeGrahaAvastha } from '../engine/grahaAvasthaEngine.ts';
 import { computeDashaGocharaSamanvaya } from '../engine/dashaGocharaSamanvayaEngine.ts';
 import { computeShubhaKala } from '../engine/shubhaKalaEngine.ts';
-import { placeNameTe } from '../engine/placeNamesTe';
+import { placeNameTe } from '../engine/placeNamesTe.ts';
 import {
   buildGranthaPrayoga,
   granthaPrayogaSummaryTe,

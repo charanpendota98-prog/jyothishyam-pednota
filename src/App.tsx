@@ -1,12 +1,11 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
 import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
 import {
   AYANAMSA_METADATA,
   WORLD_CITIES,
-  ZODIAC_SIGNS,
   calculateChart,
   type BirthInput,
   type ZodiacTradition,
@@ -14,7 +13,7 @@ import {
   type HouseSystem,
   type PlanetPosition,
 } from './engine/ephemeris.ts';
-import { placeNameTe } from './engine/placeNamesTe';
+import { placeNameTe } from './engine/placeNamesTe.ts';
 import {
   STATE_DISTRICT_ATLAS,
   TELUGU_RASIS,
@@ -28,26 +27,108 @@ import {
   NorthIndianKundaliSvg,
   SouthIndianKundaliSvg,
 } from './components/ChartsSvg.tsx';
-import { SampoornaJathakamView, JATHAKAM_SECTION_COUNT } from './components/SampoornaJathakamView.tsx';
+import { JATHAKAM_SECTION_COUNT } from './components/jathakaBookMeta.tsx';
 import { JathakamBookShell } from './components/JathakamBookShell.tsx';
-import { DashaVargaView } from './components/DashaVargaView.tsx';
-import { PanchangaAdvancedView } from './components/PanchangaAdvancedView.tsx';
-import { SynastryMilanView } from './components/SynastryMilanView.tsx';
-import { ClassicalAiView } from './components/ClassicalAiView.tsx';
-import { AgentStudioView } from './components/AgentStudioView.tsx';
-import { PremiumConsultationView } from './components/PremiumConsultationView.tsx';
-import { PrashnaShastraView } from './components/PrashnaShastraView.tsx';
-import { NamakaranaShastraView } from './components/NamakaranaShastraView.tsx';
-import { TajikaVarshaphalaView } from './components/TajikaVarshaphalaView.tsx';
-import { VastuShastraView } from './components/VastuShastraView.tsx';
 import { HinduCalendarView } from './components/HinduCalendarView.tsx';
-import EclipsesView from './components/EclipsesView.tsx';
-import { GocharaView } from './components/GocharaView.tsx';
-import { JathakaDeepView } from './components/JathakaDeepView.tsx';
-import RashiPhalaStudioView from './components/RashiPhalaStudioView.tsx';
-import { GranthaSourcesView } from './components/GranthaSourcesView.tsx';
 import { AccuracyLedgerPanel } from './components/AccuracyLedgerPanel.tsx';
-import { RoyalWhatsAppSummaryModal } from './components/RoyalWhatsAppSummaryModal.tsx';
+
+/**
+ * Code-splitting plan: the three customer workspaces (jathaka_book,
+ * birth_details, hindu_calendar) plus the home shell stay eager because they
+ * are the first paint. Every other workspace loads its chunk on first open so
+ * the initial JavaScript payload stays small on mobile connections.
+ */
+const DashaVargaView = lazy(() =>
+  import('./components/DashaVargaView.tsx').then((m) => ({ default: m.DashaVargaView }))
+);
+const PanchangaAdvancedView = lazy(() =>
+  import('./components/PanchangaAdvancedView.tsx').then((m) => ({ default: m.PanchangaAdvancedView }))
+);
+const SynastryMilanView = lazy(() =>
+  import('./components/SynastryMilanView.tsx').then((m) => ({ default: m.SynastryMilanView }))
+);
+const ClassicalAiView = lazy(() =>
+  import('./components/ClassicalAiView.tsx').then((m) => ({ default: m.ClassicalAiView }))
+);
+const AgentStudioView = lazy(() =>
+  import('./components/AgentStudioView.tsx').then((m) => ({ default: m.AgentStudioView }))
+);
+const PremiumConsultationView = lazy(() =>
+  import('./components/PremiumConsultationView.tsx').then((m) => ({ default: m.PremiumConsultationView }))
+);
+const PrashnaShastraView = lazy(() =>
+  import('./components/PrashnaShastraView.tsx').then((m) => ({ default: m.PrashnaShastraView }))
+);
+const NamakaranaShastraView = lazy(() =>
+  import('./components/NamakaranaShastraView.tsx').then((m) => ({ default: m.NamakaranaShastraView }))
+);
+const TajikaVarshaphalaView = lazy(() =>
+  import('./components/TajikaVarshaphalaView.tsx').then((m) => ({ default: m.TajikaVarshaphalaView }))
+);
+const VastuShastraView = lazy(() =>
+  import('./components/VastuShastraView.tsx').then((m) => ({ default: m.VastuShastraView }))
+);
+const EclipsesView = lazy(() => import('./components/EclipsesView.tsx'));
+const GocharaView = lazy(() =>
+  import('./components/GocharaView.tsx').then((m) => ({ default: m.GocharaView }))
+);
+const JathakaDeepView = lazy(() =>
+  import('./components/JathakaDeepView.tsx').then((m) => ({ default: m.JathakaDeepView }))
+);
+const RashiPhalaStudioView = lazy(() => import('./components/RashiPhalaStudioView.tsx'));
+const GranthaSourcesView = lazy(() =>
+  import('./components/GranthaSourcesView.tsx').then((m) => ({ default: m.GranthaSourcesView }))
+);
+const RoyalWhatsAppSummaryModal = lazy(() =>
+  import('./components/RoyalWhatsAppSummaryModal.tsx').then((m) => ({ default: m.RoyalWhatsAppSummaryModal }))
+);
+const SampoornaJathakamView = lazy(() =>
+  import('./components/SampoornaJathakamView.tsx').then((m) => ({ default: m.SampoornaJathakamView }))
+);
+
+function ViewLoadingFallback() {
+  return (
+    <div
+      role="status"
+      className="flex flex-col items-center justify-center gap-3 py-20 text-[#C9A96E]"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent"
+      />
+      <p className="text-sm font-semibold tracking-wide">వ్యూ లోడ్ అవుతోంది…</p>
+    </div>
+  );
+}
+
+/** Keeps a failed lazy chunk from blanking the whole workspace. */
+class WorkspaceBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
+          <p className="text-sm text-[#EDE8E0]/80">
+            వ్యూ లోడ్ కావడంలో సమస్య వచ్చింది. దయచేసి మళ్ళీ ప్రయత్నించండి.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-lg bg-[#C9A96E] text-[#05060E] text-sm font-bold cursor-pointer"
+          >
+            మళ్ళీ ప్రయత్నించండి
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import {
   Bookmark,
   Trash2,
@@ -70,7 +151,6 @@ import {
   HelpCircle,
   Star,
   BookOpen,
-  Share2,
   Search,
   LayoutGrid,
   Crown,
@@ -99,6 +179,31 @@ type ActiveWorkspaceTab =
   | 'granthas';
 
 const TIMEZONE_OPTIONS = [...new Set(WORLD_CITIES.map((city) => city.tzName))].sort();
+
+/**
+ * Per-browser profile session. The server scopes saved birth profiles to this
+ * id, so one visitor can never read or delete another visitor's profiles.
+ * Generated once and kept in localStorage; a fresh id is issued whenever
+ * storage is unavailable (private mode) so profiles stay isolated anyway.
+ */
+const PROFILE_SESSION_STORAGE_KEY = 'jyotishyam-profile-session';
+function resolveProfileSessionId(): string {
+  try {
+    const existing = window.localStorage.getItem(PROFILE_SESSION_STORAGE_KEY);
+    if (existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing;
+    const generated =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+    window.localStorage.setItem(PROFILE_SESSION_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+  }
+}
+const PROFILE_SESSION_HEADERS: Record<string, string> = {
+  'X-Profile-Session': resolveProfileSessionId(),
+};
 
 const INITIAL_PROFILES: BirthInput[] = [
   {
@@ -205,7 +310,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetch('/api/profiles')
+    fetch('/api/profiles', { headers: PROFILE_SESSION_HEADERS })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.profiles?.length) {
@@ -287,12 +392,35 @@ export default function App() {
 
   const transitChart = useMemo(() => {
     if (!showTransits) return null;
-    const now = new Date();
+    // "Current sky" must be read in one consistent frame: the birth timezone
+    // when one is recorded, otherwise the recorded fixed UTC offset. Mixing
+    // `toISOString()` (UTC date) with browser-local time shifted the transit
+    // chart by a day for Indian users between 00:00 and 05:30 IST.
+    let date: string;
+    let time: string;
+    if (birthInput.timezone) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: birthInput.timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(new Date());
+      const pick = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+      date = `${pick('year')}-${pick('month')}-${pick('day')}`;
+      time = `${pick('hour')}:${pick('minute')}`;
+    } else {
+      const shifted = new Date(Date.now() + (birthInput.tzOffsetHours ?? 5.5) * 3_600_000);
+      date = shifted.toISOString().slice(0, 10);
+      time = shifted.toISOString().slice(11, 16);
+    }
     const transitInput: BirthInput = {
       ...birthInput,
       name: 'ప్రస్తుత గోచార గ్రహ స్థితి (Current Transits)',
-      date: now.toISOString().slice(0, 10),
-      time: now.toTimeString().slice(0, 5),
+      date,
+      time,
     };
     return calculateChart(transitInput, tradition);
   }, [showTransits, birthInput, tradition]);
@@ -301,9 +429,12 @@ export default function App() {
     chart.planets.find((p) => p.id === selectedPlanetId) ?? chart.planets[0];
 
   const handleSaveProfile = async () => {
+    // Demo seeds are read-only: saving over one creates a personal copy with a
+    // fresh id instead of mutating the public seed for every visitor.
+    const isSeedId = INITIAL_PROFILES.some((seed) => seed.id === birthInput.id);
     const record: BirthInput = {
       ...birthInput,
-      id: birthInput.id || `profile-${Date.now()}`,
+      id: !birthInput.id || isSeedId ? `profile-${Date.now()}` : birthInput.id,
     };
     setSavedProfiles((prev) => {
       const idx = prev.findIndex((p) => p.id === record.id);
@@ -320,21 +451,30 @@ export default function App() {
     try {
       const res = await fetch('/api/profiles', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...PROFILE_SESSION_HEADERS },
         body: JSON.stringify(record),
       });
       if (res.ok) {
         const data = await res.json();
         if (data.profiles) setSavedProfiles(data.profiles);
+      } else {
+        setSaveNotice('సేవ్ విఫలమైంది!');
+        setTimeout(() => setSaveNotice(null), 2500);
       }
-    } catch {}
+    } catch {
+      setSaveNotice('సేవ్ విఫలమైంది!');
+      setTimeout(() => setSaveNotice(null), 2500);
+    }
   };
 
   const handleDeleteProfile = async (id?: string) => {
     if (!id) return;
     setSavedProfiles((prev) => prev.filter((p) => p.id !== id));
     try {
-      await fetch(`/api/profiles/${id}`, { method: 'DELETE' });
+      await fetch(`/api/profiles/${id}`, {
+        method: 'DELETE',
+        headers: PROFILE_SESSION_HEADERS,
+      });
     } catch {}
   };
 
@@ -713,6 +853,8 @@ export default function App() {
 
       {/* Main Workspace Container */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+        <WorkspaceBoundary>
+        <Suspense fallback={<ViewLoadingFallback />}>
         {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
         {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
@@ -1036,12 +1178,14 @@ export default function App() {
                         type="number"
                         step="0.01"
                         value={birthInput.lat}
-                        onChange={(e) =>
-                          setBirthInput({
-                            ...birthInput,
-                            lat: parseFloat(e.target.value) || 0,
-                          })
-                        }
+                        onChange={(e) => {
+                          const value = Number.parseFloat(e.target.value);
+                          // Never coerce cleared/garbage input to 0° — that
+                          // silently moved the chart to the Gulf of Guinea.
+                          if (Number.isFinite(value)) {
+                            setBirthInput({ ...birthInput, lat: value });
+                          }
+                        }}
                         className="w-full bg-[#090C18] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-mono-tabular text-[#EDE8E0]"
                       />
                     </div>
@@ -1053,12 +1197,12 @@ export default function App() {
                         type="number"
                         step="0.01"
                         value={birthInput.lng}
-                        onChange={(e) =>
-                          setBirthInput({
-                            ...birthInput,
-                            lng: parseFloat(e.target.value) || 0,
-                          })
-                        }
+                        onChange={(e) => {
+                          const value = Number.parseFloat(e.target.value);
+                          if (Number.isFinite(value)) {
+                            setBirthInput({ ...birthInput, lng: value });
+                          }
+                        }}
                         className="w-full bg-[#090C18] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-mono-tabular text-[#EDE8E0]"
                       />
                     </div>
@@ -1070,13 +1214,16 @@ export default function App() {
                         type="number"
                         step="0.5"
                         value={birthInput.tzOffsetHours}
-                        onChange={(e) =>
-                          setBirthInput({
-                            ...birthInput,
-                            tzOffsetHours: parseFloat(e.target.value) || 0,
-                            timezone: undefined,
-                          })
-                        }
+                        onChange={(e) => {
+                          const value = Number.parseFloat(e.target.value);
+                          if (Number.isFinite(value) && value >= -14 && value <= 14) {
+                            setBirthInput({
+                              ...birthInput,
+                              tzOffsetHours: value,
+                              timezone: undefined,
+                            });
+                          }
+                        }}
                         className="w-full bg-[#090C18] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-mono-tabular text-[#EDE8E0]"
                       />
                     </div>
@@ -1617,11 +1764,15 @@ export default function App() {
           />
         )}
 
-        <RoyalWhatsAppSummaryModal
-          isOpen={isRoyalCardOpen}
-          onClose={() => setIsRoyalCardOpen(false)}
-          chart={chart}
-        />
+        {/* Inner boundary: opening the modal must not swap the whole page for
+            the tab-level loading fallback while its chunk arrives. */}
+        <Suspense fallback={null}>
+          <RoyalWhatsAppSummaryModal
+            isOpen={isRoyalCardOpen}
+            onClose={() => setIsRoyalCardOpen(false)}
+            chart={chart}
+          />
+        </Suspense>
 
         {activeTab === 'dasha_vargas' && (
           <DashaVargaView
@@ -1710,6 +1861,8 @@ export default function App() {
             defaultCityName={chart.input.city}
           />
         )}
+        </Suspense>
+        </WorkspaceBoundary>
       </main>
 
       {/* Astrologer Client Workspace Slide-Over Drawer */}
@@ -1793,7 +1946,8 @@ export default function App() {
                             </p>
                           )}
                         </button>
-                        {savedProfiles.length > 1 && (
+                        {savedProfiles.length > 1 &&
+                          !INITIAL_PROFILES.some((seed) => seed.id === prof.id) && (
                           <button
                             onClick={() => handleDeleteProfile(prof.id)}
                             className="p-1 text-[#EDE8E0]/40 hover:text-[#D47B7B] transition-colors"

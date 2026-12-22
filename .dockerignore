@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.github
+.quality
+.cache
+.tmp
+coverage
+data
+*.log
+.env*
+!.env.example
+pdf.zip
+aistudio
+.aistudio

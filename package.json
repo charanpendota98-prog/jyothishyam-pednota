@@ -1,14 +1,14 @@
 {
-  "name": "react-example",
+  "name": "jyotishyam",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "start": "node server.ts",
+    "start": "NODE_ENV=production node server.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "verify:panchanga": "tsx scripts/verify-panchanga.ts",
     "verify:calendar": "tsx scripts/verify-calendar.ts",
@@ -23,7 +23,7 @@
     "verify:shadbala": "tsx scripts/verify-shadbala.ts",
     "verify:sampradaya": "tsx scripts/verify-sampradaya.ts",
     "verify:astro": "tsx scripts/verify-astro.ts",
-    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya && npm run verify:jathaka-quality && npm run verify:agents && npm run verify:premium && npm run verify:advanced && npm run verify:reader",
+    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya && npm run verify:jathaka-quality && npm run verify:agents && npm run verify:premium && npm run verify:advanced && npm run verify:reader && npm run verify:api",
     "verify:drik": "tsx scripts/verify-drik-timing.ts",
     "verify:conventions": "tsx scripts/verify-conventions.ts",
     "verify:onlinejyotish": "tsx scripts/verify-onlinejyotish.ts",
@@ -32,7 +32,8 @@
     "verify:jathaka-quality": "tsx scripts/verify-jathaka-quality.ts",
     "verify:premium": "tsx scripts/verify-premium.ts",
     "verify:advanced": "tsx scripts/verify-advanced-skills.ts",
-    "verify:reader": "tsx scripts/verify-reader.ts"
+    "verify:reader": "tsx scripts/verify-reader.ts",
+    "verify:api": "tsx scripts/verify-api.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

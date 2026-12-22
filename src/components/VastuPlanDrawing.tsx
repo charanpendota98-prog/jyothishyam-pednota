@@ -11,7 +11,7 @@
  */
 
 import { useMemo } from 'react';
-import type { PlotPlan, PlanRoom, Rect } from '../engine/vastuPlotPlannerEngine';
+import type { PlotPlan, PlanRoom, Rect } from '../engine/vastuPlotPlannerEngine.ts';
 
 export interface VastuPlanDrawingProps {
   plan: PlotPlan;
