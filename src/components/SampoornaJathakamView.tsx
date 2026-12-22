@@ -28,6 +28,7 @@ import {
   type AppLanguage,
 } from '../engine/teluguJathakam.ts';
 import { generateUpayaPariharaReport } from '../engine/upayaPariharaEngine.ts';
+import { computeShubhaKala } from '../engine/shubhaKalaEngine.ts';
 import { generateVerificationAndAnalysisReport } from '../engine/jathakaVerifications.ts';
 import { generateAstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import { generateSiddhantaAdvancedAppendices } from '../engine/siddhantaAdvancedAppendices.ts';
@@ -123,6 +124,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const avakahada = useMemo(() => computeAvakahada(chart), [chart]);
   const yogaVichara = useMemo(() => computeYogaVichara(chart), [chart]);
   const lifeVistara = useMemo(() => computeJeevitaVistara(chart), [chart]);
+  const shubhaKala = useMemo(() => computeShubhaKala(chart), [chart]);
   const pandita = useMemo(() => computePanditaVicharam(chart), [chart]);
   const samanyaya = useMemo(() => computeSampradayaSamanyaya(chart), [chart]);
   const avPhala = useMemo(() => computeAshtakavargaPhala(chart), [chart]);
@@ -4615,6 +4617,64 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       {showSection('tajika_varshaphala') && (
         <div className="pt-2">
           <TajikaVarshaphalaView chart={chart} embeddedMode />
+        </div>
+      )}
+
+      {/* ==================================================================================== */}
+      {/* FAQ: ANUKULA KALALU — FAVOURABLE PERIODS (ఉద్యోకం · వివాహం · వ్యాపారం · గృహప్రవేశం) */}
+      {/* ==================================================================================== */}
+      {showSection('favourable_periods') && (
+        <div className="space-y-8 print-page-break">
+          <div className="bg-[#0F1326] border-2 border-[#C9A96E]/55 rounded-xl p-4 sm:p-6 md:p-8 shadow-xl print-avoid-break">
+            <div className="border-b border-white/10 pb-4">
+              <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#C9A96E]" />
+                విశేష అధ్యాయం · అనుకూల కాలాలు (Favourable Periods)
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#EDE8E0] mt-1">
+                ఉద్యోకం · వివాహం · వ్యాపారం · గృహప్రవేశం — దశా-భుక్తి × గురు గోచార కిటికీలతో విశ్లేషణ
+              </h2>
+              <p className="text-xs text-[#EDE8E0]/70 mt-2 leading-relaxed">
+                LifeSign పరీక్షించిన నాలుగు భాగాలు: ఉద్యోకం (వృత్తి ప్రారంభం / పదోన్నతి), వివాహం, వ్యాపారం, గృహప్రవేశం. ముహూరత్ శుద్ధి (తిథి · నక్షత్రం · యోగం · తారాబల · చంద్రబల · రాహుకాలం) తో రాబోయే 6 నెలల ఉత్తమ తేదీలు. ఇవి సూచన మాత్రమే — హామీ కాదు, పురోహితుడు చూసుకోవాలి.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs mt-4">
+                {['udyogam','vivaha','vyaparam','grihapravesham'].map((aid) => {
+                  const w = shubhaKala.windows.find((x) => x.id === aid);
+                  if (!w) return null;
+                  const best = w.dates[0];
+                  return (
+                    <div key={aid} className="bg-[#090C18] border border-[#C9A96E]/35 rounded-xl p-3.5">
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <h3 className="text-sm font-bold text-[#C9A96E]">{w.labelTe}</h3>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${w.dates.length ? 'text-[#5BBFB5] border-[#5BBFB5]/40 bg-[#5BBFB5]/10' : 'text-[#E8A317] border-[#E8A317]/40 bg-[#E8A317]/10'}`}>
+                          {w.dates.length ? w.dates.length+' తేదీలు' : 'లేవు'}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-[#EDE8E0]/75 leading-relaxed mb-2.5">{w.whyTe}</p>
+                      {best ? (
+                        <div className="space-y-1">
+                          <div className="text-[10px] text-[#EDE8E0]/55">అటుత్త ఉత్తమ తేదీ</div>
+                          <div className="text-sm font-bold text-[#EDE8E0]">{best.dateISO}</div>
+                          <div className="text-[10px] text-[#5BBFB5]">{best.dayTe} · {best.tithiTe} · స్కోరు {best.score}/100</div>
+                        </div>
+                      ) : (
+                        <div className="text-[10px] text-[#E8A317]">ఈ కాలంలో సరిపోయే తేదీలేవు. దగ్గరి పంచాంగం చూడాలి.</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="no-print flex flex-wrap gap-2 mt-3">
+                {['udyogam','vivaha','vyaparam','grihapravesham'].map((aid) => (
+                  <a key={aid} href={`#fp-${aid}`} className="px-2.5 py-1.5 rounded bg-[#090C18] border border-white/10 text-[11px] text-[#EDE8E0]/80 hover:border-[#C9A96E]/50 hover:text-[#C9A96E]">
+                    {shubhaKala.windows.find((x) => x.id === aid)?.labelTe}
+                  </a>
+                ))}
+              </div>
+
+            </div>
+          </div>
         </div>
       )}
       </div>

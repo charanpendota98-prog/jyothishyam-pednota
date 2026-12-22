@@ -24,6 +24,7 @@ const ACTIVITIES: { id: MuhurtaActivityId; labelTe: string; whyTe: string }[] = 
   { id: 'vivaha', labelTe: 'వివాహం', whyTe: 'ఏడు జన్మల బంధం — గురు, శుక్ర, లగ్న బలం ముఖ్యం' },
   { id: 'grihapravesham', labelTe: 'గృహప్రవేశం', whyTe: 'కొత్త ఇల్లు — శుక్ర, చంద్ర, లగ్న శుద్ధి' },
   { id: 'vyaparam', labelTe: 'వ్యాపార ప్రారంభం', whyTe: 'బుధ, గురు బలం — మొదలు శుభమైతే నిలుస్తుంది' },
+  { id: 'udyogam', labelTe: 'ఉద్యోకం / ప్రమోషన్', whyTe: 'బుధ, గురు బలం + లగ్నాధిపతి అనుకూలత — ఉద్యోగ ప్రారంభం / పదోన్నతి కీలకం' },
   { id: 'vahana', labelTe: 'వాహన కొనుగోలు', whyTe: 'శుక్ర, చంద్ర బలం — ప్రయాణ భయం తీరుతుంది' },
   { id: 'vidyarambham', labelTe: 'విద్యారంభం', whyTe: 'బుధ, గురు — అక్షరాభ్యాసానికి' },
 ];

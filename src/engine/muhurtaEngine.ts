@@ -10,6 +10,7 @@ export type MuhurtaActivityId =
   | 'vivaha'
   | 'grihapravesham'
   | 'vyaparam'
+  | 'udyogam'
   | 'upanayanam'
   | 'bhumi_puja'
   | 'vahana'
@@ -103,6 +104,29 @@ export const MUHURTA_ACTIVITIES: Record<MuhurtaActivityId, MuhurtaActivityConfig
     preferredLagnasTe: 'మిథునం, కన్య, ధనుస్సు, మీనం, వృషభం (10/11వ స్థానాలలో బుధ-గురు బలం)',
     bestTimeSlotGuideTe: 'బుధ లేదా గురు శుభ హోరలో ఉదయం 8:30 నుండి 11:30 వరకు, లేదా అభిజిత్ లగ్నం.',
   },
+  udyogam: {
+    id: 'udyogam',
+    titleTe: 'ఉద్యోకమ్ (వృత్తి ప్రారంభం / ప్రమోషన్)',
+    titleEn: 'Udyogam (Career Start / Promotion)',
+    sankalpamTe: 'ఉద్యోగం స్వీకరణ, పదోన్నతి, ముఖ్యమైన ఇంటర్వ్యూ & వృత్తి స్టాంధ్రతె కొరకు',
+    deityTe: 'శ్రీ లక్ష్మీ నారాయణ, బృహస్పతి, బుధుడు',
+    primaryGrahamsTe: 'బుధుడు (వ్యాపారం-వృత్తి కారకుడు), గురువు (ఉద్యోగం-గురుత్వం కారకుడు), లగ్నాధిపతి',
+    shastraPramanamTe: 'ముహూర్త చిన్తామణి & కాలామృతం: "బుధ-గురు బలంతో లగ్నశుద్ధి ఉద్యోగారంభం శ్రేయస్కరం"',
+    descriptionTe: 'ఉద్యోగ ప్రారంభానికి లేదా పదోన్నతి దినానికి బుధవారం / గురువారం అత్యుత్తమం. లగ్నానికి 10వ (కర్మ) లేదా 11వ (లాభ) స్థానంలో శుభగ్రహాలు ఉండాలి. రాహుకాలం, గులిక, దుర్భ్రమమలు తొలగించాలి.',
+    goodTithiIndices: [1, 2, 4, 6, 9, 10, 11, 12, 14, 16, 17, 19, 21, 24, 25, 27],
+    avoidTithiIndices: [3, 8, 13, 29],
+    goodVaras: [1, 3, 4, 5], // Mon, Wed, Thu, Fri — Budhavam prime
+    avoidVaras: [0, 2, 6], // Sun, Tue, Sat
+    goodNakshatraNames: [
+      'Ashwini', 'Rohini', 'Mrigashira', 'Punarvasu', 'Pushya',
+      'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Anuradha',
+      'Shravana', 'Dhanishta', 'Revati',
+    ],
+    avoidNakshatraNames: ['Bharani', 'Ardra', 'Ashlesha', 'Jyeshtha'],
+    preferredLagnasTe: 'మిథునం, కన్య, ధనుస్సు, మీనం, వృషభం (10/11వ స్థానాల్లో బుధ-గురు బలం)',
+    bestTimeSlotGuideTe: 'బుధ లేదా గురు శుభ హోరలో ఉదయం 8:30 నుండి 11:30 వరకు, లేదా అభిజిత్ లగ్నం.',
+  },
+
   upanayanam: {
     id: 'upanayanam',
     titleTe: 'ఉపనయనం (గాయత్రీ బ్రహ్మోపదేశం)',

@@ -192,6 +192,7 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
     vivaha: <Heart className="w-4 h-4 text-[#D47B7B]" />,
     grihapravesham: <Home className="w-4 h-4 text-[#5BBFB5]" />,
     vyaparam: <Briefcase className="w-4 h-4 text-[#C9A96E]" />,
+    udyogam: <Briefcase className="w-4 h-4 text-[#5BBFB5]" />,
     upanayanam: <Sparkles className="w-4 h-4 text-[#9B8FD4]" />,
     bhumi_puja: <Compass className="w-4 h-4 text-[#C9A96E]" />,
     vahana: <Clock className="w-4 h-4 text-[#5BBFB5]" />,

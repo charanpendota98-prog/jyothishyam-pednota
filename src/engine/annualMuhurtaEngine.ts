@@ -57,6 +57,7 @@ export const ACTIVITY_LAGNAS: Record<MuhurtaActivityId, number[]> = {
   vivaha: [1, 2, 5, 6, 8, 11], // వృషభ, మిథున, కన్య, తుల, ధనుస్సు, మీన
   grihapravesham: [1, 4, 7, 10], // స్థిర లగ్నాలు
   vyaparam: [1, 2, 5, 8, 11],
+  udyogam: [1, 2, 5, 8, 11], // ఉద్యోకమ్ — వృత్తి ప్రారంభం / పదోన్నతి
   upanayanam: [0, 1, 2, 5, 8, 11],
   bhumi_puja: [1, 4, 7, 10],
   vahana: [1, 2, 5, 6, 8],
