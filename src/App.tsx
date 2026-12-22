@@ -3,6 +3,7 @@ import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
 import { MarriageTabView } from './components/MarriageTabView.tsx';
 import { CareerTabView } from './components/CareerTabView.tsx';
 import { FutureTabView } from './components/FutureTabView.tsx';
+import { VastuEngineeringPlanView } from './components/VastuEngineeringPlanView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
@@ -158,6 +159,7 @@ import {
   LayoutGrid,
   Crown,
   Briefcase,
+  Building2,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
@@ -177,6 +179,7 @@ type ActiveWorkspaceTab =
   | 'marriage'
   | 'career'
   | 'future'
+  | 'vastu_engineering'
   | 'vastu'
   | 'hindu_calendar'
   | 'eclipses'
@@ -637,6 +640,13 @@ export default function App() {
       shortTe: 'భవిష్యత్',
       labelEn: 'Future',
       icon: <Orbit className="w-4 h-4" />,
+    },
+    {
+      id: 'vastu_engineering',
+      labelTe: 'వాస్తు + ఇంజనీరింగ్ ప్లాన్',
+      shortTe: 'వాస్తు+ఇంజనీర్',
+      labelEn: 'Vastu + Engineering Plan',
+      icon: <Building2 className="w-4 h-4" />,
     },
     {
       id: 'vastu',
@@ -1875,6 +1885,17 @@ export default function App() {
         {activeTab === 'career' && <CareerTabView chart={chart} lang={lang} />}
 
         {activeTab === 'future' && <FutureTabView chart={chart} lang={lang} />}
+
+        {activeTab === 'vastu_engineering' && (
+          <VastuEngineeringPlanView
+            defaultName={birthInput.name}
+            defaultPlaceName={birthInput.city}
+            defaultLat={chart.input.lat}
+            defaultLng={chart.input.lng}
+            defaultTzOffsetHours={chart.input.tzOffsetHours}
+            lang={lang}
+          />
+        )}
 
         {activeTab === 'vastu' && (
           <VastuShastraView
