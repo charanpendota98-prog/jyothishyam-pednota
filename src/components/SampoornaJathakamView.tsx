@@ -58,6 +58,7 @@ import { JathakaQualityPanel } from './JathakaQualityPanel.tsx';
 import { placeNameTe } from '../engine/placeNamesTe.ts';
 import { TajikaVarshaphalaView } from './TajikaVarshaphalaView.tsx';
 import { RoyalWhatsAppSummaryModal } from './RoyalWhatsAppSummaryModal.tsx';
+import { DashaCone, GrahaColorMandala, YogaPaintings, VisionForecast } from './AdvancedVisualizations.tsx';
 import {
   JATHAKAM_CHAPTERS,
   JATHAKAM_SECTION_COUNT,
@@ -4933,6 +4934,39 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
         </div>
       )}
+
+      {/* ==================================================================================== */}
+      {/* CHAPTER: ADVANCED VISUALISATIONS — దశా కోన్ · గ్రహ రంగు మందలం · యోగ చిత్రాలు · దృష్టి ఫలితాలు */}
+      {/* ==================================================================================== */}
+      {showSection('advanced_visualizations') && (
+        <div className="space-y-8 print-page-break">
+          <div className="bg-[#0F1326] border-2 border-[#C9A96E]/55 rounded-xl p-4 sm:p-6 md:p-8 shadow-xl print-avoid-break">
+            <div className="border-b border-white/10 pb-4">
+              <div className="text-xs uppercase tracking-widest text-[#C9A96E] font-semibold flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#C9A96E]" />
+                విశేష అధ్యాయం · Advanced Visualisations
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#EDE8E0] mt-1">
+                దశా కోన్ · గ్రహ రంగు మందలం · యోగ చిత్రాలు · దృష్టి ఫలితాలు
+              </h2>
+              <p className="text-xs text-[#EDE8E0]/70 mt-2 leading-relaxed">
+                PDF లో కనిపించి advanced visuals (colours, cones, paintings, vision forecast) ni website lo live interactive ga andaru chesthundi. Best forever software layers.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <DashaCone chart={chart} lang={lang} />
+            <GrahaColorMandala chart={chart} lang={lang} />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <YogaPaintings chart={chart} lang={lang} />
+            <VisionForecast chart={chart} lang={lang} />
+          </div>
+        </div>
+      )}
+
       </div>
     </div>
   );
