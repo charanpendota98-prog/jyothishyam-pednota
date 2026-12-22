@@ -1,9 +1,11 @@
+// Environment must be loaded before any module body reads process.env.
+import 'dotenv/config';
 import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { createServer } from 'node:http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   calculateChart,
@@ -37,12 +39,104 @@ import { GRANTHAS, GRANTHA_DOMAINS } from './src/engine/classicalSources.ts';
 import { agentRouter } from './src/agents/router.ts';
 import { premiumRouter } from './src/premium/router.ts';
 
-dotenv.config();
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
+/* ------------------------------------------------------------------ *
+ *  Shared helpers — validation, dates, limits, security
+ * ------------------------------------------------------------------ */
+
+/**
+ * Civil date "today" in a real timezone (default Asia/Kolkata).
+ * `new Date().toISOString()` returns the UTC date, which is *yesterday* in
+ * India between 00:00 and 05:30 IST — never use it as a default date here.
+ */
+export function todayISO(timeZone: string = 'Asia/Kolkata'): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/** Minimal fixed-window in-memory rate limiter (per process). */
+export function rateLimit(options: { windowMs: number; max: number; prefix: string }) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    if (hits.size > 10_000) {
+      for (const [key, entry] of hits) if (entry.resetAt <= now) hits.delete(key);
+    }
+    const key = `${options.prefix}:${req.ip ?? 'unknown'}`;
+    let entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + options.windowMs };
+      hits.set(key, entry);
+    }
+    entry.count += 1;
+    if (entry.count > options.max) {
+      res.setHeader('Retry-After', String(Math.max(1, Math.ceil((entry.resetAt - now) / 1000))));
+      return res.status(429).json({ error: 'Too many requests; please retry shortly.' });
+    }
+    return next();
+  };
+}
+
+/** Baseline response headers for every request. */
+function securityHeaders(_req: Request, res: Response, next: NextFunction) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader(
+      'Content-Security-Policy',
+      [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "frame-ancestors 'none'",
+        "form-action 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "manifest-src 'self'",
+      ].join('; ')
+    );
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+}
+
+/** Unknown /api and /v1 GETs must be JSON 404s, never the SPA shell. */
+function notFoundJson(req: Request, res: Response) {
+  const target = (req.originalUrl ?? req.url).split('?')[0];
+  res.status(404).json({ error: `Unknown endpoint: ${req.method} ${target}` });
+}
+
+/** Final JSON error handler — never leak internals, never HTML. */
+function errorHandler(err: any, _req: Request, res: Response, next: NextFunction) {
+  if (res.headersSent) return next(err);
+  const status =
+    err?.type === 'entity.parse.failed'
+      ? 400
+      : Number(err?.status ?? err?.statusCode) || 500;
+  if (status >= 500) console.error('[server] unhandled error:', err);
+  return res
+    .status(status)
+    .json({ error: status === 400 ? 'Invalid JSON body' : 'Internal server error' });
+}
+
+export const app = express();
+// One trusted proxy hop (preview/Cloud Run) so per-IP limits see real clients.
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(securityHeaders);
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/agents', agentRouter);
 app.use('/api/premium', premiumRouter);
@@ -102,24 +196,41 @@ function getGenAIClient(): GoogleGenAI | null {
 const PROFILE_STORE_DIR = process.env.JYOTHISHYA_DATA_DIR || path.join(__dirname, 'data');
 const PROFILE_STORE_FILE = path.join(PROFILE_STORE_DIR, 'profiles.json');
 
-function loadStoredProfiles(): BirthInput[] | null {
-  try {
-    if (!fs.existsSync(PROFILE_STORE_FILE)) return null;
-    const raw = fs.readFileSync(PROFILE_STORE_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-    return parsed.filter((p) => p && typeof p.name === 'string');
-  } catch (err) {
-    console.warn('[profiles] నిల్వ చదవలేకపోయాం:', err);
-    return null;
-  }
+/**
+ * Profile storage is partitioned per browser session. A single shared list
+ * would expose every visitor's birth details to every other visitor, so each
+ * `X-Profile-Session` id gets its own array. The v1 on-disk format (one flat
+ * array) is preserved under an unreachable `legacy` key instead of being
+ * published as public seeds.
+ */
+interface ProfileStore {
+  version: 2;
+  sessions: Record<string, BirthInput[]>;
 }
 
-function persistProfiles(profiles: BirthInput[]) {
+function loadProfileStore(): ProfileStore {
+  try {
+    if (!fs.existsSync(PROFILE_STORE_FILE)) return { version: 2, sessions: {} };
+    const raw = fs.readFileSync(PROFILE_STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const legacy = parsed.filter((p: any) => p && typeof p.name === 'string') as BirthInput[];
+      return legacy.length ? { version: 2, sessions: { legacy } } : { version: 2, sessions: {} };
+    }
+    if (parsed && typeof parsed === 'object' && parsed.sessions && typeof parsed.sessions === 'object') {
+      return { version: 2, sessions: parsed.sessions };
+    }
+  } catch (err) {
+    console.warn('[profiles] నిల్వ చదవలేకపోయాం:', err);
+  }
+  return { version: 2, sessions: {} };
+}
+
+function persistProfileStore(store: ProfileStore) {
   try {
     fs.mkdirSync(PROFILE_STORE_DIR, { recursive: true });
     const tmp = `${PROFILE_STORE_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(profiles, null, 2), 'utf8');
+    fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
     fs.renameSync(tmp, PROFILE_STORE_FILE);
   } catch (err) {
     console.warn('[profiles] నిల్వ చేయలేకపోయాం:', err);
@@ -186,8 +297,7 @@ const SEED_PROFILES: BirthInput[] = [
   },
 ];
 
-/** ప్రారంభ ప్రొఫైల్‌లు: డిస్క్‌లో ఉన్నవి ఉంటే అవి, లేకపోతే ఉదాహరణ ప్రొఫైల్‌లు. */
-const savedProfiles: BirthInput[] = loadStoredProfiles() ?? [...SEED_PROFILES];
+const profileStore: ProfileStore = loadProfileStore();
 
 /* ==================================================================== *
  *  Panchanga / calendar / gochara / sources API
@@ -212,13 +322,57 @@ function resolveIanaOffsetHours(timeZone: string, date: string, time = '12:00', 
   return resolveLocalCivilTime(date, time, timeZone, preferredOffsetHours).offsetHours;
 }
 
-function parseGeo(body: any, localDate?: string, localTime = '12:00'): { geo: GeoContext; mode: SiderealMode; timezone?: string } {
-  const lat = Number(body?.lat ?? 17.385);
-  const lng = Number(body?.lng ?? body?.lon ?? 78.4867);
+/**
+ * Birth-input contract for /api routes: a real calendar date and an HH:mm[:ss]
+ * local time. Validating here returns a clean 400 instead of letting
+ * astronomy-engine throw mid-request (which printed raw Trace stacks).
+ */
+function birthInputError(value: unknown, label = 'input'): string | null {
+  if (!value || typeof value !== 'object') return `${label} with birth details is required`;
+  const record = value as Record<string, unknown>;
+  const date = String(record.date ?? '');
+  const time = String(record.time ?? '');
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!dateMatch) return `${label}.date must be a YYYY-MM-DD date`;
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return `${label}.date must be a real calendar date`;
+  }
+  if (!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) {
+    return `${label}.time must be HH:mm or HH:mm:ss`;
+  }
+  return null;
+}
+
+/** Query/body number that treats an empty string as "not provided". */
+function bodyNumber(value: unknown): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string' && value.trim() === '') return undefined;
+  return Number(value); // NaN propagates so the finite check below rejects it
+}
+
+export function parseGeo(
+  body: any,
+  localDate?: string,
+  localTime = '12:00'
+): { geo: GeoContext; mode: SiderealMode; timezone?: string } {
+  // `Number('') === 0` — an empty ?lat= must fall back to the default, not the
+  // Gulf of Guinea. Non-numeric strings still become NaN and are rejected.
+  const lat = bodyNumber(body?.lat) ?? 17.385;
+  const lng = bodyNumber(body?.lng ?? body?.lon) ?? 78.4867;
   const timezoneCandidate = body?.timezone ?? (typeof body?.tz === 'string' && !Number.isFinite(Number(body.tz)) ? body.tz : undefined);
   const timezone = typeof timezoneCandidate === 'string' && timezoneCandidate.length ? timezoneCandidate : undefined;
-  const dateForZone = localDate ?? String(body?.date ?? new Date().toISOString().slice(0, 10));
-  const explicitOffset = body?.tzOffsetHours ?? (body?.tz !== undefined && Number.isFinite(Number(body.tz)) ? body.tz : undefined);
+  const dateForZone =
+    localDate ??
+    (typeof body?.date === 'string' && body.date.trim() !== '' ? body.date : todayISO());
+  const explicitOffset = bodyNumber(body?.tzOffsetHours) ?? bodyNumber(body?.tz);
   const tzOffsetHours = explicitOffset !== undefined
     ? Number(explicitOffset)
     : timezone
@@ -244,7 +398,7 @@ app.get('/api/panchanga', (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
-    const { geo, mode } = parseGeo(req.query);
+    const { geo, mode } = parseGeo(req.query, date);
     const riseParam = String(req.query.rise ?? 'hindu');
     const allowedRise: RiseConvention[] = ['hindu', 'upper-limb', 'centre-refraction', 'app'];
     if (!allowedRise.includes(riseParam as RiseConvention)) throw new Error(`Unsupported rise convention: ${riseParam}`);
@@ -282,7 +436,10 @@ app.get('/api/calendar/month', (req, res) => {
     const month = Number(req.query.month);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
     if (!Number.isInteger(month) || month < 1 || month > 12) return res.status(400).json({ error: 'month must be 1-12' });
-    const { geo, mode } = parseGeo(req.query);
+    // Anchor the IANA offset at the middle of the requested month so DST is
+    // resolved for the period being rendered, not for "today".
+    const monthAnchor = `${year}-${String(month).padStart(2, '0')}-15`;
+    const { geo, mode } = parseGeo(req.query, monthAnchor);
     res.json({
       year,
       month,
@@ -298,7 +455,7 @@ app.get('/api/calendar/year', (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
-    const { geo, mode } = parseGeo(req.query);
+    const { geo, mode } = parseGeo(req.query, `${year}-07-01`);
     res.json(getYearOverview(year, geo, { siderealMode: mode }));
   } catch (err: any) {
     res.status(400).json({ error: err?.message || 'Failed to compute year' });
@@ -308,10 +465,10 @@ app.get('/api/calendar/year', (req, res) => {
 /** Upcoming festivals. `GET /api/festivals/upcoming?from=2026-10-22&count=12` */
 app.get('/api/festivals/upcoming', (req, res) => {
   try {
-    const from = String(req.query.from ?? new Date().toISOString().slice(0, 10));
+    const from = String(req.query.from ?? todayISO());
     if (!isValidISODate(from)) return res.status(400).json({ error: 'from must be YYYY-MM-DD' });
     const count = Math.min(60, Math.max(1, Number(req.query.count ?? 12) || 12));
-    const { geo, mode } = parseGeo(req.query);
+    const { geo, mode } = parseGeo(req.query, from);
     res.json({ from, count, festivals: upcomingFestivals(from, geo, { siderealMode: mode, count }) });
   } catch (err: any) {
     res.status(400).json({ error: err?.message || 'Failed to list festivals' });
@@ -329,7 +486,13 @@ app.post('/api/gochara', (req, res) => {
     let moonSignIndex: number;
     let moonNakIndex: number;
     let tz = Number(body.tzOffsetHours ?? 5.5);
-    let mode: any = body.ayanamsa ?? 'lahiri';
+    if (!Number.isFinite(tz) || tz < -14 || tz > 14)
+      throw new Error('tzOffsetHours must be between -14 and 14');
+    const modeRaw = String(body.ayanamsa ?? body.ayanamsha ?? 'lahiri').toLowerCase();
+    const allowedAyanamsa = ['lahiri', 'sayana', 'raman', 'kp', 'fagan_bradley', 'yukteshwar', 'true_citra', 'pushya'];
+    if (!allowedAyanamsa.includes(modeRaw))
+      throw new Error(`Unsupported ayanamsha: ${modeRaw}`);
+    let mode: SiderealMode = modeRaw as SiderealMode;
 
     if (body.input) {
       const chart = calculateChart(body.input as BirthInput, body.tradition ?? 'vedic');
@@ -337,8 +500,12 @@ app.post('/api/gochara', (req, res) => {
       if (!moon) throw new Error('Moon position unavailable');
       moonSignIndex = moon.signIndex;
       moonNakIndex = Math.floor(moon.siderealLon / (360 / 27));
-      tz = Number(body.input.tzOffsetHours ?? tz);
-      mode = body.input.ayanamsa ?? mode;
+      const inputTz = Number(body.input.tzOffsetHours ?? tz);
+      if (!Number.isFinite(inputTz) || inputTz < -14 || inputTz > 14)
+        throw new Error('input.tzOffsetHours must be between -14 and 14');
+      tz = inputTz;
+      mode = String(body.input.ayanamsa ?? mode).toLowerCase() as SiderealMode;
+      if (!allowedAyanamsa.includes(mode)) throw new Error(`Unsupported ayanamsha: ${mode}`);
     } else {
       moonSignIndex = Number(body.moonSignIndex);
       moonNakIndex = Number(body.moonNakshatraIndex ?? 0);
@@ -348,7 +515,7 @@ app.post('/api/gochara', (req, res) => {
         throw new Error('moonNakshatraIndex must be 0-26');
     }
 
-    const asOfISO = String(body.asOfISO ?? new Date().toISOString().slice(0, 10));
+    const asOfISO = String(body.asOfISO ?? todayISO());
     if (!isValidISODate(asOfISO)) throw new Error('asOfISO must be YYYY-MM-DD');
     const report = computeGocharaReport(moonSignIndex, moonNakIndex, {
       asOfISO,
@@ -366,11 +533,44 @@ app.get('/api/era', (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
-    const { geo, mode } = parseGeo(req.query);
+    const { geo, mode } = parseGeo(req.query, date);
     res.json(resolveHinduEra(date, geo, mode));
   } catch (err: any) {
     res.status(400).json({ error: err?.message || 'Failed to resolve era' });
   }
+});
+
+/** Liveness probe for orchestrators, uptime monitors and the live preview. */
+function healthHandler(_req: Request, res: Response) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ status: 'ok', uptimeSeconds: Math.round(process.uptime()) });
+}
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
+
+app.get('/robots.txt', (_req, res) => {
+  const base = (process.env.APP_URL ?? '').replace(/\/+$/, '');
+  res
+    .type('text/plain')
+    .send(`User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
+});
+
+app.get('/sitemap.xml', (_req, res) => {
+  const base = (process.env.APP_URL ?? '').replace(/\/+$/, '');
+  if (!base) {
+    return res.status(404).type('text/plain').send('APP_URL is not configured');
+  }
+  return res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      `  <url>\n` +
+      `    <loc>${base}/</loc>\n` +
+      `    <lastmod>${todayISO()}</lastmod>\n` +
+      `    <changefreq>daily</changefreq>\n` +
+      `    <priority>1.0</priority>\n` +
+      `  </url>\n` +
+      `</urlset>\n`
+  );
 });
 
 /** Classical source registry — the bibliography every calculation cites. */
@@ -388,6 +588,8 @@ app.post('/api/chart/calculate', (req, res) => {
       input: BirthInput;
       tradition?: ZodiacTradition;
     };
+    const inputError = birthInputError(input);
+    if (inputError) return res.status(400).json({ error: inputError });
     const chart = calculateChart(input, tradition);
     res.json(chart);
   } catch (err: any) {
@@ -403,6 +605,11 @@ app.post('/api/chart/synastry', (req, res) => {
       inputB: BirthInput;
       tradition?: ZodiacTradition;
     };
+    const errorA = birthInputError(inputA, 'inputA');
+    const errorB = birthInputError(inputB, 'inputB');
+    if (errorA || errorB) {
+      return res.status(400).json({ error: errorA ?? errorB });
+    }
     const result = calculateSynastryComparison(inputA, inputB, tradition);
     res.json(result);
   } catch (err: any) {
@@ -618,6 +825,22 @@ app.post('/v1/match', (req, res) => {
   try {
     const { inputA, inputB } = req.body ?? {};
     if (!inputA || !inputB) return res.status(400).json({ error: 'inputA and inputB are required' });
+    // Same date/time presence contract as POST /v1/chart.
+    const hasLocalDateTime = (value: any): boolean => {
+      const datetime = String(value?.datetime_local ?? '');
+      const dateValue = String(value?.date ?? datetime.split('T')[0] ?? '');
+      const timeValue = String(value?.time ?? datetime.split('T')[1] ?? '');
+      return (
+        isValidISODate(dateValue) &&
+        /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(timeValue)
+      );
+    };
+    if (!hasLocalDateTime(inputA) || !hasLocalDateTime(inputB)) {
+      return res.status(400).json({
+        error:
+          'inputA and inputB must include date/time or datetime_local as local YYYY-MM-DDTHH:mm[:ss]',
+      });
+    }
     const tradition = normalizeV1Tradition(req.body?.tradition);
     const normalizedA = normalizeV1BirthInput(inputA);
     const normalizedB = normalizeV1BirthInput(inputB);
@@ -657,7 +880,14 @@ app.post('/api/rag/search', (req, res) => {
 });
 
 // 4. Server-Side Gemini AI Structured Interpretation Endpoint (Supports Telugu & English)
-app.post('/api/ai/interpret', async (req, res) => {
+/** Shared per-IP budget for the two Gemini-backed endpoints (cost + abuse control). */
+const aiRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.AI_RATE_LIMIT_PER_MIN ?? 12),
+  prefix: 'ai',
+});
+
+app.post('/api/ai/interpret', aiRateLimit, async (req, res) => {
   const {
     input,
     inputB,
@@ -671,6 +901,8 @@ app.post('/api/ai/interpret', async (req, res) => {
     focus?: 'natal' | 'dasha' | 'panchanga' | 'synastry';
     lang?: 'te' | 'en';
   };
+  const inputError = birthInputError(input) ?? (inputB !== undefined ? birthInputError(inputB, 'inputB') : null);
+  if (inputError) return res.status(400).json({ error: inputError });
 
   try {
     const chart = calculateChart(input, tradition);
@@ -781,45 +1013,60 @@ ${planetSummary}`;
       engineMode: 'classical-rag-synthesis',
     });
   } catch (err: any) {
-    const chart = calculateChart(input, tradition);
-    const teJathakam = generateTeluguSampoornaJathakam(chart);
-    const passages = retrieveClassicalPassagesForChart(chart, focus);
-    return res.json({
-      report: {
-        title: `సంపూర్ణ జ్యోతిష్య శాస్త్ర విశ్లేషణ: ${chart.input.name}`,
-        executiveSummary: `జన్మ లగ్నం: ${teJathakam.janmaLagnamTe} · జన్మ రాశి: ${teJathakam.janmaRasiTe} · జన్మ నక్షత్రం: ${teJathakam.janmaNakshatramTe} (${teJathakam.janmaPadam}వ పాదం).`,
-        sections: [
-          {
-            heading: '01. లగ్న & రాశి స్వభావ విశ్లేషణ',
-            citation: 'బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 24',
-            body: teJathakam.dwadashaBhavaPhalitalu[0].predictionTe,
-          },
-          {
-            heading: '02. ఉద్యోగ & భాగ్య స్థాన ఫలితాలు',
-            citation: 'ఫలదీపిక అధ్యాయం 6',
-            body: teJathakam.dwadashaBhavaPhalitalu[9].predictionTe,
-          },
-          {
-            heading: '03. ప్రస్తుత దశా-అంతర్దశ ఫలితాలు',
-            citation: 'బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46',
-            body: teJathakam.currentDashaPhalamTe.phalamTe,
-          },
-        ],
-      },
-      passages,
-      engineMode: 'classical-rag-synthesis',
-      notice: err?.message,
-    });
+    // The primary calculation already failed once (invalid input) or a later
+    // step threw. Recompute defensively inside its own try/catch so a bad
+    // request can never reject this async handler (Express 4 would crash the
+    // process with an unhandled rejection).
+    try {
+      const chart = calculateChart(input, tradition);
+      const teJathakam = generateTeluguSampoornaJathakam(chart);
+      const passages = retrieveClassicalPassagesForChart(chart, focus);
+      return res.json({
+        report: {
+          title: `సంపూర్ణ జ్యోతిష్య శాస్త్ర విశ్లేషణ: ${chart.input.name}`,
+          executiveSummary: `జన్మ లగ్నం: ${teJathakam.janmaLagnamTe} · జన్మ రాశి: ${teJathakam.janmaRasiTe} · జన్మ నక్షత్రం: ${teJathakam.janmaNakshatramTe} (${teJathakam.janmaPadam}వ పాదం).`,
+          sections: [
+            {
+              heading: '01. లగ్న & రాశి స్వభావ విశ్లేషణ',
+              citation: 'బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 24',
+              body: teJathakam.dwadashaBhavaPhalitalu[0].predictionTe,
+            },
+            {
+              heading: '02. ఉద్యోగ & భాగ్య స్థాన ఫలితాలు',
+              citation: 'ఫలదీపిక అధ్యాయం 6',
+              body: teJathakam.dwadashaBhavaPhalitalu[9].predictionTe,
+            },
+            {
+              heading: '03. ప్రస్తుత దశా-అంతర్దశ ఫలితాలు',
+              citation: 'బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46',
+              body: teJathakam.currentDashaPhalamTe.phalamTe,
+            },
+          ],
+        },
+        passages,
+        engineMode: 'classical-rag-synthesis',
+        notice: err?.message,
+      });
+    } catch (fallbackErr: any) {
+      return res
+        .status(400)
+        .json({ error: fallbackErr?.message || 'Invalid birth details for interpretation' });
+    }
   }
 });
 
 // 5. Ask-the-Astrologer Interactive Consultation Chat API (Supports Telugu)
-app.post('/api/ai/chat', async (req, res) => {
+app.post('/api/ai/chat', aiRateLimit, async (req, res) => {
   const { input, tradition = 'vedic', question } = req.body as {
     input: BirthInput;
     tradition?: ZodiacTradition;
     question: string;
   };
+  const inputError = birthInputError(input);
+  if (inputError) return res.status(400).json({ error: inputError });
+  if (typeof question !== 'string' || !question.trim() || question.length > 4000) {
+    return res.status(400).json({ error: 'question must be a non-empty string of at most 4000 characters' });
+  }
 
   try {
     const chart = calculateChart(input, tradition);
@@ -866,48 +1113,177 @@ Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing s
       model: answerModel,
     });
   } catch {
-    const chart = calculateChart(input, tradition);
-    const teJathakam = generateTeluguSampoornaJathakam(chart);
-    return res.json({
-      answer: `${teJathakam.currentDashaPhalamTe.phalamTe}\n\nపరిహారం: ${teJathakam.currentDashaPhalamTe.pariharamTe}`,
-      citations: ['బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46'],
+    // Defensive fallback: if chart calculation itself failed, answer with a
+    // validation error instead of re-throwing inside the catch (which would
+    // reject the async handler and crash the process).
+    try {
+      const chart = calculateChart(input, tradition);
+      const teJathakam = generateTeluguSampoornaJathakam(chart);
+      return res.json({
+        answer: `${teJathakam.currentDashaPhalamTe.phalamTe}\n\nపరిహారం: ${teJathakam.currentDashaPhalamTe.pariharamTe}`,
+        citations: ['బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46'],
+      });
+    } catch (fallbackErr: any) {
+      return res
+        .status(400)
+        .json({ error: fallbackErr?.message || 'Invalid birth details for consultation' });
+    }
+  }
+});
+
+// 6. Client Profiles CRUD API — scoped per browser session.
+// Birth details are private: one visitor must never read, overwrite or delete
+// another visitor's saved profiles. The browser sends a random
+// `X-Profile-Session` id; the server returns the public demo seeds plus that
+// session's own profiles, and writes require a valid session id.
+const PROFILE_SESSION_HEADER = 'x-profile-session';
+const PROFILE_SESSION_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const MAX_PROFILES_PER_SESSION = Number(process.env.MAX_PROFILES_PER_SESSION ?? 200);
+const profileWriteLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.PROFILE_WRITE_LIMIT_PER_MIN ?? 60),
+  prefix: 'profile-write',
+});
+const ALLOWED_AYANAMSA = new Set(['lahiri', 'kp', 'raman', 'fagan_bradley', 'yukteshwar', 'true_citra', 'pushya']);
+const ALLOWED_HOUSE_SYSTEMS = new Set(['placidus', 'whole_sign', 'equal', 'porphyry', 'koch', 'sripati']);
+const ALLOWED_CALC_METHODS = new Set(['geocentric', 'topocentric']);
+const ALLOWED_NODE_CONVENTIONS = new Set(['mean', 'true']);
+const SEED_PROFILE_IDS = new Set(SEED_PROFILES.map((p) => p.id));
+
+function profileSessionId(req: Request): string | null {
+  const raw = req.header(PROFILE_SESSION_HEADER) ?? '';
+  return PROFILE_SESSION_RE.test(raw) ? raw : null;
+}
+
+function publicProfilesFor(req: Request): BirthInput[] {
+  const sid = profileSessionId(req);
+  const own = (sid ? profileStore.sessions[sid] : undefined) ?? [];
+  const ownIds = new Set(own.map((p) => p.id));
+  // A session that saved over a demo seed shows its own copy instead.
+  return [...SEED_PROFILES.filter((seed) => !ownIds.has(seed.id)), ...own];
+}
+
+function sanitizeProfile(raw: any, id: string): BirthInput | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+  const date = typeof raw.date === 'string' ? raw.date : '';
+  const time = typeof raw.time === 'string' ? raw.time : '';
+  const city = typeof raw.city === 'string' ? raw.city.slice(0, 120) : '—';
+  const country = typeof raw.country === 'string' ? raw.country.slice(0, 120) : '';
+  const notes = typeof raw.notes === 'string' ? raw.notes.slice(0, 2000) : undefined;
+  const lat = Number(raw.lat);
+  const lng = Number(raw.lng);
+  const tzOffsetHours = Number(raw.tzOffsetHours);
+  if (!name || name.length > 120) return null;
+  if (!isValidISODate(date)) return null;
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) return null;
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) return null;
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) return null;
+  if (!Number.isFinite(tzOffsetHours) || tzOffsetHours < -14 || tzOffsetHours > 14) return null;
+  const ayanamsa = String(raw.ayanamsa ?? 'lahiri');
+  const houseSystem = String(raw.houseSystem ?? 'whole_sign');
+  if (!ALLOWED_AYANAMSA.has(ayanamsa)) return null;
+  if (!ALLOWED_HOUSE_SYSTEMS.has(houseSystem)) return null;
+  const calculationMethod = String(raw.calculationMethod ?? 'geocentric');
+  if (!ALLOWED_CALC_METHODS.has(calculationMethod)) return null;
+  const nodeConvention = String(raw.nodeConvention ?? 'mean');
+  if (!ALLOWED_NODE_CONVENTIONS.has(nodeConvention)) return null;
+  const profile: BirthInput = {
+    id,
+    name,
+    date,
+    time,
+    lat,
+    lng,
+    tzOffsetHours,
+    city,
+    country,
+    ayanamsa: ayanamsa as BirthInput['ayanamsa'],
+    houseSystem: houseSystem as BirthInput['houseSystem'],
+    calculationMethod: calculationMethod as BirthInput['calculationMethod'],
+    nodeConvention: nodeConvention as BirthInput['nodeConvention'],
+  };
+  if (typeof raw.timezone === 'string' && raw.timezone.length <= 64) profile.timezone = raw.timezone;
+  if (raw.gender === 'male' || raw.gender === 'female') profile.gender = raw.gender;
+  if (notes) profile.notes = notes;
+  return profile;
+}
+
+app.get('/api/profiles', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ profiles: publicProfilesFor(req) });
+});
+
+app.post('/api/profiles', profileWriteLimit, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const sid = profileSessionId(req);
+  if (!sid) {
+    return res
+      .status(403)
+      .json({ error: `Missing or invalid ${PROFILE_SESSION_HEADER} header` });
+  }
+  const incoming = req.body as any;
+  const requestedId =
+    typeof incoming?.id === 'string' && PROFILE_SESSION_RE.test(incoming.id)
+      ? incoming.id
+      : `profile-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const record = sanitizeProfile(incoming, requestedId);
+  if (!record) {
+    return res.status(400).json({
+      error:
+        'Invalid profile: name (1-120 chars), date, time, lat, lng, tzOffsetHours and supported ayanamsa/houseSystem are required',
     });
   }
-});
-
-// 6. Client Profiles CRUD API
-app.get('/api/profiles', (_req, res) => {
-  res.json({ profiles: savedProfiles });
-});
-
-app.post('/api/profiles', (req, res) => {
-  const profile = req.body as BirthInput;
-  if (!profile || !profile.name) {
-    return res.status(400).json({ error: 'Profile name is required' });
-  }
-  const id = profile.id || `profile-${Date.now()}`;
-  const existingIdx = savedProfiles.findIndex((p) => p.id === id);
-  const record: BirthInput = { ...profile, id };
+  const list = profileStore.sessions[sid] ?? [];
+  profileStore.sessions[sid] = list;
+  const existingIdx = list.findIndex((p) => p.id === record.id);
   if (existingIdx >= 0) {
-    savedProfiles[existingIdx] = record;
+    list[existingIdx] = record;
   } else {
-    savedProfiles.unshift(record);
+    if (list.length >= MAX_PROFILES_PER_SESSION) {
+      return res
+        .status(409)
+        .json({ error: `Profile limit of ${MAX_PROFILES_PER_SESSION} reached for this session` });
+    }
+    list.unshift(record);
   }
-  persistProfiles(savedProfiles);
-  res.json({ profile: record, profiles: savedProfiles });
+  persistProfileStore(profileStore);
+  return res.json({ profile: record, profiles: publicProfilesFor(req) });
 });
 
-app.delete('/api/profiles/:id', (req, res) => {
-  const { id } = req.params;
-  const idx = savedProfiles.findIndex((p) => p.id === id);
-  if (idx >= 0) {
-    savedProfiles.splice(idx, 1);
-    persistProfiles(savedProfiles);
+app.delete('/api/profiles/:id', profileWriteLimit, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const sid = profileSessionId(req);
+  if (!sid) {
+    return res
+      .status(403)
+      .json({ error: `Missing or invalid ${PROFILE_SESSION_HEADER} header` });
   }
-  res.json({ profiles: savedProfiles });
+  const list = profileStore.sessions[sid] ?? [];
+  const idx = list.findIndex((p) => p.id === req.params.id);
+  if (idx < 0) {
+    // Demo seeds are read-only; a seed that this session saved over lives in
+    // the session list and deletes normally from there.
+    return res.status(404).json({
+      error: SEED_PROFILE_IDS.has(req.params.id)
+        ? 'Demo profiles are read-only'
+        : 'Profile not found in this session',
+    });
+  }
+  list.splice(idx, 1);
+  persistProfileStore(profileStore);
+  return res.json({ profiles: publicProfilesFor(req) });
 });
 
-async function startServer() {
+// Unknown /api and /v1 paths must answer JSON 404 — the SPA fallback below
+// would otherwise return index.html with status 200 for API typos.
+app.use('/api', notFoundJson);
+app.use('/v1', notFoundJson);
+// Body-parser and route errors → JSON (startServer registers this again after
+// the static/SPA middleware so their errors are covered too).
+app.use(errorHandler);
+
+export async function startServer() {
   const PORT = Number(process.env.PORT ?? 3000);
   const httpServer = createServer(app);
   if (process.env.NODE_ENV !== 'production') {
@@ -928,15 +1304,63 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, 'dist');
+    if (!fs.existsSync(path.join(distPath, 'index.html'))) {
+      console.error(
+        '[server] dist/index.html not found — run `npm run build` before starting in production mode.'
+      );
+      process.exit(1);
+    }
     app.use(express.static(distPath));
+    // SPA fallback for page routes; /api and /v1 already answered 404 above.
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
+  app.use(errorHandler);
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`AstroSphere Observatory Server running on 0.0.0.0:${PORT}`);
+  await new Promise<void>((resolve, reject) => {
+    const onError = (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`[server] port ${PORT} is already in use — set PORT to another value.`);
+      }
+      reject(err);
+    };
+    httpServer.once('error', onError);
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      httpServer.off('error', onError);
+      resolve();
+    });
   });
+  console.log(
+    `Jyotishyam server running on http://0.0.0.0:${PORT} (${
+      process.env.NODE_ENV === 'production' ? 'production' : 'development'
+    } mode)`
+  );
+
+  const shutdown = (signal: string) => {
+    console.log(`${signal} received — shutting down.`);
+    httpServer.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  return httpServer;
 }
 
-startServer();
+/** Start only when executed directly, so tests can import the app safely. */
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
+  startServer().catch((err) => {
+    console.error('[server] failed to start:', err);
+    process.exit(1);
+  });
+}

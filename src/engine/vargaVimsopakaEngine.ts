@@ -9,8 +9,8 @@
  * `PlanetPosition.d1..d60` fields (ephemeris.calculateVargaSign) so that there
  * is exactly ONE implementation of the divisional mathematics in the app.
  */
-import type { CompleteChartResult } from './ephemeris';
-import { TELUGU_RASIS } from './rasiNames';
+import type { CompleteChartResult } from './ephemeris.ts';
+import { TELUGU_RASIS } from './rasiNames.ts';
 
 export const VARGA_ORDER = [
   'D1',

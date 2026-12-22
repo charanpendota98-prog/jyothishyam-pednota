@@ -23,7 +23,7 @@
  *    తుది ప్లాన్‌ను స్థానిక అనుమతి (MRO/DTCP) ప్రకారం నిర్ధారించుకోవాలి అని ప్లాన్‌లోనే ముద్రిస్తుంది.
  */
 
-import { OUTER_32_ORDER } from './vastuShastraEngine';
+import { OUTER_32_ORDER } from './vastuShastraEngine.ts';
 
 /* ================================================================== *
  *  Units

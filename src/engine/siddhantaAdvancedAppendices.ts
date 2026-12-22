@@ -9,7 +9,7 @@ import {
   TELUGU_PLANETS,
   TELUGU_RASIS,
 } from './teluguJathakam.ts';
-import { placeNameTe } from './placeNamesTe';
+import { placeNameTe } from './placeNamesTe.ts';
 import {
   TITHI_NAMES_TE,
   YOGA_NAMES_TE,

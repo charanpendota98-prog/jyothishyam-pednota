@@ -10,7 +10,7 @@
  * వికల్ప నామాలు (Bangalore/Bengaluru) చూసి; 3) లేకపోతే latinToTelugu.
  */
 
-import { latinToTelugu } from './teluguTransliteration';
+import { latinToTelugu } from './teluguTransliteration.ts';
 
 /** key = పోలిక కోసం lowercase, అన్ని విరామ చిహ్నాలు తీసిన రూపం */
 const PLACE_TE: Record<string, string> = {

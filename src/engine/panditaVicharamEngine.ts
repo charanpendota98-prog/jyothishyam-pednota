@@ -24,7 +24,7 @@ import { computeShadbalaDeep } from './shadbalaDeepEngine.ts';
 import { computeVimshottariDeep } from './vimshottariDeepEngine.ts';
 import { TELUGU_NAKSHATRAS } from './teluguJathakam.ts';
 import { computeYogaVichara } from './yogaVicharaEngine.ts';
-import { placeNameTe } from './placeNamesTe';
+import { placeNameTe } from './placeNamesTe.ts';
 
 const SEVEN: PlanetId9[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
 const KENDRA = [1, 4, 7, 10];

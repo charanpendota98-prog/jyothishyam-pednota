@@ -10,8 +10,8 @@
  * • పంచధా మైత్రి (Panchadha Maitri): నైసర్గిక + తాత్కాలిక మైత్రి కలిపి
  *   అతిమిత్ర/మిత్ర/సమ/శత్రు/అతిశత్రు నిర్ణయం.
  */
-import type { CompleteChartResult } from './ephemeris';
-import { TELUGU_NAKSHATRAS, TELUGU_RASIS } from './teluguJathakam';
+import type { CompleteChartResult } from './ephemeris.ts';
+import { TELUGU_NAKSHATRAS, TELUGU_RASIS } from './teluguJathakam.ts';
 
 export type AvakahadaRowTe = { key: string; labelTe: string; valueTe: string; noteTe?: string };
 

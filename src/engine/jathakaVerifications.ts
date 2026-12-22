@@ -8,7 +8,7 @@ import {
   TELUGU_PLANETS,
   TELUGU_RASIS,
 } from './teluguJathakam.ts';
-import { placeNameTe } from './placeNamesTe';
+import { placeNameTe } from './placeNamesTe.ts';
 
 export interface SiddhantaAuditItem {
   id: string;
