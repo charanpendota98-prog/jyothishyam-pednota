@@ -4,6 +4,7 @@ import type { CompleteChartResult } from '../engine/ephemeris.ts';
 import type { CompleteTeluguJathakamReport } from '../engine/teluguJathakam.ts';
 import { TELUGU_PLANETS, TELUGU_RASIS } from '../engine/teluguJathakam.ts';
 import { GRANTHAS } from '../engine/classicalSources.ts';
+import { STANDARD_EDITIONS } from '../engine/classicalCitations.ts';
 import type { CompleteVerificationAndAnalysisReport } from '../engine/jathakaVerifications.ts';
 import type { AstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import type { SiddhantaAdvancedAppendicesReport } from '../engine/siddhantaAdvancedAppendices.ts';
@@ -3389,6 +3390,66 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <li key={i}>{u}</li>
             ))}
           </ul>
+        </div>
+      </section>
+      {/* ===================================================================== */}
+      {/* PAGE: ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Editions)      */}
+      {/* ===================================================================== */}
+      <section id="grantha-p37" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={37} pageTitleTe="ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Printed Editions & Citation Policy)" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-2.5 text-[10px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఉల్లేఖన విధానం (Citation Policy): </strong>
+          ఈ జాతక గ్రంథంలోని ప్రతి శాస్త్రీయ ఉల్లేఖనం క్రింది పట్టికలో పేర్కొన్న <strong>ప్రామాణిక ముద్రణ</strong> ప్రకారం
+          సరిచూసి ఇవ్వబడింది. అధ్యాయ సంఖ్యలు ఆ ముద్రణ ప్రకారమే; శ్లోక సంఖ్యలు ఆ ముద్రణలో నేరుగా ధృవీకరించిన చోట
+          మాత్రమే ముద్రించబడతాయి (ఉదా. ఫలదీపిక 26.3–8). మిగిలిన చోట అధ్యాయ స్థాయిలో మాత్రమే ఉల్లేఖనం — ఎందుకంటే
+          కొన్ని గ్రంథాల శ్లోక/అధ్యాయ సంఖ్యలు ముద్రణాంతరాల్లో మారుతాయి. గ్రంథ సార శ్లోకాలుగా చూపిన పంక్తులు
+          సంప్రదాయ సంగ్రహాలు — మూల ముద్రణ యథాపాఠాలు కావు.
+        </div>
+
+        <table className="w-full border-collapse border border-[#8B6914] text-[8.6px] leading-tight">
+          <thead>
+            <tr className="bg-[#7A1818] text-white">
+              <th className="py-1 px-1.5 text-left font-bold w-[19%]">గ్రంథం</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[13%]">కర్త</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[30%]">ప్రామాణిక ముద్రణ (Standard Edition)</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[38%]">ఈ గ్రంథంలో వాడిన అధ్యాయాలు</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#8B6914]/40">
+            {STANDARD_EDITIONS.map((ed, idx) => (
+              <tr key={ed.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
+                  <div className="font-bold text-[#7A1818]">{ed.granthaTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.granthaEn}</div>
+                </td>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
+                  <div>{ed.authorTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.authorEn}</div>
+                </td>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top text-[#144D3E]">
+                  <div>{ed.editionTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.editionEn}</div>
+                </td>
+                <td className="py-1 px-1.5 align-top">
+                  <div>{ed.chaptersUsedTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.chaptersUsedEn}</div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-2.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">పాఠకులకు విజ్ఞప్తి: </strong>
+          మీ వద్ద ఉన్న ముద్రణతో ఏదైనా అధ్యాయ సంఖ్య సరిపోలకపోతే, దయచేసి ఆ ముద్రణ పేరు మాకు తెలియజేయండి —
+          పై పట్టికలో పేర్కొన్న ప్రామాణిక ముద్రణల ప్రకారం ప్రతి ఉల్లేఖనం మా స్వయంచాలక పరీక్షలలో (automated
+          citation audit) నిరంతరం సరిచూసబడుతుంది.
+        </div>
+
+        <div className="mt-3 border-t-2 border-[#7A1818] pt-2 text-center text-[9.5px] text-[#5C3A21]">
+          ఓం తత్ సత్ · సర్వం శ్రీ కృష్ణార్పణమస్తు ·{' '}
+          <span className="font-bold text-[#7A1818]">ప్రామాణిక గ్రంథ సంస్కరణలు — గ్రంథ పుట్టిక సమాప్తం</span>
         </div>
       </section>
     </div>

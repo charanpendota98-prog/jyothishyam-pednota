@@ -1145,7 +1145,7 @@ function detectVedicYogas(planets: PlanetPosition[], ascSignIndex: number): Vedi
         sanskrit: 'गजकेसरी योग',
         category: 'Lunar Yoga',
         planets: ['Moon', 'Jupiter'],
-        citation: 'Brihat Parashara Hora Shastra (BPHS) Ch. 36, Sloka 3–4',
+        citation: 'Brihat Parashara Hora Shastra (Santhanam ed.) Ch. 36 — Gajakesari Yoga',
         summary: `Jupiter occupies the ${distFromMoon === 1 ? '1st' : distFromMoon === 4 ? '4th' : distFromMoon === 7 ? '7th' : '10th'} Kendra from the natal Moon, conferring enduring reputation, scholarly discernment, and protective grace.`,
         strength: jupiter.dignity === 'Exalted' || jupiter.dignity === 'Own Sign' ? 'High' : 'Moderate',
       });
@@ -1159,7 +1159,7 @@ function detectVedicYogas(planets: PlanetPosition[], ascSignIndex: number): Vedi
       sanskrit: 'बुधादित्य योग',
       category: 'Solar Yoga',
       planets: ['Sun', 'Mercury'],
-      citation: 'Phaladeepika Ch. 6, Sloka 29 · BPHS Ch. 36',
+      citation: 'Phaladeepika (Kapoor ed.) Ch. 6 · BPHS (Santhanam ed.) Ch. 36',
       summary: `Conjunction of Surya (Sun) and Budha (Mercury) in ${sun.signName} (${sun.signSanskrit}) in House ${sun.house}, bestowing analytical brilliance, mathematical skill, and authoritative articulation.`,
       strength: Math.abs(sun.activeLon - mercury.activeLon) > 3 ? 'High' : 'Moderate',
     });
@@ -1191,7 +1191,7 @@ function detectVedicYogas(planets: PlanetPosition[], ascSignIndex: number): Vedi
         sanskrit: item.sanskrit,
         category: 'Mahapurusha',
         planets: [p.name],
-        citation: 'Brihat Parashara Hora Shastra (BPHS) Ch. 75, Sloka 1–7',
+        citation: 'Brihat Parashara Hora Shastra (Santhanam ed.) Ch. 75 — Pancha Mahapurusha Lakshana',
         summary: `${p.name} (${p.sanskrit}) is ${p.dignity.toLowerCase()} in ${p.signName} within Kendra House ${p.house}, activating ${item.quality}.`,
         strength: 'High',
       });
@@ -1205,7 +1205,7 @@ function detectVedicYogas(planets: PlanetPosition[], ascSignIndex: number): Vedi
       sanskrit: 'चन्द्र-मंगल योग',
       category: 'Dhana Yoga',
       planets: ['Moon', 'Mars'],
-      citation: 'Saravali Ch. 15, Sloka 4',
+      citation: 'Saravali (Santhanam ed.) Ch. 15 — Conjunction of Two Planets',
       summary: 'Dynamic synergy between Chandra (Moon) and Mangala (Mars), energizing enterprising wealth creation, resourcefulness, and decisive action under pressure.',
       strength: 'Moderate',
     });
@@ -1224,7 +1224,7 @@ function detectVedicYogas(planets: PlanetPosition[], ascSignIndex: number): Vedi
       sanskrit: 'धर्म-कर्माधिपति राजयोग',
       category: 'Raja Yoga',
       planets: [ninthLordName, tenthLordName],
-      citation: 'Brihat Parashara Hora Shastra (BPHS) Ch. 41, Sloka 28–31',
+      citation: 'Brihat Parashara Hora Shastra (Santhanam ed.) Ch. 39 — Raja Yoga Adhyaya',
       summary: `Harmonic linkage of the 9th Lord of Dharma (${ninthLordName}) in House ${p9.house} and 10th Lord of Karma (${tenthLordName}) in House ${p10.house}, elevating vocational destiny and public distinction.`,
       strength: [1, 4, 5, 9, 10].includes(p10.house) ? 'High' : 'Moderate',
     });

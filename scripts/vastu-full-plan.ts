@@ -234,7 +234,11 @@ const html = `<!doctype html>
   <div class="card">
     <div><b>${lang === 'te' ? 'ఆయం' : 'Ayam'}</b> ${plan.ayadi.aya} · <b>${lang === 'te' ? 'వ్యయం' : 'Vyayam'}</b> ${plan.ayadi.vyaya} ·
       ${lang === 'te' ? 'చుట్టుకొలత' : 'perimeter'} ${plan.ayadi.perimeterFt}′</div>
-    <p class="note">${T(plan.ayadi.note)}</p>
+    <div><b>${lang === 'te' ? 'యోని' : 'Yoni'}</b> ${plan.ayadi.shadvarga.yoni} — ${T(plan.ayadi.shadvarga.yoniName)} (${plan.ayadi.shadvarga.yoniGood ? (lang === 'te' ? 'శుభం' : 'auspicious') : (lang === 'te' ? 'అశుభం' : 'inauspicious')}) ·
+      <b>${lang === 'te' ? 'ఋక్షం' : 'Rksha'}</b> ${plan.ayadi.shadvarga.rksha} — ${T(plan.ayadi.shadvarga.rkshaName)} ·
+      <b>${lang === 'te' ? 'వారం' : 'Vara'}</b> ${plan.ayadi.shadvarga.vara} — ${T(plan.ayadi.shadvarga.varaName)} ·
+      <b>${lang === 'te' ? 'అంశం' : 'Amsa'}</b> ${plan.ayadi.shadvarga.amsa}</div>
+    <p class="note">${T(plan.ayadi.note)} ${T(plan.ayadi.shadvarga.sourceNote)}</p>
   </div>
 
   <h2>${lang === 'te' ? '4. గది వారీ ప్లాన్ (16 గదులు)' : '4. Room-by-room plan (16 rooms)'}</h2>

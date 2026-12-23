@@ -2051,7 +2051,7 @@ export const DashaVargaView: React.FC<DashaVargaViewProps> = ({
             <div className="p-4 bg-[#141932] border border-[#9B8FD4]/40 rounded-xl text-xs space-y-1.5">
               <div className="font-bold text-[#9B8FD4] flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#9B8FD4]" />
-                ఇష్ట ఫలము & కష్ట ఫలము (Ishta Phala & Kashta Phala — BPHS 27.34–40):
+                ఇష్ట ఫలము & కష్ట ఫలము (Ishta Phala & Kashta Phala — BPHS సంతానం సంస్కరణ అధ్యాయం 27–28):
               </div>
               <p className="text-[#EDE8E0]/85 leading-relaxed">
                 ఇష్ట ఫలము గ్రహం యొక్క ఉచ్ఛబలం మరియు చేష్టా బలాల గుణకార వర్గమూలం ద్వారా లెక్కించబడుతుంది. ఇది గ్రహం తన జీవిత కాలంలో కష్టాలు లేకుండా ఇచ్చే శుభత్వాన్ని సూచిస్తుంది. కష్ట ఫలము గ్రహం ఎదుర్కొనే ఘర్షణను లేదా కష్టాలను సూచిస్తుంది. మొత్తం 60 విరూపల కొలమానంలో ఇష్ట ఫలం అధికంగా ఉన్న గ్రహం విశేష యోగాన్ని ఇస్తుంది.

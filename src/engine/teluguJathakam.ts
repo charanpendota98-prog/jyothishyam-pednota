@@ -1369,7 +1369,7 @@ export function generateTeluguSampoornaJathakam(
     },
   ];
 
-  // SHODASHAVARGA (10-VARGA / DASHAVARGA VIMSHOPAKA BALA MATRIX) per BPHS Ch. 6–8
+  // SHODASHAVARGA (10-VARGA / DASHAVARGA VIMSHOPAKA BALA MATRIX) per BPHS Ch. 6–7 (Santhanam ed.)
   const shortRasiTe = (idx: number) => TELUGU_RASIS[((idx % 12) + 12) % 12]?.nameTe.split(' ')[0] ?? '';
   const vaiseshikaTitles = [
     'సాధారణాంశ',
@@ -1506,7 +1506,7 @@ export function generateTeluguSampoornaJathakam(
       titleTe: '4. సుఖ, మాతృ & గృహ-వాహన భావం (తల్లి, భూమి, గృహం, వాహనం & ఉన్నత విద్య)',
       titleEn: '4th Bhava — Mother, Real Estate, Vehicles & Inner Peace',
       domainTe: 'మాతృ సౌఖ్యం, స్వంత గృహ-భూమి-వాహన యోగాలు మరియు ఉన్నత విద్యాభ్యాసం',
-      shastraSutraTe: 'జాతక పారిజాతం (చతుర్థ భావ శ్లోకం): "సుఖేశే కేంద్రకోణస్థే శుక్రేందుబలసంయుతే, గృహక్షేత్రాదిసంపన్నో వాహనాढ్యో భవేన్నరః"',
+      shastraSutraTe: 'జాతక పారిజాతం (చతుర్థ భావ శ్లోకం): "సుఖేశే కేంద్రకోణస్థే శుక్రేందుబలసంయుతే, గృహక్షేత్రాదిసంపన్నో వాహనాఢ్యో భవేన్నరః"',
     },
     {
       num: 5,
@@ -1714,8 +1714,8 @@ export function generateTeluguSampoornaJathakam(
       id: 'bphs-lagna-rajayoga',
       granthaNameTe: '1. బృహత్ పరాశర హోరా శాస్త్రం (Brihat Parashara Hora Shastra)',
       authorTe: 'మహర్షి పరాశరులు (Maharshi Parashara)',
-      chapterRefTe: 'రాజయోగాధ్యాయం & షోడశవర్గ అధ్యాయం (అధ్యాయం 6, 24 & 39)',
-      sanskritSlokaTe: 'లగ్నేశః కేంద్రకోణస్థః స్వోచ్చస్వక్షేత్రసంस्थितః | ధర్మకర్మాధినాథౌ చ సంబద్ధౌ రాజయోగదౌ ||',
+      chapterRefTe: 'షోడశవర్గ, భావాధిపతి & రాజయోగాధ్యాయాలు (సంతానం సంస్కరణ — అధ్యాయం 6, 24 & 39)',
+      sanskritSlokaTe: 'లగ్నేశః కేంద్రకోణస్థః స్వోచ్చస్వక్షేత్రసంస్థితః | ధర్మకర్మాధినాథౌ చ సంబద్ధౌ రాజయోగదౌ ||',
       topicTitleTe: `లగ్నాధిపతి (${lagnaLordMeta.nameTe.split(' ')[0]}) & కేంద్ర-త్రికోణ రాజయోగ పరిశీలన`,
       deepAnalysisTe: `మహర్షి పరాశరుల ప్రమాణం ప్రకారం మీ జన్మ లగ్నం ${lagnaRasiObj.nameTe}. లగ్నాధిపతి అయిన ${lagnaLordMeta.nameTe} మీ కుండలిలో ${lagnaLordPlanet.house}వ భావంలో (${TELUGU_RASIS[lagnaLordPlanet.d1Sign].nameTe}లో, ${lagnaLordPlanet.formattedDMS}) సంచరిస్తున్నాడు. పంచమాధిపతి ${TELUGU_PLANETS[fifthLordEng]?.nameTe} (${fifthLordPlanet.house}వ ఇంట) మరియు భాగ్యాధిపతి ${bhagyaLordMeta.nameTe} (${ninthLordPlanet.house}వ ఇంట) స్థితిగతుల వల్ల మీకు స్వయంకృషి, పూర్వజన్మ పుణ్యబలం మరియు ధర్మబద్ధమైన కీర్తి లభిస్తాయి. ${
         chart.vedicYogas.length > 0
@@ -1728,8 +1728,8 @@ export function generateTeluguSampoornaJathakam(
       id: 'brihat-jataka-chandra',
       granthaNameTe: '2. బృహజ్జాతకం (Brihat Jataka)',
       authorTe: 'వరాహమిహిరాచార్యులు (Acharya Varahamihira)',
-      chapterRefTe: 'చంద్ర రాశ్యాధ్యాయం & నక్షత్ర ఫలాధ్యాయం (అధ్యాయం 16 & 18)',
-      sanskritSlokaTe: 'చంద్రే బలాढ్యే సుఖవాన్ మనస్వీ విద్యావినీతో ధనవాన్ నరః స్యాత్ | స్వక్షేత్రమిత్రోచ్చగతే విశేషాత్ ||',
+      chapterRefTe: 'చంద్ర రాశి ఫల & నక్షత్ర ఫల ప్రకరణాలు (ముద్రణాంతరాల్లో అధ్యాయ సంఖ్యలు మారుతాయి)',
+      sanskritSlokaTe: 'చంద్రే బలాఢ్యే సుఖవాన్ మనస్వీ విద్యావినీతో ధనవాన్ నరః స్యాత్ | స్వక్షేత్రమిత్రోచ్చగతే విశేషాత్ ||',
       topicTitleTe: `జన్మ రాశి (${janmaRasiObj.nameTe}) & ${nakTeInfo.nameTe} నక్షత్ర మనోబల విశ్లేషణ`,
       deepAnalysisTe: `వరాహమిహిరుని 'బృహజ్జాతకం' ప్రకారం మనఃకారకుడైన చంద్రుడు మీ కుండలిలో ${janmaRasiObj.nameTe}లో (${moon.house}వ భావంలో), ${nakTeInfo.nameTe} నక్షత్రం ${pada}వ పాదంలో ఉన్నాడు. ${
         chart.panchanga.tithi.paksha.startsWith('Shukla')
@@ -1742,7 +1742,7 @@ export function generateTeluguSampoornaJathakam(
       id: 'phaladeepika-karma-drishti',
       granthaNameTe: '3. ఫలదీపిక (Phaladeepika)',
       authorTe: 'మంత్రేశ్వరాచార్యులు (Mantreswara)',
-      chapterRefTe: 'కర్మభావ, దిగ్బల & అవస్థా అధ్యాయం (అధ్యాయం 9, 15 & 20)',
+      chapterRefTe: 'దశమ భావ ఫల & గ్రహ బలాబల ప్రకరణాలు (ముద్రణాంతరాల్లో అధ్యాయ సంఖ్యలు మారుతాయి)',
       sanskritSlokaTe: 'కర్మేశ్వరే బలయుతే శుభదృష్టియుక్తే | సత్కర్మసిద్ధిరతులా నృపమాననీయః ||',
       topicTitleTe: `దశమ రాజ్యభావ (${TELUGU_RASIS[tenthSignIdx].nameTe}) & దశాంశ (D10) కర్మ విశ్లేషణ`,
       deepAnalysisTe: `మంత్రేశ్వరుని 'ఫలదీపిక' ప్రకారం జీవనోపాధిని, అధికారాన్ని శాసించే 10వ స్థానాధిపతి ${TELUGU_PLANETS[tenthLordEng]?.nameTe} మీ రాశి చక్రంలో ${tenthLordPlanet.house}వ భావంలో (${TELUGU_RASIS[tenthLordPlanet.d1Sign].nameTe}) ఉన్నాడు. దశాంశ (D10) చక్రంలో లగ్నం ${dasamsaLagnaObj.nameTe} కాగా, దశమాధిపతి ${TELUGU_RASIS[tenthLordPlanet.d10Sign].nameTe}లో స్థితి పొందాడు. కర్మకారకుడైన శని (${saturn.house}వ ఇంట) మరియు ఆత్మకారకుడైన సూర్యుడు (${sun.house}వ ఇంట) కలయిక/దృష్టి ప్రభావం వల్ల మీకు వృత్తి-వ్యాపారాలలో స్వతంత్ర గౌరవం, ఉన్నత పదవీ యోగం మరియు స్థిరమైన ఆర్థిక వృద్ధి కలుగుతాయి.`,
@@ -1752,7 +1752,7 @@ export function generateTeluguSampoornaJathakam(
       id: 'jataka-parijata-navamsa',
       granthaNameTe: '4. జాతక పారిజాతం (Jataka Parijata)',
       authorTe: 'వైద్యనాథ దీక్షితులు (Vaidyanatha Dikshita)',
-      chapterRefTe: 'వర్గోత్తమ, నవాంశ & సప్తమ భావ అధ్యాయం (అధ్యాయం 7 & 11)',
+      chapterRefTe: 'వర్గోత్తమ లక్షణ, నవాంశ ఫల & కళత్ర భావ ప్రకరణాలు (ముద్రణాంతరాల్లో అధ్యాయ సంఖ్యలు మారుతాయి)',
       sanskritSlokaTe: 'రాశ్యంశయోరేకగృహే స్థితో యః స వర్గోత్తమాఖ్యో బలవాన్ ప్రదిష్టః | ఫలం ప్రదత్తే స్వదశాగమేషు ||',
       topicTitleTe: `నవాంశ చక్ర (D9: ${navamsaLagnaObj.nameTe}) & వర్గోత్తమ అంతర్గత బలం`,
       deepAnalysisTe: `'జాతక పారిజాతం' సూత్రం ప్రకారం రాశి చక్రం చెట్టు వంటిదైతే, నవాంశ చక్రం ఆ చెట్టు ఇచ్చే పండు (ఫలితం) వంటిది. మీ నవాంశ లగ్నం ${navamsaLagnaObj.nameTe}. కళత్రాధిపతి (7వ అధిపతి) ${TELUGU_PLANETS[seventhLordEng]?.nameTe} రాశి చక్రంలో ${seventhLordPlanet.house}వ ఇంట ఉండి, నవాంశలో ${TELUGU_RASIS[seventhLordPlanet.d9Sign].nameTe}లో ఉన్నాడు. ${
@@ -1766,7 +1766,7 @@ export function generateTeluguSampoornaJathakam(
       id: 'saravali-shadbala-yuti',
       granthaNameTe: '5. సారావళి (Saravali)',
       authorTe: 'కళ్యాణవర్మ మహారాజు (King Kalyana Varma)',
-      chapterRefTe: 'గ్రహయుతి & షడ్బల ఫలాధ్యాయం (అధ్యాయం 14, 31 & 35)',
+      chapterRefTe: 'ద్విగ్రహ యుతి అధ్యాయం (సంతానం సంస్కరణ — అధ్యాయం 15) · షడ్బల ప్రమాణం: BPHS అధ్యాయం 27',
       sanskritSlokaTe: 'స్థానదిక్చేష్టకాలాఖ్యైర్బలైర్యుక్తో గ్రహోత్తమః | దదాతి రాజ్యమతులం కీర్తిం ఆయుశ్చ పుష్కలమ్ ||',
       topicTitleTe: `షడ్బల ప్రాబల్యం & అష్టకవర్గ (${chart.ashtakavarga.totalBindus} బిందువుల) ధన-కీర్తి విశ్లేషణ`,
       deepAnalysisTe: `కళ్యాణవర్మ 'సారావళి' గ్రంథ ప్రమాణం ప్రకారం షడ్బలాలలో (స్థాన, దిక్, కాల, చేష్టా, నైసర్గిక, దృక్ బలాలు) అత్యధిక బలం కలిగిన గ్రహం జీవిత దిశను నిర్దేశిస్తుంది. మీ జాతకంలో సూర్యుడు (${navagrahaDeepTable[0].shadbalaRupas} రూపాలు), చంద్రుడు (${navagrahaDeepTable[1].shadbalaRupas} రూపాలు), గురువు (${navagrahaDeepTable[4].shadbalaRupas} రూపాలు), శుక్రుడు (${navagrahaDeepTable[5].shadbalaRupas} రూపాలు) బలంగా ఉన్నారు. సర్వాష్టకవర్గలో అత్యధిక బిందువులు కలిగిన రాశులలో గోచార గురు-శని సంచారం జరిగినప్పుడు ఆకస్మిక ధనలాభం, ప్రమోషన్లు మరియు గృహ యోగం సిద్ధిస్తాయి.`,
@@ -1790,8 +1790,8 @@ export function generateTeluguSampoornaJathakam(
       id: 'uttara-kalamrita-vipareeta',
       granthaNameTe: '7. ఉత్తర కాలామృతం (Uttara Kalamrita)',
       authorTe: 'మహాకవి కాళిదాసు (Mahakavi Kalidasa)',
-      chapterRefTe: 'ఖండం 4 & 6 — విపరీత రాజయోగ, నీచభంగ & దశా-భుక్తి సూత్రాలు',
-      sanskritSlokaTe: 'రంధ్రవ్యయరిపూణాం తు నాథాః స్వస్థానసంस्थिताః | మిథః సంయుక్తవీక్షా వా విపరీతమహాశ్రియమ్ ||',
+      chapterRefTe: 'విపరీత రాజయోగ, నీచభంగ & దశా-భుక్తి ప్రకరణాలు (ముద్రణాంతరాల్లో ఖండ సంఖ్యలు మారుతాయి)',
+      sanskritSlokaTe: 'రంధ్రవ్యయరిపూణాం తు నాథాః స్వస్థానసంస్థితాః | మిథః సంయుక్తవీక్షా వా విపరీతమహాశ్రియమ్ ||',
       topicTitleTe: `విపరీత రాజయోగ, నీచభంగ & దుస్థానాధిపతుల (${TELUGU_PLANETS[sixthLordEng]?.nameTe.split(' ')[0]}, ${TELUGU_PLANETS[eighthLordEng]?.nameTe.split(' ')[0]}) పరిశీలన`,
       deepAnalysisTe: `మహాకవి కాళిదాసు రచించిన 'ఉత్తర కాలామృతం' ప్రకారం 6, 8, 12 భావాధిపతులు (${TELUGU_PLANETS[sixthLordEng]?.nameTe}, ${TELUGU_PLANETS[eighthLordEng]?.nameTe}, ${TELUGU_PLANETS[twelfthLordEng]?.nameTe}) తమ స్వస్థానాలలో గాని, పరస్పర రాశులలో గాని ఉన్నప్పుడు హర్ష, సరళ, విమల అనే 'విపరీత రాజయోగాలు' ఏర్పడతాయి. అంతేగాక శని/రాహు/కేతు దశలలో ఆకస్మిక అధికార లాభం, పోటీదారులపై అనూహ్య విజయం మరియు కష్టాల నుండి అద్భుత పురోగతి కలుగుతాయి.`,
       keyVerdictTe: `6, 8, 12 అధిపతుల స్థితి · ఆకస్మిక రాజయోగ రక్షణ`,
@@ -1820,7 +1820,7 @@ export function generateTeluguSampoornaJathakam(
       id: 'jatakalankara-ayurdaya',
       granthaNameTe: '10. జాతకాలంకారం (Jatakalankara)',
       authorTe: 'గణేశ దైవజ్ఞులు (Ganesa Daivajna)',
-      chapterRefTe: 'భావాధ్యాయం & ఆయుర్దాయ అధ్యాయం (అధ్యాయం 2 & 5)',
+      chapterRefTe: 'భావ ఫల & ఆయుర్దాయ ప్రకరణాలు (ముద్రణాంతరాల్లో అధ్యాయ సంఖ్యలు మారుతాయి)',
       sanskritSlokaTe: 'లగ్నాష్టమేశౌ బలినౌ శనిశ్చ కేంద్రత్రికోణేషు శుభైశ్చ దృష్టౌ | పూర్ణాయుషం యచ్ఛతి నిర్వికారం ||',
       topicTitleTe: `ఆయుర్దాయ, అష్టమ భావ (${TELUGU_RASIS[eighthSignIdx].nameTe}) & త్రింశాంశ (D30) రక్షణ పరిశీలన`,
       deepAnalysisTe: `గణేశ దైవజ్ఞుల 'జాతకాలంకారం' ప్రకారం లగ్నాధిపతి ${lagnaLordMeta.nameTe} (${lagnaLordPlanet.house}వ ఇంట), అష్టమాధిపతి ${TELUGU_PLANETS[eighthLordEng]?.nameTe} (${eighthLordPlanet.house}వ ఇంట) మరియు ఆయుష్కారకుడైన శని (${saturn.house}వ ఇంట) స్థితిగతులను బట్టి జాతకునికి 'పూర్ణాయుర్దాయ' రక్షణ కవచం ఉన్నది. ద్రేక్కాణ (D3: ${shodashavargaTable[0].d3Te}) మరియు త్రింశాంశ (D30: ${shodashavargaTable[0].d30Te}) బలం వల్ల గండాలు తొలగి ఆయురారోగ్యాలు స్థిరంగా ఉంటాయి.`,
@@ -1831,7 +1831,7 @@ export function generateTeluguSampoornaJathakam(
       granthaNameTe: '11. చమత్కార చింతామణి (Chamatkara Chintamani)',
       authorTe: 'భట్ట నారాయణాచార్యులు (Bhatta Narayana)',
       chapterRefTe: 'నవగ్రహ భావ చమత్కార & విశేష దృష్టి వివరణం',
-      sanskritSlokaTe: 'గురుర్వీక్షతే పంచమేశం నవం చ శనిస్తృతీయదశమౌ కుజశ్చతురష్టమౌ | సర్వే గ్రహాః సప్తమం పశ్యంతి పూర్ణమ్ ||',
+      sanskritSlokaTe: 'గురుర్వీక్షతే పంచమం నవం చ శనిస్తృతీయదశమౌ కుజశ్చతురష్టమౌ | సర్వే గ్రహాః సప్తమం పశ్యంతి పూర్ణమ్ ||',
       topicTitleTe: `గురు (5,7,9), శని (3,7,10), కుజ (4,7,8) విశేష దృష్టి & భావ చమత్కార ఫలం`,
       deepAnalysisTe: `'చమత్కార చింతామణి' ప్రమాణం ప్రకారం గ్రహం ఉన్న స్థానం కంటే గ్రహం చూసే దృష్టి (Aspect) అత్యంత శక్తివంతమైనది. మీ జాతకంలో గురువు ${jupiter.house}వ ఇంట ఉండి ${navagrahaDeepTable[4].drishtiHousesTe}పై అమృత దృష్టిని ప్రసరిస్తున్నాడు; శని ${saturn.house}వ ఇంట ఉండి ${navagrahaDeepTable[6].drishtiHousesTe}ను, కుజుడు ${mars.house}వ ఇంట ఉండి ${navagrahaDeepTable[2].drishtiHousesTe}ను వీక్షిస్తున్నారు. గురు దృష్టి పడిన భావాలు ఎల్లప్పుడూ దైవరక్షణ మరియు శుభ వృద్ధిని పొందుతాయి.`,
       keyVerdictTe: `గురు అమృత దృష్టి: ${navagrahaDeepTable[4].drishtiHousesTe}`,
@@ -1841,7 +1841,7 @@ export function generateTeluguSampoornaJathakam(
       granthaNameTe: '12. ముహూర్త చింతామణి & కాలామృతం (Muhurta Chintamani)',
       authorTe: 'రామ దైవజ్ఞులు & నృసింహ దైవజ్ఞులు',
       chapterRefTe: 'నక్షత్ర తారాబల, వివాహ సంస్కార & శాంతి ప్రకరణం',
-      sanskritSlokaTe: 'జన్మసంపద్విపత్క్షేమప్రత్యక్సాధననైధనమ్ | మిత్రం పరమమిత్రం చ తారాచక్రం శుభావహమ్ ||',
+      sanskritSlokaTe: 'జన్మసంపద్విపత్క్షేమప్రత్యరిసాధనవధమ్ | మిత్రం పరమమిత్రం చ తారాచక్రం శుభావహమ్ ||',
       topicTitleTe: `${nakTeInfo.nameTe} నక్షత్ర తారాబల, అష్టకూట & శాంతి పరిహార ప్రమాణం`,
       deepAnalysisTe: `'ముహూర్త చింతామణి' మరియు 'కాలామృతం' ప్రకారం మీ జన్మ నక్షత్రం ${nakTeInfo.nameTe} (${pada}వ పాదం, అధిపతి: ${nakTeInfo.lordTe}, అధిదేవత: ${nakTeInfo.deityTe}). మీకు 2వ (సంపత్), 4వ (క్షేమ), 6వ (సాధన), 8వ (మిత్ర), 9వ (పరమ మిత్ర) తారలకు చెందిన నక్షత్రాల రోజులలో శుభకార్యాలు, గృహప్రవేశం, వివాహం, వ్యాపార ప్రారంభం చేయడం శతకోటి శుభాలను ఇస్తుంది.`,
       keyVerdictTe: `ఇష్ట/నక్షత్ర దేవత: ${nakTeInfo.deityTe} · రజ్జు: ${nakTeInfo.rajjuTe}`,

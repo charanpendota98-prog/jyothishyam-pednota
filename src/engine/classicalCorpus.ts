@@ -15,7 +15,7 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
   {
     id: 'bphs-ch3-graha-swarupa',
     source: 'Brihat Parashara Hora Shastra',
-    reference: 'BPHS Ch. 3, Sloka 12–15',
+    reference: 'BPHS (Santhanam ed.) Ch. 3 — Graha Guna Swarupa Adhyaya',
     tradition: 'Vedic',
     tags: ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Natal'],
     sanskritOrGreek: 'कालात्मा दिनकृन्मनस्तुहिनगुः सत्त्वं कुजो ज्ञो वचो जीवो ज्ञानसुखे सितश्च मदनो दुःखं दिनेशात्मजः॥',
@@ -25,17 +25,17 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
   {
     id: 'bphs-ch24-bhava-lords',
     source: 'Brihat Parashara Hora Shastra',
-    reference: 'BPHS Ch. 24, Sloka 1–12',
+    reference: 'BPHS (Santhanam ed.) Ch. 24 — Bhavesha Phala Adhyaya',
     tradition: 'Vedic',
-    tags: ['Lagna', 'Ascendant', 'House 1', 'House 5', 'House 9', 'House 10', 'Raja Yoga'],
+    tags: ['Lagna', 'Ascendant', 'House 1', 'Bhava Lords', 'Lagnesha'],
     sanskritOrGreek: 'लग्नेशो लग्नगो देहसुखं बाहुबलं दिशेत्। मनस्वी चञ्चलश्चैव द्विभार्यो वा परस्त्रियाम्॥',
-    translation: 'When the Lord of the Ascendant (Lagnesha) occupies a Kendra (1, 4, 7, 10) or Trikona (1, 5, 9) in strength, the native possesses sovereign self-command, bodily vigor, and philosophical independence.',
-    commentary: 'Establishes the primacy of the Lagna and its ruler in anchoring all subsequent Dasha and Yoga fruits.',
+    translation: 'When the Lord of the Ascendant occupies the Ascendant itself, the native gains bodily comfort and strength of arms; he is high-minded yet restless, and the classical verse notes a connection with two wives or with another man’s wife.',
+    commentary: 'From the standard chapter on house-lord placements (Santhanam Ch. 24): the Lagnesha in Lagna anchors the constitution — soundness of body and self-made standing are judged here before any yoga or dasha fruit is assessed.',
   },
   {
     id: 'bphs-ch36-gajakesari',
     source: 'Brihat Parashara Hora Shastra',
-    reference: 'BPHS Ch. 36, Sloka 3–4',
+    reference: 'BPHS (Santhanam ed.) Ch. 36 — Gajakesari among other yogas',
     tradition: 'Vedic',
     tags: ['Gaja Kesari Yoga', 'Moon', 'Jupiter', 'Kendra'],
     sanskritOrGreek: 'चन्द्रात्केन्द्रे बृहस्पतौ गजकेसरिनामकः। तेजस्वी धनवान् मेधावी गुणज्ञो राजपूजितः॥',
@@ -45,7 +45,7 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
   {
     id: 'bphs-ch41-rajayoga',
     source: 'Brihat Parashara Hora Shastra',
-    reference: 'BPHS Ch. 41, Sloka 28–31',
+    reference: 'BPHS (Santhanam ed.) Ch. 39 — Raja Yoga Adhyaya',
     tradition: 'Vedic',
     tags: ['Dharma-Karmadhipati Raja Yoga', 'House 9', 'House 10', 'Career', 'D10'],
     sanskritOrGreek: 'धर्मकर्माधिनेतारौ यदि सम्बन्धमागतौ। तदा राजयोगो भवेन्नरः कीर्तिमान् भवेत्॥',
@@ -55,7 +55,7 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
   {
     id: 'bphs-ch46-vimshottari',
     source: 'Brihat Parashara Hora Shastra',
-    reference: 'BPHS Ch. 46, Sloka 12–19',
+    reference: 'BPHS (Santhanam ed.) Ch. 46 — Vimshottari Dasha Adhyaya',
     tradition: 'Vedic',
     tags: ['Dasha', 'Vimshottari', 'Mahadasha', 'Antardasha', 'Predictive'],
     sanskritOrGreek: 'कलौ विंशोत्तरी प्रोक्ता सामान्या सर्वसम्मता। नक्षत्रप्रभवा चान्या दशा ज्ञेया द्विजोत्तम॥',
@@ -65,7 +65,7 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
   {
     id: 'phaladeepika-ch6-mahapurusha',
     source: 'Phaladeepika',
-    reference: 'Phaladeepika Ch. 6, Sloka 1–6',
+    reference: 'Phaladeepika (Kapoor ed.) Ch. 6 — Yoga Adhyaya',
     tradition: 'Vedic',
     tags: ['Mahapurusha', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Exalted', 'Own Sign'],
     sanskritOrGreek: 'स्वोच्चे स्वभे वा यदि केन्द्रसंस्थाः कुजेन्दुजैवास्फुजितार्कपुत्राः। रुचकभद्रहंसमालव्यशशाख्याः पञ्चैते महापुरुषाः प्रदिष्टाः॥',
@@ -73,19 +73,19 @@ export const CLASSICAL_CORPUS: ClassicalPassage[] = [
     commentary: 'Five archetypal pillars of planetary excellence in classical Indian horoscopy.',
   },
   {
-    id: 'saravali-ch34-navamsa',
+    id: 'saravali-ch24-navamsa',
     source: 'Saravali',
-    reference: 'Saravali Ch. 34, Sloka 8–11',
+    reference: 'Saravali (Santhanam ed.) Ch. 24 — Moon in Various Navamsas',
     tradition: 'Vedic',
-    tags: ['Navamsa', 'D9', 'Vargottama', 'Synastry', 'Marriage'],
+    tags: ['Navamsa', 'D9', 'Vargottama', 'Moon', 'Marriage'],
     sanskritOrGreek: 'राशिबलं मूलबलं नवांशकबलं फलप्रदं प्रोक्तम्। वर्गोत्तमगताः खेटाः शुभफलदाः सर्वदा ज्ञेयाः॥',
-    translation: 'While the Rasi (D1) is the trunk of the tree, the Navamsa (D9) is its ripe fruit. A planet occupying the same sign in both Rasi and Navamsa attains Vargottama dignity, yielding unshakeable strength.',
-    commentary: 'Essential criterion for evaluating both inner spiritual resilience and marital harmony.',
+    translation: 'Kalyana Varma devotes an entire chapter to the Moon in each of the twelve Navamsas and its modifications by aspect: the sign the Moon occupies in the Navamsa colours the inner, dharmic texture of life beyond the rasi placement. A planet sharing the same sign in both Rasi and Navamsa is traditionally called Vargottama and gives steadfast results.',
+    commentary: 'Santhanam’s Saravali Ch. 24 (“Effects of the Moon in Various Navamsas”) is the printed-edition anchor for navamsa-based judgment used in marriage and dharma analysis.',
   },
   {
     id: 'tetrabiblos-bk1-sect',
     source: 'Tetrabiblos (Ptolemy)',
-    reference: 'Tetrabiblos Book I, Ch. 7 & 19',
+    reference: 'Tetrabiblos (Robbins ed.) Book I, Ch. 7 — Of Diurnal and Nocturnal Planets',
     tradition: 'Western',
     tags: ['Sect', 'Dignity', 'Tropical', 'Sun', 'Moon', 'Jupiter', 'Venus'],
     sanskritOrGreek: 'Ἡμέρας μὲν ὁ Ἥλιος καὶ ὁ Κρόνος καὶ ὁ Ζεύς· νυκτὸς δὲ ἡ Σελήνη καὶ ὁ Ἄρης καὶ ἡ Ἀφροδίτη.',
@@ -187,7 +187,7 @@ export function buildCitedScholarlySynthesis(
         },
         {
           heading: '03. Navamsa (D9) Partnership & Composite Core',
-          citation: 'Saravali Ch. 34, Sloka 8–11',
+          citation: 'BPHS (Santhanam ed.) Ch. 7 — Divisional Considerations (Navamsa) · Saravali (Santhanam ed.) Ch. 24 — Navamsa Phala',
           body: `In the Composite midpoint chart, the Composite Sun stands at ${synastryData.compositePlanets[0]?.signGlyph} ${synastryData.compositePlanets[0]?.signName} (${synastryData.compositePlanets[0]?.formattedDMS}) in House ${synastryData.compositePlanets[0]?.house}, while Composite Moon occupies ${synastryData.compositePlanets[1]?.signGlyph} ${synastryData.compositePlanets[1]?.signName}, defining the shared purpose of the bond.`,
         },
       ],
@@ -201,7 +201,7 @@ export function buildCitedScholarlySynthesis(
       sections: [
         {
           heading: `01. Active Mahadasha Lord: ${activeMaha.lord} (${activeMaha.sanskrit})`,
-          citation: 'Brihat Parashara Hora Shastra Ch. 47, Sloka 2–9',
+          citation: 'Brihat Parashara Hora Shastra (Santhanam ed.) Ch. 47 — Dasha Phala Adhyaya',
           body: `${activeMaha.lord} occupies ${
             chart.planets.find((p) => p.id === activeMaha.lord)?.signName ?? lagna.signName
           } in House ${
@@ -235,7 +235,7 @@ export function buildCitedScholarlySynthesis(
       },
       {
         heading: '02. Divisional Harmonics: Navamsa (D9) & Dashamsha (D10)',
-        citation: 'Saravali Ch. 34, Sloka 8–11 · BPHS Ch. 7',
+        citation: 'Saravali (Santhanam ed.) Ch. 33 — Tenth House · BPHS (Santhanam ed.) Ch. 7 — Divisional Considerations',
         body: `While the Rasi (D1) positions the Sun in ${sun.signName} and Moon in ${moon.signName}, the Navamsa (D9) places the Ascendant in ${SIGN_NAME(lagna.d9Sign)} and Moon in ${SIGN_NAME(moon.d9Sign)}, revealing the deeper dharmic trajectory. In the Dashamsha (D10) of vocation, the 10th Lord ${tenthLord} occupies House ${tenthPlanet?.house ?? 10} (${tenthPlanet?.dignity ?? 'Neutral'}), shaping authority and public contribution.`,
       },
       {

@@ -42,7 +42,7 @@ export const ClassicalAiView: React.FC<ClassicalAiViewProps> = ({
         },
         {
           heading: '02. రాజ్య-కర్మ-ఉద్యోగ (10వ భావం) & భాగ్య (9వ భావం) ఫలితాలు',
-          citation: 'ఫలదీపిక అధ్యాయం 6 · సారావళి అధ్యాయం 34',
+          citation: 'ఫలదీపిక (కపూర్ సంస్కరణ) అధ్యాయం 6 · సారావళి (సంతానం సంస్కరణ) అధ్యాయం 33 — దశమ భావం',
           body: `${teJ.dwadashaBhavaPhalitalu[9].predictionTe} ${teJ.dwadashaBhavaPhalitalu[8].predictionTe}`,
         },
         {
@@ -144,7 +144,7 @@ export const ClassicalAiView: React.FC<ClassicalAiViewProps> = ({
         {
           role: 'astrologer',
           text: `${teJ.currentDashaPhalamTe.phalamTe}\n\nపరిహారం: ${teJ.currentDashaPhalamTe.pariharamTe}`,
-          citations: ['BPHS Ch. 46, Sloka 12–19'],
+          citations: ['BPHS (Santhanam ed.) Ch. 46 — Vimshottari Dasha Adhyaya'],
         },
       ]);
     } finally {
