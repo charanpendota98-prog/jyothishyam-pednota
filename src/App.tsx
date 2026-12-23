@@ -1,9 +1,5 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
 import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
-import { MarriageTabView } from './components/MarriageTabView.tsx';
-import { CareerTabView } from './components/CareerTabView.tsx';
-import { FutureTabView } from './components/FutureTabView.tsx';
-import { VastuEngineeringPlanView } from './components/VastuEngineeringPlanView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import { HomeView } from './components/HomeView.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
@@ -72,6 +68,18 @@ const TajikaVarshaphalaView = lazy(() =>
 );
 const VastuShastraView = lazy(() =>
   import('./components/VastuShastraView.tsx').then((m) => ({ default: m.VastuShastraView }))
+);
+const MarriageTabView = lazy(() =>
+  import('./components/MarriageTabView.tsx').then((m) => ({ default: m.MarriageTabView }))
+);
+const CareerTabView = lazy(() =>
+  import('./components/CareerTabView.tsx').then((m) => ({ default: m.CareerTabView }))
+);
+const FutureTabView = lazy(() =>
+  import('./components/FutureTabView.tsx').then((m) => ({ default: m.FutureTabView }))
+);
+const VastuEngineeringPlanView = lazy(() =>
+  import('./components/VastuEngineeringPlanView.tsx').then((m) => ({ default: m.VastuEngineeringPlanView }))
 );
 const EclipsesView = lazy(() => import('./components/EclipsesView.tsx'));
 const GocharaView = lazy(() =>

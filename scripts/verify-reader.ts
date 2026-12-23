@@ -17,7 +17,7 @@ const variants: BirthInput[] = [input,
   { ...input, date: '2026-11-01', time: '01:30:00', lat: 40.7128, lng: -74.006, timezone: 'America/New_York', tzOffsetHours: -4 },
   { ...input, timezone: undefined, lat: -33.8688, lng: 151.2093, tzOffsetHours: 10 },
 ];
-check(CUSTOMER_WORKSPACES.join() === 'jathaka_book,birth_details,hindu_calendar', 'Primary navigation has one horoscope, birth details and calendar only');
+check(CUSTOMER_WORKSPACES.join() === 'home,jathaka_book,birth_details,hindu_calendar', 'Primary navigation is the home launcher plus one horoscope, birth details and calendar only');
 check(READER_CHAPTERS.length === 7 && new Set(READER_CHAPTERS.map((c) => c.id)).size === 7, 'Seven unique reading chapters');
 for (const fixture of variants) {
   const before = JSON.stringify(fixture);
