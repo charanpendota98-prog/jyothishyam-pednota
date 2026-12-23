@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./premium/premium.css";
 @import "./reports/reader.css";
+@import "./components/home.css";
 @import "@fontsource/noto-sans-telugu/telugu-400.css";
 @import "@fontsource/noto-sans-telugu/telugu-500.css";
 @import "@fontsource/noto-sans-telugu/telugu-600.css";

@@ -5,6 +5,7 @@ import { CareerTabView } from './components/CareerTabView.tsx';
 import { FutureTabView } from './components/FutureTabView.tsx';
 import { VastuEngineeringPlanView } from './components/VastuEngineeringPlanView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
+import { HomeView } from './components/HomeView.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { ACCURACY } from './engine/accuracySummary.ts';
 import {
@@ -164,6 +165,7 @@ import {
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
+  | 'home'
   | 'birth_details'
   | 'technical_book'
   | 'premium'
@@ -515,6 +517,7 @@ export default function App() {
     labelEn: string;
     icon: React.ReactNode;
   }[] = [
+    { id: 'home', labelTe: 'హోమ్', shortTe: 'హోమ్', labelEn: 'Home', icon: <Home className="w-5 h-5" /> },
     { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-5 h-5" /> },
     { id: 'technical_book', labelTe: 'విస్తృత గణన వివరాలు (నిపుణుల కోసం)', shortTe: 'విస్తృత గణనలు', labelEn: 'Detailed calculation reference', icon: <Layers className="w-5 h-5" /> },
     {
@@ -909,6 +912,25 @@ export default function App() {
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
         <WorkspaceBoundary>
         <Suspense fallback={<ViewLoadingFallback />}>
+        {activeTab === 'home' && (
+          <HomeView
+            lang={lang}
+            birthInput={birthInput}
+            savedProfiles={savedProfiles}
+            onQuickGenerate={(input) => {
+              setBirthInput(input);
+              setSaveNotice(null);
+              setActiveTab('jathaka_book');
+            }}
+            onOpenWizard={() => setActiveTab('birth_details')}
+            onLoadProfile={(p) => {
+              setBirthInput(p);
+              setSaveNotice(null);
+              setActiveTab('jathaka_book');
+            }}
+            onNavigate={(id) => setActiveTab(id as ActiveWorkspaceTab)}
+          />
+        )}
         {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
         {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} savedProfiles={savedProfiles} onSave={handleSaveProfile} onDelete={handleDeleteProfile} onLoadProfile={(p) => setBirthInput(p)} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
@@ -2249,7 +2271,7 @@ export default function App() {
         aria-label="Mobile Bottom Navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090C18]/95 backdrop-blur-md border-t border-[#C9A96E]/35 px-1 py-1.5 no-print shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
       >
-        <div className="grid grid-cols-4 gap-0.5 max-w-md mx-auto">
+        <div className="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
           {CUSTOMER_WORKSPACES
             .map((id) => navItems.find((n) => n.id === id))
             .filter((n): n is NonNullable<typeof n> => Boolean(n))
