@@ -217,7 +217,7 @@ export const VastuEngineeringPlanView: React.FC<VastuEngineeringPlanViewProps> =
                 onClick={handleGenerate}
                 className="w-full py-4 min-h-[56px] bg-[#C9A96E] text-[#090C18] font-bold text-base rounded-xl hover:opacity-90 transition-opacity flex items-center justify-center gap-3 shadow-lg"
               >
-                <Hammer className="w-6 h-6" /> 🏠 ప్లాన్ జనరేట్ చేయండి (Generate Plan)
+                <Hammer className="w-6 h-6" /> ప్లాన్ జనరేట్ చేయండి (Generate Plan)
               </button>
               <p className="text-center text-[11px] text-[#EDE8E0]/50 mt-2">పై వివరాలు నింపి ఈ బటన్ నొక్కండి — ప్లాన్, దోషాలు, పరిహారాలు వెంటనే వస్తాయి</p>
             </div>
@@ -367,7 +367,7 @@ export const VastuEngineeringPlanView: React.FC<VastuEngineeringPlanViewProps> =
               onClick={() => window.print()}
               className="px-6 py-3.5 min-h-[52px] bg-[#C9A96E] text-[#090C18] border border-[#C9A96E] rounded-xl text-sm font-bold hover:bg-[#d8b97e] transition-colors flex items-center gap-2 shadow-lg"
             >
-              <Printer className="w-5 h-5" /> 🖨️ ప్రింట్ (Print Plan)
+              <Printer className="w-5 h-5" />  ప్రింట్ (Print Plan)
             </button>
           </section>
         </>

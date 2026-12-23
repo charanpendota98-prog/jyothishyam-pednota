@@ -2,6 +2,9 @@
 @import "./premium/premium.css";
 @import "./reports/reader.css";
 @import "./components/home.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "@fontsource/noto-sans-symbols-2/400.css";
 @import "@fontsource/noto-sans-telugu/telugu-400.css";
 @import "@fontsource/noto-sans-telugu/telugu-500.css";
 @import "@fontsource/noto-sans-telugu/telugu-600.css";
@@ -38,9 +41,9 @@
     --accent-amethyst: #A79BE0;
     --accent-teal: #66CBBF;
     --accent-rose: #DB8484;
-    --font-display: 'Noto Serif Telugu', 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Noto Sans Telugu', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Noto Sans Telugu', monospace;
+    --font-display: 'Noto Serif Telugu', 'Noto Sans Devanagari', 'Cormorant Garamond', 'Noto Sans Symbols 2', Georgia, serif;
+    --font-sans: 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Plus Jakarta Sans', 'Noto Sans Symbols 2', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace;
     --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 44px -24px rgba(0, 0, 0, 0.9);
     --shadow-gold: 0 0 0 1px rgba(217, 185, 123, 0.28), 0 12px 34px -14px rgba(217, 185, 123, 0.35);
   }
@@ -448,6 +451,24 @@
 
 .jathaka-print-book [class*="text-[#5BBFB5]"] {
   color: #0F5E56 !important;
+}
+
+/* Dark hero banners intentionally keep their dark background inside print-book
+   mode — restore the light text colors so they stay readable on it. */
+.jathaka-print-book [class*="from-[#12162B]"] [class*="text-[#EDE8E0]"] {
+  color: #EDE8E0 !important;
+}
+
+.jathaka-print-book [class*="from-[#12162B]"] [class*="text-[#C9A96E]"] {
+  color: #C9A96E !important;
+}
+
+.jathaka-print-book [class*="from-[#12162B]"] [class*="text-[#5BBFB5]"] {
+  color: #5BBFB5 !important;
+}
+
+.jathaka-print-book [class*="from-[#12162B]"] [class*="bg-white/"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 .jathaka-print-book [class*="border-white"] {

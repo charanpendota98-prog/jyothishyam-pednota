@@ -883,7 +883,7 @@ export const DashaVargaView: React.FC<DashaVargaViewProps> = ({
                     {activeHeatmapSlice.predictiveAccuracyVerdictTe}
                   </div>
                   <div className="text-[11px] text-[#5BBFB5] shrink-0 font-medium">
-                    🎯 సిఫార్సు: {activeHeatmapSlice.recommendedFocusTe}
+                    ◆ సిఫార్సు: {activeHeatmapSlice.recommendedFocusTe}
                   </div>
                 </div>
               </div>

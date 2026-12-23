@@ -170,6 +170,8 @@ import {
   Briefcase,
   Building2,
   ArrowRight,
+  Mars,
+  Venus,
 } from 'lucide-react';
 
 type ActiveWorkspaceTab =
@@ -1181,7 +1183,7 @@ export default function App() {
                             : 'text-[#EDE8E0]/75 hover:text-white'
                         }`}
                       >
-                        <span>👦</span>
+                        <Mars className="w-4 h-4" />
                         <span>పురుషుడు / అబ్బాయి (Male)</span>
                       </button>
                       <button
@@ -1195,7 +1197,7 @@ export default function App() {
                             : 'text-[#EDE8E0]/75 hover:text-white'
                         }`}
                       >
-                        <span>👧</span>
+                        <Venus className="w-4 h-4" />
                         <span>స్త్రీ / అమ్మాయి (Female)</span>
                       </button>
                     </div>
@@ -1516,7 +1518,7 @@ export default function App() {
                         title="ప్రస్తుత ఆకాశంలో ఉన్న గ్రహాల గోచార స్థితులను జన్మ కుండలిపై కవచంలా దర్శించండి"
                       >
                         <span className={`w-2 h-2 rounded-full ${showTransits ? 'bg-[#5BBFB5] animate-pulse' : 'bg-white/30'}`} />
-                        <span>{showTransits ? 'గోచార కవచం: ఆన్ (Transits ON)' : '✨ గోచార కవచం (Transit Layer)'}</span>
+                        <span>{showTransits ? 'గోచార కవచం: ఆన్ (Transits ON)' : '✦ గోచార కవచం (Transit Layer)'}</span>
                       </button>
 
                       {chartVisualMode !== 'wheel' && (
@@ -1753,7 +1755,7 @@ export default function App() {
                             </div>
                           </div>
                           <span className="px-3 py-1 rounded-full bg-[#5BBFB5]/15 border border-[#5BBFB5]/40 text-[#5BBFB5] text-xs font-mono-tabular font-bold shrink-0">
-                            ✨ గోచార కవచం యాక్టివ్ (Live Sky)
+                            ✦ గోచార కవచం యాక్టివ్ (Live Sky)
                           </span>
                         </div>
 
@@ -1762,7 +1764,7 @@ export default function App() {
                           <div className="p-4 rounded-xl bg-[#090C18]/80 border border-white/10 space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-xs text-[#EDE8E0] flex items-center gap-1.5">
-                                <span>🪐</span>
+                                <span>♄</span>
                                 <span>శని గోచారం ({saturnRasiName} రాశి)</span>
                               </span>
                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${saturnBadgeClass}`}>
@@ -1779,7 +1781,7 @@ export default function App() {
                           <div className="p-4 rounded-xl bg-[#090C18]/80 border border-white/10 space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-xs text-[#EDE8E0] flex items-center gap-1.5">
-                                <span>⚡</span>
+                                <span>♃</span>
                                 <span>గురు గోచారం ({jupiterRasiName} రాశి)</span>
                               </span>
                               <span
@@ -1793,7 +1795,7 @@ export default function App() {
                               </span>
                             </div>
                             <div className="text-xs font-bold text-[#EDE8E0]">
-                              {isGuruBala ? '✨ విశేష గురు బలం (Auspicious Phase)' : 'ఆధ్యాత్మిక అన్వేషణ కాలం'}
+                              {isGuruBala ? '✦ విశేష గురు బలం (Auspicious Phase)' : 'ఆధ్యాత్మిక అన్వేషణ కాలం'}
                             </div>
                             <p className="text-[11px] text-[#EDE8E0]/75 leading-relaxed">
                               {isGuruBala
@@ -1806,7 +1808,7 @@ export default function App() {
                           <div className="p-4 rounded-xl bg-[#090C18]/80 border border-white/10 space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-xs text-[#EDE8E0] flex items-center gap-1.5">
-                                <span>🐉</span>
+                                <span>☊</span>
                                 <span>రాహు-కేతు గోచార అక్షం</span>
                               </span>
                               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#9B8FD4]/20 text-[#9B8FD4] border border-[#9B8FD4]/40">

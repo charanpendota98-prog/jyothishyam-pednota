@@ -526,8 +526,8 @@ export const PrashnaShastraView: React.FC<PrashnaShastraViewProps> = ({
             </div>
             <div className="text-[10px] text-[#EDE8E0]/70">
               {[1, 2, 4, 5, 7, 9, 10, 11].includes(report.arudhaLagna.karyeshaHouseFromArudha)
-                ? '✅ అత్యంత శుభప్రద స్థానం'
-                : '⚠️ వ్యయ/రంధ్ర స్థానం'}
+                ? '✓ అత్యంత శుభప్రద స్థానం'
+                : '⚠ వ్యయ/రంధ్ర స్థానం'}
             </div>
           </div>
 
@@ -648,8 +648,8 @@ export const PrashnaShastraView: React.FC<PrashnaShastraViewProps> = ({
                   </div>
                   <div className="text-sm font-bold text-[#EDE8E0]">
                     {report.lostItemDetail.isInsidePremises
-                      ? '🏠 గృహ/ఆవరణ లోపలే ఉంది'
-                      : '🚗 బయటి ప్రదేశంలో / వాహనంలో ఉంది'}
+                      ? '◆ గృహ/ఆవరణ లోపలే ఉంది'
+                      : ' బయటి ప్రదేశంలో / వాహనంలో ఉంది'}
                   </div>
                   <div className="text-[11px] text-[#EDE8E0]/70">
                     {report.lostItemDetail.environmentTypeTe}

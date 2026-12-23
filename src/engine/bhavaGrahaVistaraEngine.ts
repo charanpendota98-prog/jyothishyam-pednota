@@ -547,7 +547,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
         headingTe: '2. అధిపత్యం & కర్మ',
         bodyTe:
           (func
-            ? `${PLANET_TE[id]} ఈ లగ్నానికి ${func.ownsHouses.length ? `${func.ownsHouses.length === 1 ? `${func.ownsHouses[0]}వ భావానికి` : `${func.ownsHouses.join(', ')} భావాలకు`} అధిపతి` : 'భావాధిపత్యం లేదు (ఛాయా గ్రహం)'}; ${func.natureTe}${func.isYogakaraka ? '; **యోగకారకుడు**' : ''}${func.isKendradhipatiDosha ? '; కేంద్రాధిపత్య దోషం' : ''}. `
+            ? `${PLANET_TE[id]} ఈ లగ్నానికి ${func.ownsHouses.length ? `${func.ownsHouses.length === 1 ? `${func.ownsHouses[0]}వ భావానికి` : `${func.ownsHouses.join(', ')} భావాలకు`} అధిపతి` : 'భావాధిపత్యం లేదు (ఛాయా గ్రహం)'}; ${func.natureTe}${func.isYogakaraka ? '; యోగకారకుడు' : ''}${func.isKendradhipatiDosha ? '; కేంద్రాధిపత్య దోషం' : ''}. `
             : '') +
           `${lagnaHouse}వ భావంలో ఉన్నందున ${BHAVA_THEMES_TE[lagnaHouse - 1]} రంగంలో ఈ గ్రహపు ఫలం నేరుగా కనిపిస్తుంది.`,
       },

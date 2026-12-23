@@ -39,6 +39,8 @@
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-sans-devanagari": "^5.3.2",
+    "@fontsource/noto-sans-symbols-2": "^5.3.1",
     "@fontsource/noto-sans-telugu": "^5.3.1",
     "@fontsource/noto-serif-telugu": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",

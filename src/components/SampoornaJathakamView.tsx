@@ -1041,13 +1041,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     3. మీ జాతకం ప్రకారం ఏం చేయాలి & ఏం చేయకూడదు? (Action Plan):
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-[#5BBFB5] font-bold">✅ తప్పక చేయవలసినవి:</div>
+                    <div className="text-[#5BBFB5] font-bold">✓ తప్పక చేయవలసినవి:</div>
                     <ul className="space-y-1 text-[#EDE8E0]/90 list-disc list-inside">
                       {sookshmaNadiReport.exactActionableDoAndDontsTe.mustDoTe.map((d, i) => (
                         <li key={`do-${i}`}>{d}</li>
                       ))}
                     </ul>
-                    <div className="text-[#D47B7B] font-bold pt-1">⚠️ నివారించవలసినవి:</div>
+                    <div className="text-[#D47B7B] font-bold pt-1">⚠ నివారించవలసినవి:</div>
                     <ul className="space-y-1 text-[#EDE8E0]/85 list-disc list-inside">
                       {sookshmaNadiReport.exactActionableDoAndDontsTe.mustAvoidTe.map((av, i) => (
                         <li key={`avoid-${i}`}>{av}</li>
@@ -1293,7 +1293,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   </div>
 
                   <div className="pt-2 border-t border-white/10 text-[11px] text-[#5BBFB5] font-semibold">
-                    💡 సూచన: {bl.actionableAdviceTe}
+                    ✦ సూచన: {bl.actionableAdviceTe}
                   </div>
                 </div>
               ))}
@@ -1456,7 +1456,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                       {nadi.nadiPredictionTe}
                     </p>
                     <div className="text-[11px] text-[#5BBFB5] font-semibold">
-                      ⏱️ ఫల కాల సూచన: {nadi.timingClueTe}
+                      ◆ ఫల కాల సూచన: {nadi.timingClueTe}
                     </div>
                   </div>
                 ))}
@@ -1503,7 +1503,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaImpactTe}
                   </p>
                   <p className="text-[#5BBFB5] font-semibold">
-                    🛡️ పరిహారం: {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaRemedyTe}
+                    ◆ పరిహారం: {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaRemedyTe}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-[#090C18]/90 border border-white/10 text-xs space-y-1">

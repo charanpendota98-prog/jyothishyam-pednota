@@ -171,7 +171,7 @@ export const TajikaVarshaphalaView: React.FC<TajikaVarshaphalaViewProps> = ({
           <div className="bg-[#090C18]/90 border border-[#9B8FD4]/45 rounded-xl p-3.5">
             <div className="text-[11px] text-[#EDE8E0]/60">4. వర్షేశ్వరుడు (Lord of the Year)</div>
             <div className="text-sm font-bold text-[#9B8FD4] mt-1">
-              👑 {report.varsheshwaraPlanetTe}
+              ★ {report.varsheshwaraPlanetTe}
             </div>
             <div className="text-[11px] font-mono-tabular text-[#5BBFB5] mt-0.5">
               పంచవర్గీయ బలం: {report.varsheshwaraPanchavargiyaBala} / 20
@@ -242,13 +242,13 @@ export const TajikaVarshaphalaView: React.FC<TajikaVarshaphalaViewProps> = ({
               </div>
               <p className="text-[#EDE8E0]/90">{report.munthaDetailedVerdictTe}</p>
               <div className="text-[#5BBFB5] font-semibold pt-1">
-                🛡️ వార్షిక ముంథా పరిహారం: {report.munthaRemedyTe}
+                ◆ వార్షిక ముంథా పరిహారం: {report.munthaRemedyTe}
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#090C18]/90 border border-[#9B8FD4]/40 text-xs leading-relaxed">
               <div className="font-bold text-[#9B8FD4]">
-                👑 వర్షేశ్వరుడు ({report.varsheshwaraPlanetTe}) ఫలితం:
+                ★ వర్షేశ్వరుడు ({report.varsheshwaraPlanetTe}) ఫలితం:
               </div>
               <p className="text-[#EDE8E0]/85 mt-1">{report.varsheshwaraVerdictTe}</p>
             </div>
@@ -277,7 +277,7 @@ export const TajikaVarshaphalaView: React.FC<TajikaVarshaphalaViewProps> = ({
                     >
                       <td className="py-2 px-3 text-[#EDE8E0]">{pa.roleTe}</td>
                       <td className="py-2 px-3 text-[#5BBFB5] font-bold">
-                        {pa.planetNameTe} {pa.isVarsheshwara ? '👑 (వర్షేశ్వరుడు)' : ''}
+                        {pa.planetNameTe} {pa.isVarsheshwara ? '★ (వర్షేశ్వరుడు)' : ''}
                       </td>
                       <td className="py-2 px-3 text-[#EDE8E0]/80">
                         {pa.houseInVarsha}వ భావం ({pa.rasiNameTe})
@@ -341,13 +341,13 @@ export const TajikaVarshaphalaView: React.FC<TajikaVarshaphalaViewProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
             <span className="text-[#5BBFB5] font-semibold">
-              ✨ శుభ కార్యాలకు అనుకూల తేదీలు: <strong className="font-mono-tabular">{activeMonthForecast.auspiciousDatesTe}</strong>
+              ✦ శుభ కార్యాలకు అనుకూల తేదీలు: <strong className="font-mono-tabular">{activeMonthForecast.auspiciousDatesTe}</strong>
             </span>
             <span className="text-[#D47B7B] font-semibold">
-              ⚠️ జాగ్రత్త వహించాల్సిన తేదీలు: <strong className="font-mono-tabular">{activeMonthForecast.cautionDatesTe}</strong>
+              ⚠ జాగ్రత్త వహించాల్సిన తేదీలు: <strong className="font-mono-tabular">{activeMonthForecast.cautionDatesTe}</strong>
             </span>
             <span className="text-[#C9A96E] font-semibold">
-              🙏 మాస పరిహారం: {activeMonthForecast.monthlyRemedyTe}
+              ✦ మాస పరిహారం: {activeMonthForecast.monthlyRemedyTe}
             </span>
           </div>
         </div>

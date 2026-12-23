@@ -199,7 +199,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
                 dominantBaseline="central"
                 fill="rgba(237,232,224,0.42)"
                 fontSize={10}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
               >
                 {h.house}
               </text>
@@ -219,7 +219,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
                 dominantBaseline="central"
                 fill="#C9A96E"
                 fontSize={11}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                 fontWeight={600}
               >
                 లగ్నం (ASC) {Math.floor(chart.ascendant.activeLon % 30)}°
@@ -231,7 +231,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
                 dominantBaseline="central"
                 fill="#9B8FD4"
                 fontSize={11}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                 fontWeight={600}
               >
                 MC {Math.floor(chart.midheaven.activeLon % 30)}°
@@ -335,7 +335,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
                 dominantBaseline="central"
                 fill={planet.isRetrograde ? '#D47B7B' : 'rgba(237,232,224,0.68)'}
                 fontSize={9.5}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
               >
                 {Math.floor(planet.degreeInSign)}°{planet.isRetrograde ? 'వ' : ''}
               </text>
@@ -428,7 +428,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
                     fill="#5BBFB5"
                     fontSize={8.5}
                     fontWeight={700}
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                   >
                     {lang === 'te'
                       ? `[గో]${tpTe}${Math.floor(tp.degreeInSign)}°${tp.isRetrograde ? 'వ' : ''}`
@@ -458,7 +458,7 @@ export const WesternWheelSvg: React.FC<WesternWheelProps> = ({
               fontSize={8.5}
               fontWeight={700}
             >
-              ✨ బాహ్య గోచార వలయం (Live Transits Ring)
+              ✦ బాహ్య గోచార వలయం (Live Transits Ring)
             </text>
           </g>
         )}
@@ -607,7 +607,7 @@ export const NorthIndianKundaliSvg: React.FC<KundaliProps> = ({
                 dominantBaseline="central"
                 fill="#C9A96E"
                 fontSize={11}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                 fontWeight={600}
               >
                 {signNumber} {signInfo.glyph}
@@ -691,7 +691,7 @@ export const NorthIndianKundaliSvg: React.FC<KundaliProps> = ({
                         fill="#5BBFB5"
                         fontSize={8.5}
                         fontWeight={700}
-                        fontFamily="JetBrains Mono, monospace"
+                        fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                       >
                         {lang === 'te'
                           ? `[గో]${tpTe}${Math.floor(tp.degreeInSign)}°${tp.isRetrograde ? 'వ' : ''}`
@@ -727,7 +727,7 @@ export const NorthIndianKundaliSvg: React.FC<KundaliProps> = ({
               fontSize={9}
               fontWeight={700}
             >
-              ✨ లైవ్ గోచార కవచం (Live Transits Overlay)
+              ✦ లైవ్ గోచార కవచం (Live Transits Overlay)
             </text>
           </g>
         )}
@@ -883,7 +883,7 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
                 textAnchor="end"
                 fill="rgba(237,232,224,0.28)"
                 fontSize={9.5}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
               >
                 B{bhavaNum}
               </text>
@@ -1004,9 +1004,9 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
                     fill="#5BBFB5"
                     fontSize={9.2}
                     fontWeight={700}
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
                   >
-                    {lang === 'te' ? '✨గో: ' : '✨Tr: '}
+                    {lang === 'te' ? '✦గో: ' : '✦Tr: '}
                     {signTransitPlanets[sign.index]
                       .map((tp) => {
                         const tpName = TELUGU_PLANETS[tp.id]?.shortTe ?? tp.id.slice(0, 2);
@@ -1056,7 +1056,7 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
           textAnchor="middle"
           fill="rgba(237,232,224,0.62)"
           fontSize={10.5}
-          fontFamily="JetBrains Mono, monospace"
+          fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
         >
           {chart.input.date} · {chart.input.time} · {chart.input.city}
         </text>
@@ -1102,7 +1102,7 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
           textAnchor="middle"
           fill="rgba(237,232,224,0.45)"
           fontSize={9.5}
-          fontFamily="JetBrains Mono, monospace"
+          fontFamily="'JetBrains Mono', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Symbols 2', monospace"
         >
           {lang === 'te'
             ? `చిత్రపక్ష (లహరి) అయనాంశం: ${chart.ayanamsaFormatted}`
@@ -1130,7 +1130,7 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
               fontSize={10}
               fontWeight={700}
             >
-              ✨ లైవ్ గోచార కవచం (Live Transits Overlay Active)
+              ✦ లైవ్ గోచార కవచం (Live Transits Overlay Active)
             </text>
           </g>
         )}
