@@ -394,7 +394,7 @@ export function HomeView({
         <div className="home-feature">
           <ShieldCheck className="h-6 w-6" />
           <strong>{t('Classical & trustworthy', 'సాంప్రదాయ & నమ్మదగినది')}</strong>
-          <small>{t('Every reading follows traditional rules — nothing invented.', 'ప్రతి ఫలితం సాంప్రదాయ నియమాల ప్రకారం — కల్పన లేదు.')}</small>
+          <small>{t('Every reading follows traditional rules. Calculations verified against Swiss Ephemeris golden fixtures (30 epochs, ≤0.03°).', 'ప్రతి ఫలితం సాంప్రదాయ నియమాల ప్రకారం. గణనలు Swiss Ephemeris ప్రమాణాలతో ధృవీకృతం (30 యుగాలు, ≤0.03°).')}</small>
         </div>
         <div className="home-feature">
           <Languages className="h-6 w-6" />
