@@ -65,6 +65,15 @@ import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from '../src/componen
 import { GRANTHA_PAGES, GRANTHA_PAGE_COUNT } from '../src/engine/granthaPageMap.ts';
 import { PremiumConsultationDocument } from '../src/components/PremiumConsultationDocument.tsx';
 import { buildPremiumConsultation } from '../src/premium/consultationEngine.ts';
+import {
+  sanitizeReferrer,
+  referrerFooterLine,
+  loadStoredReferrers,
+  saveStoredReferrers,
+  activeReferrerOf,
+  REFERRER_STORE_KEY,
+  type StoredReferrer,
+} from '../src/engine/referrerBook.ts';
 
 let checks = 0;
 function check(ok: unknown, label: string) {
@@ -309,5 +318,61 @@ const premiumMarkup = renderToStaticMarkup(React.createElement(PremiumConsultati
 check(premiumMarkup.length > 5_000, `Premium consultation PDF renders (${premiumMarkup.length} chars)`);
 check(!premiumMarkup.includes('**'), 'Premium PDF: no markdown leak');
 check(!premiumMarkup.includes('NaN'), 'Premium PDF: no NaN leak');
+
+/* ================================================================== */
+/* 5. REFERRER / PANDIT BRANDING — co-branded book parity               */
+/* ================================================================== */
+
+// Sanitization rules
+check(sanitizeReferrer(null) === null, 'Referrer: null input rejected');
+check(sanitizeReferrer({ name: '   ', phone: '9848012345' }) === null, 'Referrer: blank name rejected');
+check(sanitizeReferrer({ name: 'శ్రీనివాస్', phone: '12' }) === null, 'Referrer: invalid phone rejected');
+const brand = sanitizeReferrer({
+  name: '  శ్రీ   వేంకటరమణ  శాస్త్రి ',
+  phone: '98480 12345',
+  titleTe: 'జ్యోతిష పండితులు',
+  placeTe: 'కామారెడ్డి',
+  storyTe: 'ముప్పై ఏళ్లుగా జ్యోతిష సేవలో నిమగ్నులు. వేద పండిత వంశం. వేలాది జాతకాలు పరిశీలించిన అనుభవం.',
+  photoDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+});
+check(brand !== null, 'Referrer: valid brand accepted');
+check(brand!.name === 'శ్రీ వేంకటరమణ శాస్త్రి', 'Referrer: whitespace normalized');
+check(referrerFooterLine(brand!).includes('వేంకటరమణ') && referrerFooterLine(brand!).includes('98480 12345'), 'Referrer: footer line carries name and phone');
+const longStory = sanitizeReferrer({ name: 'X Y', phone: '9848012345', storyTe: 'క'.repeat(5000) });
+check(longStory!.storyTe!.length === 1200, 'Referrer: story capped at 1200 chars');
+const badPhoto = sanitizeReferrer({ name: 'X Y', phone: '9848012345', photoDataUrl: 'javascript:alert(1)' });
+check(badPhoto!.photoDataUrl === undefined, 'Referrer: non-image photo URL rejected');
+
+// Storage round-trip through a fake Storage
+{
+  const mem = new Map<string, string>();
+  const fake = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
+  const list: StoredReferrer[] = [{ ...brand!, id: 'ref-1', createdAt: '2026-12-22T00:00:00Z' }];
+  check(saveStoredReferrers(fake, list), 'Referrer: saved to storage');
+  check(mem.has(REFERRER_STORE_KEY), 'Referrer: stored under the documented key');
+  const loaded = loadStoredReferrers(fake);
+  check(loaded.length === 1 && loaded[0].name === brand!.name && loaded[0].phone === brand!.phone, 'Referrer: storage round-trip preserves brand');
+  check(activeReferrerOf(loaded, 'ref-1')?.id === 'ref-1' && activeReferrerOf(loaded, null) === null, 'Referrer: active selection resolves');
+  check(loadStoredReferrers(null).length === 0, 'Referrer: no storage → empty list, no crash');
+}
+
+// The book rendered WITH the pandit stamp: footer on every page + big intro on page 1.
+const brandedMarkup = renderToStaticMarkup(
+  React.createElement(ClassicalJathakaPdfDocument, {
+    chart, jathakam, verificationReport, astroVisionReport, advancedAppendices, upayaReport, lifeChronicle,
+    referrer: brand,
+  })
+);
+const footerCount = (brandedMarkup.match(/data-referrer-footer="1"/g) ?? []).length;
+check(footerCount === JATHAKAM_PDF_PAGES, `Referrer: footer stamped on every one of the ${JATHAKAM_PDF_PAGES} pages (got ${footerCount})`);
+const introCount = (brandedMarkup.match(/data-referrer-intro="1"/g) ?? []).length;
+check(introCount === 1, 'Referrer: exactly one intro block (first page)');
+check(brandedMarkup.includes('ముప్పై ఏళ్లుగా జ్యోతిష సేవలో'), 'Referrer: pandit story printed on the first page');
+check(brandedMarkup.includes('వేంకటరమణ శాస్త్రి'), 'Referrer: pandit name printed');
+check((brandedMarkup.match(/98480 12345/g) ?? []).length >= JATHAKAM_PDF_PAGES, 'Referrer: phone number appears on every page');
+check((brandedMarkup.match(/data:image\/png;base64/g) ?? []).length >= JATHAKAM_PDF_PAGES, 'Referrer: photo appears on every page (footer) and large on page 1');
+// Unbranded book carries no stamp at all.
+check(!markup.includes('data-referrer-footer') && !markup.includes('అందించినవారు'), 'Unbranded book: no referrer stamp anywhere');
+check(!brandedMarkup.includes('**') && !brandedMarkup.includes('NaN'), 'Branded book: rendering hygiene holds');
 
 console.log(`✓ PDF + Vastu + classical-reference proof: ${checks} checks passed (citation audit over ${sourceFiles.length} source files, vastu mandala/zone vectors, ayadi shadvarga vectors, 37-page book render parity, premium PDF render).`);

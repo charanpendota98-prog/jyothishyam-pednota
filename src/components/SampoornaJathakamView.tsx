@@ -36,6 +36,8 @@ import { generateVerificationAndAnalysisReport } from '../engine/jathakaVerifica
 import { generateAstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import { generateSiddhantaAdvancedAppendices } from '../engine/siddhantaAdvancedAppendices.ts';
 import { generateSampoornaLifeChronicle } from '../engine/sampoornaLifeChronicleEngine.ts';
+import { ReferrerBrandManager } from './ReferrerBrandManager.tsx';
+import type { ReferrerBrand } from '../engine/referrerBook.ts';
 import { generateKundaliSookshmaNadiReport } from '../engine/kundaliSookshmaNadiEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
 import { computeAvakahada } from '../engine/avakahadaEngine.ts';
@@ -154,6 +156,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const [pdfProgress, setPdfProgress] = useState<PdfExportProgress | null>(null);
   const [isPrintSettingsOpen, setIsPrintSettingsOpen] = useState<boolean>(false);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
+  const [referrerBrand, setReferrerBrand] = useState<ReferrerBrand | null>(null);
 
   const pdfBookContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -304,6 +307,11 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             <p className="text-xs text-[#EDE8E0]/85 mt-0.5">
               ఇది దృక్ సిద్ధాంత గణన, తెలుగు పంచాంగ సంప్రదాయం ప్రకారం {JATHAKAM_PDF_PAGES} పుటల A4 సంపూర్ణ జీవిత జాతక పత్రికగా రూపొందించబడింది. క్రింది బటన్ నొక్కగానే నేరుగా {JATHAKAM_PDF_PAGES}-పుటల .PDF ఫైల్ డౌన్‌లోడ్ అవుతుంది.
             </p>
+            {referrerBrand && (
+              <p className="text-[11px] text-[#5BBFB5] font-semibold mt-1">
+                ✓ పండిట్ ముద్ర సక్రియం: {referrerBrand.titleTe ? `${referrerBrand.titleTe} ` : ''}{referrerBrand.name} · {referrerBrand.phone} — ప్రతి పుట అడుగున & మొదటి పుటలో ముద్రించబడుతుంది
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -351,6 +359,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             astroVisionReport={astroVisionReport}
             advancedAppendices={siddhantaAppendices}
             lifeChronicle={lifeChronicle}
+            referrer={referrerBrand}
           />
         </div>
       </div>
@@ -435,6 +444,9 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             </button>
           </div>
         </div>
+
+        {/* పండిట్ / రిఫరర్ ముద్ర — co-branded book branding */}
+        <ReferrerBrandManager onActiveBrandChange={setReferrerBrand} />
 
         {/* 6-Highlight Pillar Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 pt-5">
