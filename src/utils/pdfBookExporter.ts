@@ -267,7 +267,11 @@ export async function exportClassicalJathakaToPdf(
 
   const a4WidthMm = 210;
   const a4HeightMm = 297;
-  const marginMm = 6;
+  // పుట చట్రం కోసం కంటెంట్ మార్జిన్: బయటి మరూన్ గీత 4.6mm, లోపలి బంగారు గీత 6.4mm;
+  // కంటెంట్ 8.5mm నుంచి మొదలవుతుంది — ఫ్రేమ్ ఎప్పుడూ కంటెంట్‌ను తాకదు.
+  const marginMm = 8.5;
+  const frameOuterMm = 4.6;
+  const frameInnerMm = 6.4;
   const printableWidthMm = a4WidthMm - marginMm * 2;
   const printableHeightMm = a4HeightMm - marginMm * 2;
 
@@ -276,11 +280,23 @@ export async function exportClassicalJathakaToPdf(
   // విభజిస్తాము — ప్రతి షీట్ అదే గ్రంథ-పుట సంఖ్యతో ముద్రించబడుతుంది
   // (నిజమైన అచ్చు పుస్తకాల్లా: "పుట 27 / 37" తరువాతి షీట్‌లో "continued").
   let sheetCount = 0;
+
+  /** ప్రతి షీటుకూ పూర్తి-పుట డబుల్ ఫ్రేమ్ (మరూన్ + బంగారు) — పుస్తక పుటలా. */
+  const drawPageFrame = (): void => {
+    pdf.setLineWidth(1.1);
+    pdf.setDrawColor(122, 24, 24);
+    pdf.rect(frameOuterMm, frameOuterMm, a4WidthMm - frameOuterMm * 2, a4HeightMm - frameOuterMm * 2);
+    pdf.setLineWidth(0.35);
+    pdf.setDrawColor(201, 169, 110);
+    pdf.rect(frameInnerMm, frameInnerMm, a4WidthMm - frameInnerMm * 2, a4HeightMm - frameInnerMm * 2);
+  };
+
   const addSheet = (): void => {
     if (sheetCount > 0) {
       pdf.addPage('a4', 'portrait');
     }
     sheetCount += 1;
+    drawPageFrame();
   };
 
   for (let i = 0; i < totalPages; i++) {
@@ -347,15 +363,39 @@ export async function exportClassicalJathakaToPdf(
       const addSheetImage = (dataUrl: string, heightMm: number, continued: boolean): void => {
         addSheet();
         pdf.addImage(dataUrl, 'JPEG', marginMm, marginMm, printableWidthMm, heightMm, undefined, 'SLOW');
+
+        // పుట-సంఖ్య ప్లేట్ (cartouche): అడుగు ఫ్రేమ్ గీతను కలిపే బంగారు చట్రం —
+        // అచ్చు పుస్తకాల్లో పుట సంఖ్య ఎలా ఉంటుందో అలా.
+        const label = continued ? `${footerBase}  ·  continued` : footerBase;
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(6.5);
-        pdf.setTextColor(150, 140, 120);
-        pdf.text(
-          continued ? `${footerBase}  ·  continued` : footerBase,
-          a4WidthMm / 2,
-          a4HeightMm - 2.2,
-          { align: 'center' }
-        );
+        pdf.setFontSize(6.2);
+        const plateWidth = Math.min(a4WidthMm - 40, pdf.getTextWidth(label) + 8);
+        const plateHeight = 4.6;
+        const plateTop = a4HeightMm - frameOuterMm - plateHeight / 2;
+        const plateLeft = a4WidthMm / 2 - plateWidth / 2;
+        pdf.setFillColor(255, 254, 250);
+        pdf.setDrawColor(201, 169, 110);
+        pdf.setLineWidth(0.35);
+        pdf.rect(plateLeft, plateTop, plateWidth, plateHeight, 'FD');
+        pdf.setTextColor(122, 24, 24);
+        pdf.text(label, a4WidthMm / 2, plateTop + plateHeight / 2 + 1.1, { align: 'center' });
+
+        // పొట్టి పుట అడుగున మిగిలిన ఖాళీ సహజంగా కనిపించేలా — పుస్తక శైలి అలంకారం
+        // (బంగారు గీతలు + మరూన్ బిందువు). కంటెంట్ ముగిసిన 9mm కింద గీస్తాము.
+        const contentBottomMm = marginMm + heightMm;
+        const ornamentY = contentBottomMm + 9;
+        if (ornamentY < a4HeightMm - frameOuterMm - 24) {
+          const cx = a4WidthMm / 2;
+          pdf.setDrawColor(201, 169, 110);
+          pdf.setLineWidth(0.4);
+          pdf.line(cx - 26, ornamentY, cx - 7, ornamentY);
+          pdf.line(cx + 7, ornamentY, cx + 26, ornamentY);
+          pdf.setFillColor(122, 24, 24);
+          pdf.circle(cx, ornamentY, 1.3, 'F');
+          pdf.setFillColor(201, 169, 110);
+          pdf.circle(cx - 5, ornamentY, 0.55, 'F');
+          pdf.circle(cx + 5, ornamentY, 0.55, 'F');
+        }
       };
 
       if (fullHeightMm <= printableHeightMm * 1.02) {

@@ -499,7 +499,10 @@
   min-height: 0 !important;
   margin: 0 !important;
   padding: 3.5mm 4.5mm !important;
-  border-width: 1.2pt !important;
+  /* పుట చట్రం ఇక్కడ కాదు — ఎగుమతి చేసేటప్పుడు jsPDF ప్రతి A4 షీటుకూ
+     పూర్తి-పుట డబుల్ ఫ్రేమ్ (మరూన్ + బంగారు గీత) గీస్తుంది, అందుకే
+     పొట్టి పుటలు కూడా పుస్తక పుటలా కనిపిస్తాయి (ఫ్రేమ్ మధ్యలో ఆగదు). */
+  border-width: 0 !important;
   box-shadow: none !important;
   font-size: 7.9pt !important;
   line-height: 1.26 !important;
