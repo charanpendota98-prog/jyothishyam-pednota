@@ -337,7 +337,8 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
   const exporterSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf-8');
   check(!exporterSrc.includes('renderHeightMm = printableHeightMm'), 'PDF exporter: no page-shrink-to-fit branch remains');
   check(exporterSrc.includes('continued'), 'PDF exporter: tall pages are sliced with continued footer labels');
-  check(exporterSrc.includes('maxSliceHeightPx'), 'PDF exporter: vertical slicing against A4 printable height');
+  check(exporterSrc.includes('maxSliceCssPx'), 'PDF exporter: vertical slicing against A4 printable height');
+  check(exporterSrc.includes('renderCrop') && !exporterSrc.includes('sliceCtx.drawImage'), 'PDF exporter: slices rendered as html2canvas crops — no giant intermediate canvas drawImage (renderer-crash safe)');
   check(exporterSrc.includes('page ${logicalNum} / ${GRANTHA_PAGES.length}'), 'PDF exporter: footer prints the logical grantha page number on every sheet');
 }
 

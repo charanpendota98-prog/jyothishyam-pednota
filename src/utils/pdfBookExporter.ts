@@ -308,36 +308,42 @@ export async function exportClassicalJathakaToPdf(
     pageEl.classList.add(A4_EXPORT_CLASS);
 
     try {
-      const canvas = await html2canvas(pageEl, {
-        scale: renderScale,
-        useCORS: true,
-        backgroundColor: '#FFFEFA',
-        logging: false,
-        windowWidth: 820,
-        onclone: (clonedDoc, clonedEl) => {
-          sanitizeCloneForHtml2Canvas(clonedDoc, clonedEl, '#FFFEFA');
-        },
-      });
-
-      const imgWidthPx = canvas.width;
-      const imgHeightPx = canvas.height;
-
-      // పూర్తి వెడల్పు ఎప్పుడూ 198 mm — mm ప్రమాణం ఇక్కడ స్థిరం.
-      const pxPerMm = imgWidthPx / printableWidthMm;
-      const fullHeightMm = imgHeightPx / pxPerMm;
-      // ఒక్క A4 షీట్‌లో పట్టే గరిష్ఠ ఎత్తు (px) — కింద పుట-సంఖ్యకు కొద్దిగా చోటు వదిలి.
-      const maxSliceHeightPx = Math.floor((printableHeightMm - 2.5) * pxPerMm);
+      // ముద్రణ నియమం: ప్రతి షీట్ పూర్తి A4 వెడల్పులోనే — ఎప్పుడూ కుదింపు లేదు.
+      // ఒక గ్రంథ పుట A4 కంటే పొడవుగా ఉంటే, html2canvas తో నేరుగా A4 ఎత్తు ముక్కలుగా
+      // (crop) రెండరిస్తాము — భారీ మధ్యంతర canvas ఎప్పుడూ సృష్టించము
+      // (పెద్ద canvas→canvas drawImage కొన్ని బ్రౌజర్లలో renderer ను క్రాష్ చేస్తుంది).
+      const elWidthCss = pageEl.offsetWidth;
+      const elHeightCss = pageEl.offsetHeight;
+      const mmPerCssPx = printableWidthMm / elWidthCss;
+      const fullHeightMm = elHeightCss * mmPerCssPx;
+      // ఒక్క A4 షీట్‌లో పట్టే గరిష్ఠ CSS ఎత్తు — కింద పుట-సంఖ్యకు కొద్దిగా చోటు వదిలి.
+      const maxSliceCssPx = Math.max(50, Math.floor((printableHeightMm - 2.5) / mmPerCssPx));
 
       // బుక్‌మార్క్ ఈ గ్రంథ-పుట మొదలయ్యే భౌతిక షీట్‌కు చూపాలి.
       const startSheet = sheetCount + 1;
-
       const footerBase = `Sri Sampoorna Jathaka Maha Grantha  ·  page ${logicalNum} / ${GRANTHA_PAGES.length}`;
+
+      const renderCrop = async (yCss: number, hCss: number): Promise<string> => {
+        const canvas = await html2canvas(pageEl, {
+          scale: renderScale,
+          useCORS: true,
+          backgroundColor: '#FFFEFA',
+          logging: false,
+          windowWidth: 820,
+          x: 0,
+          y: yCss,
+          width: elWidthCss,
+          height: hCss,
+          onclone: (clonedDoc, clonedEl) => {
+            sanitizeCloneForHtml2Canvas(clonedDoc, clonedEl, '#FFFEFA');
+          },
+        });
+        return canvas.toDataURL('image/jpeg', jpegQuality);
+      };
 
       if (fullHeightMm <= printableHeightMm) {
         // సాధారణ పుట — ఒకే A4 షీట్, పూర్తి వెడల్పు.
-        const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
-        const renderHeightMm = fullHeightMm;
-
+        const imgData = await renderCrop(0, elHeightCss);
         addSheet();
         pdf.addImage(
           imgData,
@@ -345,45 +351,22 @@ export async function exportClassicalJathakaToPdf(
           marginMm,
           marginMm,
           printableWidthMm,
-          renderHeightMm,
+          fullHeightMm,
           undefined,
           'SLOW'
         );
-
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(6.5);
         pdf.setTextColor(150, 140, 120);
         pdf.text(footerBase, a4WidthMm / 2, a4HeightMm - 2.2, { align: 'center' });
       } else {
-        // పొడవుైన పుట — నిలువుగా A4 షీట్లుగా విభజన (కుదింపు లేదు, అక్షర పరిమాణం సమానం).
-        const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = imgWidthPx;
-        const sliceCtx = sliceCanvas.getContext('2d');
-        if (!sliceCtx) {
-          throw new Error('Canvas 2D context unavailable for page slicing.');
-        }
-
-        let srcY = 0;
+        // పొడవుైన పుట — A4 ఎత్తు ముక్కలుగా విభజన; ప్రతి ముక్క అదే పుట సంఖ్యతో.
+        let yCss = 0;
         let sliceIdx = 0;
-        while (srcY < imgHeightPx) {
-          const sliceHeightPx = Math.min(maxSliceHeightPx, imgHeightPx - srcY);
-          sliceCanvas.height = sliceHeightPx;
-          sliceCtx.fillStyle = '#FFFEFA';
-          sliceCtx.fillRect(0, 0, imgWidthPx, sliceHeightPx);
-          sliceCtx.drawImage(
-            canvas,
-            0,
-            srcY,
-            imgWidthPx,
-            sliceHeightPx,
-            0,
-            0,
-            imgWidthPx,
-            sliceHeightPx
-          );
-          const sliceData = sliceCanvas.toDataURL('image/jpeg', jpegQuality);
-          const sliceHeightMm = sliceHeightPx / pxPerMm;
-
+        while (yCss < elHeightCss) {
+          const hCss = Math.min(maxSliceCssPx, elHeightCss - yCss);
+          const sliceData = await renderCrop(yCss, hCss);
+          const sliceHeightMm = hCss * mmPerCssPx;
           addSheet();
           pdf.addImage(
             sliceData,
@@ -395,7 +378,6 @@ export async function exportClassicalJathakaToPdf(
             undefined,
             'SLOW'
           );
-
           pdf.setFont('helvetica', 'normal');
           pdf.setFontSize(6.5);
           pdf.setTextColor(150, 140, 120);
@@ -405,14 +387,11 @@ export async function exportClassicalJathakaToPdf(
             a4HeightMm - 2.2,
             { align: 'center' }
           );
-
-          srcY += sliceHeightPx;
+          yCss += hCss;
           sliceIdx += 1;
           // షీట్ల మధ్య UI/CDP శ్వాస తీసుకునేలా — భారం ఉన్నా ఎగుమతి ఆగకూడదు.
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
-        sliceCanvas.width = 0;
-        sliceCanvas.height = 0;
       }
 
       // ఈ గ్రంథ-పుట ఏ భౌతిక షీట్‌తో మొదలైందో నమోదు (బుక్‌మార్కుల కోసం).
