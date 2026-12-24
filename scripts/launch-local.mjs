@@ -136,10 +136,18 @@ if (fs.existsSync(tsxBin)) {
   serverVia = 'node --experimental-strip-types';
 }
 
+const HOST = process.env.HOST?.trim() || '127.0.0.1';
+const AUTH_ON = Boolean(process.env.JYOTHISHYA_AUTH?.trim());
 log(`సర్వర్ మొదలవుతోంది (${serverVia}) — http://localhost:${PORT}`);
+if (HOST === '127.0.0.1' || HOST === 'localhost') {
+  log('🔒 ప్రైవేట్ మోడ్: ఈ కంప్యూటర్ నుంచే తెరుచుకుంటుంది — నెట్‌వర్క్‌లో ఇతరులకు కనిపించదు.');
+} else {
+  warn(`⚠  HOST=${HOST} — ఈ యాప్ నెట్‌వర్క్‌లో ఇతరులకూ కనిపిస్తుంది. ఒంటరిగా ఉంచాలంటే HOST=127.0.0.1 వాడండి.`);
+}
+if (AUTH_ON) log('🔑 పాస్‌వర్డ్ గోడ ON (JYOTHISHYA_AUTH) — తెరిచేటప్పుడు యూజర్/పాస్‌వర్డ్ అడుగుతుంది.');
 const server = spawn(serverCmd, serverArgs, {
   cwd: ROOT,
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT) },
+  env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), HOST },
   stdio: ['ignore', 'inherit', 'inherit'],
 });
 

@@ -53,6 +53,20 @@ free port (3001, 3002 …) is picked automatically.
 (override with `JYOTHISHYA_DATA_DIR=/path/to/folder`), and PDF downloads go to your normal
 Downloads folder — nothing leaves the machine.
 
+### Privacy — one person, one machine (ప్రైవేట్, ఒక్కరే వాడేది)
+
+Production mode binds to **127.0.0.1** only, so nobody else on your Wi‑Fi/office network can
+open it. Everything (charts, dashas, PDF rendering) runs in your browser; without
+`GEMINI_API_KEY` nothing leaves the machine. To put a password in front of the whole app:
+
+```bash
+JYOTHISHYA_AUTH='user:strong-password' npm run app
+```
+
+`HOST=0.0.0.0` opts into network exposure (only do this behind a firewall/proxy). VM and
+cloud setups — Cloudflare Tunnel, Caddy HTTPS, systemd auto-start, backup and a security
+checklist — are in **[`docs/PRIVATE-DEPLOYMENT.md`](docs/PRIVATE-DEPLOYMENT.md)** (Telugu).
+
 ### Make it feel permanent
 
 - **Windows:** right-click `Jyotishyam.bat` → *Send to* → *Desktop (create shortcut)*, then

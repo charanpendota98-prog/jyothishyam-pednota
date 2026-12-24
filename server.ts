@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { createServer } from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -137,6 +138,42 @@ export const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(securityHeaders);
+
+/**
+ * ప్రైవేట్ యాక్సెస్ గేట్ (ఐచ్ఛికం) — `JYOTHISHYA_AUTH="user:password"` ఇచ్చినప్పుడు
+ * యాప్ మొత్తానికీ (పేజీలు, PDF, API) బ్రౌజర్ పాస్‌వర్డ్ గోడ పడుతుంది.
+ * ఇవ్వకపోతే ఏమీ మారదు (లోకల్‌లో నడిపేవారికి ఇబ్బంది ఉండకూడదు).
+ */
+const AUTH_CREDENTIAL = process.env.JYOTHISHYA_AUTH?.trim();
+if (AUTH_CREDENTIAL) {
+  const separator = AUTH_CREDENTIAL.indexOf(':');
+  if (separator <= 0 || separator === AUTH_CREDENTIAL.length - 1) {
+    console.error(
+      '[server] JYOTHISHYA_AUTH తప్పు రూపంలో ఉంది — "user:password" అని ఇవ్వండి.'
+    );
+    process.exit(1);
+  }
+  const expectedUser = AUTH_CREDENTIAL.slice(0, separator);
+  const expectedPass = AUTH_CREDENTIAL.slice(separator + 1);
+  const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest();
+  const expectedUserDigest = digest(expectedUser);
+  const expectedPassDigest = digest(expectedPass);
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const header = req.headers.authorization ?? '';
+    if (header.startsWith('Basic ')) {
+      const decoded = Buffer.from(header.slice(6), 'base64').toString('utf8');
+      const sep = decoded.indexOf(':');
+      if (sep > 0) {
+        const userOk = timingSafeEqual(digest(decoded.slice(0, sep)), expectedUserDigest);
+        const passOk = timingSafeEqual(digest(decoded.slice(sep + 1)), expectedPassDigest);
+        if (userOk && passOk) return next();
+      }
+    }
+    res.setHeader('WWW-Authenticate', 'Basic realm="Jyotishyam", charset="UTF-8"');
+    return res.status(401).type('text/plain').send('Jyotishyam: authentication required');
+  });
+}
+
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/agents', agentRouter);
 app.use('/api/premium', premiumRouter);
@@ -1285,6 +1322,11 @@ app.use(errorHandler);
 
 export async function startServer() {
   const PORT = Number(process.env.PORT ?? 3000);
+  // ప్రైవేట్ డిఫాల్ట్: ప్రొడక్షన్‌లో ఈ కంప్యూటర్ నుంచి మాత్రమే (127.0.0.1) తెరుచుకుంటుంది —
+  // అదే నెట్‌వర్క్‌లో ఉన్న ఇతరులకు కనిపించదు. నెట్‌వర్క్‌కు తెరవాలంటే HOST=0.0.0.0 ఇవ్వండి.
+  const HOST =
+    process.env.HOST?.trim() ||
+    (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0');
   const httpServer = createServer(app);
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -1326,15 +1368,15 @@ export async function startServer() {
       reject(err);
     };
     httpServer.once('error', onError);
-    httpServer.listen(PORT, '0.0.0.0', () => {
+    httpServer.listen(PORT, HOST, () => {
       httpServer.off('error', onError);
       resolve();
     });
   });
   console.log(
-    `Jyotishyam server running on http://0.0.0.0:${PORT} (${
+    `Jyotishyam server running on http://${HOST}:${PORT} (${
       process.env.NODE_ENV === 'production' ? 'production' : 'development'
-    } mode)`
+    } mode${AUTH_CREDENTIAL ? ', password protected' : ''})`
   );
 
   const shutdown = (signal: string) => {
