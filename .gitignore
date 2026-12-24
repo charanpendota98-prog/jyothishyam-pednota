@@ -22,3 +22,15 @@ data/
 
 # local and CI quality diagnostics
 .quality/
+
+# screenshot / debug scratch (never committed)
+shot-*.mjs
+shoot-*.mjs
+peek*
+diag*
+dbg*
+f-*.png
+fm-*.png
+*.png
+pdf-out/
+batch-*.pdf

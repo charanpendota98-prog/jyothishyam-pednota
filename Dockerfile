@@ -15,8 +15,11 @@ RUN npm run build
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
+# కంటైనర్ లోపల సేవ తప్పనిసరిగా 0.0.0.0 పై వినాలి; లేకపోతే పోర్ట్ మ్యాపింగ్ పనిచేయదు.
+# (బేర్-మెటల్ dev/prod డిఫాల్ట్ 127.0.0.1 పైనే ఉంటుంది.)
 ENV NODE_ENV=production \
     PORT=3000 \
+    HOST=0.0.0.0 \
     JYOTHISHYA_DATA_DIR=/app/data
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

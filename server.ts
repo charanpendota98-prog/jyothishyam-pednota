@@ -1,5 +1,6 @@
 // Environment must be loaded before any module body reads process.env.
 import 'dotenv/config';
+import { reviewSafetyText } from './src/agents/careSkills.ts';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { createServer } from 'node:http';
@@ -83,6 +84,22 @@ export function rateLimit(options: { windowMs: number; max: number; prefix: stri
     return next();
   };
 }
+
+/**
+ * గణన-భారం ఉన్న చార్ట్/పంచాంగ మార్గాలకు ఒక ఉమ్మడి per-IP బడ్జెట్ (P1).
+ * ఇది ప్రక్రియలో ఉండే సాధారణ పరిమితి మాత్రమే — distributed limiter లేదా
+ * authentication boundary కాదు. రేట్ పరిమితి లేని భారీ మార్గం ఉండకూడదు.
+ */
+const calcRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.CALC_RATE_LIMIT_PER_MIN ?? 120),
+  prefix: 'calc',
+});
+const ragRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.RAG_RATE_LIMIT_PER_MIN ?? 90),
+  prefix: 'rag',
+});
 
 /** Baseline response headers for every request. */
 function securityHeaders(_req: Request, res: Response, next: NextFunction) {
@@ -443,7 +460,7 @@ export function parseGeo(
 }
 
 /** Full panchanga for one civil day. `GET /api/panchanga?date=2026-10-22&lat=..&lng=..&tz=5.5` */
-app.get('/api/panchanga', (req, res) => {
+app.get('/api/panchanga', calcRateLimit, (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -464,7 +481,7 @@ app.get('/api/panchanga', (req, res) => {
 });
 
 /** Same input, POST body (for long place names / clients that avoid query strings). */
-app.post('/api/panchanga', (req, res) => {
+app.post('/api/panchanga', calcRateLimit, (req, res) => {
   try {
     const date = String(req.body?.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -479,7 +496,7 @@ app.post('/api/panchanga', (req, res) => {
 });
 
 /** Month grid. `GET /api/calendar/month?year=2026&month=10` */
-app.get('/api/calendar/month', (req, res) => {
+app.get('/api/calendar/month', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     const month = Number(req.query.month);
@@ -500,7 +517,7 @@ app.get('/api/calendar/month', (req, res) => {
 });
 
 /** Year overview: months, sankrantis, eclipses, festivals, era. */
-app.get('/api/calendar/year', (req, res) => {
+app.get('/api/calendar/year', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -512,7 +529,7 @@ app.get('/api/calendar/year', (req, res) => {
 });
 
 /** Upcoming festivals. `GET /api/festivals/upcoming?from=2026-10-22&count=12` */
-app.get('/api/festivals/upcoming', (req, res) => {
+app.get('/api/festivals/upcoming', calcRateLimit, (req, res) => {
   try {
     const from = String(req.query.from ?? todayISO());
     if (!isValidISODate(from)) return res.status(400).json({ error: 'from must be YYYY-MM-DD' });
@@ -529,7 +546,7 @@ app.get('/api/festivals/upcoming', (req, res) => {
  * Accepts either a full birth `input` (moon sign derived) or an explicit
  * `moonSignIndex` (0 = Mesha) + `moonNakshatraIndex`.
  */
-app.post('/api/gochara', (req, res) => {
+app.post('/api/gochara', calcRateLimit, (req, res) => {
   try {
     const body = req.body ?? {};
     let moonSignIndex: number;
@@ -631,7 +648,7 @@ app.get('/api/sources', (req, res) => {
 });
 
 // 1. Calculate Natal / Divisional Chart API
-app.post('/api/chart/calculate', (req, res) => {
+app.post('/api/chart/calculate', calcRateLimit, (req, res) => {
   try {
     const { input, tradition = 'vedic' } = req.body as {
       input: BirthInput;
@@ -647,7 +664,7 @@ app.post('/api/chart/calculate', (req, res) => {
 });
 
 // 2. Calculate Synastry & Ashta Koota API
-app.post('/api/chart/synastry', (req, res) => {
+app.post('/api/chart/synastry', calcRateLimit, (req, res) => {
   try {
     const { inputA, inputB, tradition = 'vedic' } = req.body as {
       inputA: BirthInput;
@@ -744,7 +761,7 @@ function v1Settings(input: any = {}, extra: Record<string, unknown> = {}) {
 }
 
 /** GET /v1/panchang?date=YYYY-MM-DD&lat=&lng=&tz= */
-app.get('/v1/panchang', (req, res) => {
+app.get('/v1/panchang', calcRateLimit, (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -770,7 +787,7 @@ app.get('/v1/panchang', (req, res) => {
 });
 
 /** GET /v1/panchang/month?year=&month=&lat=&lng=&tz= */
-app.get('/v1/panchang/month', (req, res) => {
+app.get('/v1/panchang/month', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     const month = Number(req.query.month);
@@ -795,7 +812,7 @@ app.get('/v1/panchang/month', (req, res) => {
 });
 
 /** GET /v1/festivals?year=&lat=&lng=&tz= */
-app.get('/v1/festivals', (req, res) => {
+app.get('/v1/festivals', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -819,7 +836,7 @@ app.get('/v1/festivals', (req, res) => {
 });
 
 /** GET /v1/eclipses?year=&lat=&lon=&timezone= */
-app.get('/v1/eclipses', (req, res) => {
+app.get('/v1/eclipses', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -842,7 +859,7 @@ app.get('/v1/eclipses', (req, res) => {
 });
 
 /** POST /v1/chart — accepts {input, tradition}; no birth details are stored. */
-app.post('/v1/chart', (req, res) => {
+app.post('/v1/chart', calcRateLimit, (req, res) => {
   try {
     const input = (req.body?.input ?? req.body) as BirthInput | undefined;
     const dateTime = String((input as any)?.datetime_local ?? '');
@@ -901,7 +918,7 @@ app.post('/v1/match', (req, res) => {
 });
 
 // 3. Classical Text RAG Search API
-app.post('/api/rag/search', (req, res) => {
+app.post('/api/rag/search', ragRateLimit, (req, res) => {
   try {
     const { input, tradition = 'vedic', query = '' } = req.body as {
       input?: BirthInput;
@@ -1162,8 +1179,12 @@ User Question: ${question}
 Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing specific Rasis, Bhavas, Nakshatras, Dashas, and classical texts (బృహత్ పరాశర హోరా శాస్త్రం / ఫలదీపిక) from the chart above.`,
     });
 
+    // ఆధార సమీక్షకుడి భద్రతా తనిఖీ: AI రాసిన వచనంలో భయ భాష/గ్యారంటీ ఉంటే
+    // సురక్షిత మాటకు మార్చి, ఏమి మార్చామో క్లయింట్‌కు చెబుతాము.
+    const safety = reviewSafetyText(answerText || teJathakam.currentDashaPhalamTe.phalamTe, 'te');
     return res.json({
-      answer: answerText || teJathakam.currentDashaPhalamTe.phalamTe,
+      answer: safety.saferText,
+      safety: { ok: safety.ok, flagged: safety.flagged.map((f) => ({ phrase: f.phrase, severity: f.severity, safer: f.safer })) },
       citations: passages.slice(0, 3).map((p) => p.reference),
       model: answerModel,
       engineMode: 'gemini-rag-synthesis',

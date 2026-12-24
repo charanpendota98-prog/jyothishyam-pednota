@@ -44,9 +44,9 @@
   `empty-model-response`) ఇస్తుంది; UI లో ⚠️ “ఈ విశ్లేషణ శాస్త్ర గణన నుంచి వచ్చింది,
   AI రాసినది కాదు” అని స్పష్టంగా కనిపిస్తుంది.
 
-## ఇంకా మిగిలినవి (P1 — ఇంకా చేయలేదు)
+## P1 అంశాలు (ఇప్పుడు పూర్తి — `docs/P1-DEPLOY.md`)
 
-- Dockerfile లో `ENV HOST=0.0.0.0` లేదు → `docker run -p` తో యాప్ తెరుచుకోదు.
-- README volume `/var/lib/jyotishyam` vs Dockerfile `/app/data` — ఒకటి చెయ్యాలి.
-- `chart/calculate`, `chart/synastry`, `gochara`, `rag/search`, `panchanga`, `calendar`,
-  `festivals` రూట్లకు rate limit లేదు.
+- ~~Dockerfile లో `ENV HOST=0.0.0.0` లేదు~~ — **P1 లో కలిపాం** (బేర్-మెటల్ డిఫాల్ట్ 127.0.0.1 నే).
+- ~~README volume `/var/lib/jyotishyam` vs Dockerfile `/app/data`~~ — **P1 లో `/app/data` కి కలిపాం**.
+- ~~`chart/calculate`, `chart/synastry`, `gochara`, `rag/search`, `panchanga`, `calendar`,
+  `festivals` రూట్లకు rate limit లేదు~~ — **P1 లో కలిపాం** (`CALC_RATE_LIMIT_PER_MIN`, `RAG_RATE_LIMIT_PER_MIN`).

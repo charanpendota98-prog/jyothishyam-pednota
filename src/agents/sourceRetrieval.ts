@@ -10,6 +10,7 @@ const aliases: Record<string, string> = {
 };
 const defaults: Record<AgentRequest['workflow'], string> = {
   complete: 'Natal Lagna Dasha Navamsa', career: 'Career D10', relationship: 'Marriage Synastry D9', timing: 'Dasha Vimshottari', research: 'Yoga', precision: 'Lagna Navamsa', strength: 'Shadbala Ashtakavarga', transit: 'Transit Dasha',
+  muhurta: 'Muhurta Tithi Nakshatra', guidance: 'Remedy Upaya Shanti', explain: 'Lagna Dasha Transit',
 };
 const tokenize = (s: string) => s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 /** Whole-token ranking avoids e.g. Mars matching "remarks". Explicit search

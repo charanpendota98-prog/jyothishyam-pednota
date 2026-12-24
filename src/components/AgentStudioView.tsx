@@ -16,6 +16,15 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
   const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
   const [topic, setTopic] = useState('');
   const [partnerKey, setPartnerKey] = useState('');
+  // కొత్త సాధనాలకు అవసరమైన ఇన్‌పుట్లు — ఖాళీగా ఉంటే పంపము (skill ఊహించదు).
+  const [shareBirth, setShareBirth] = useState(false);
+  const [prashnaQuestion, setPrashnaQuestion] = useState('');
+  const [prashnaNumber, setPrashnaNumber] = useState('');
+  const [babyName, setBabyName] = useState('');
+  const [babyGender, setBabyGender] = useState<'male' | 'female'>('male');
+  const [vastuName, setVastuName] = useState('');
+  const [vastuLat, setVastuLat] = useState('');
+  const [vastuLng, setVastuLng] = useState('');
   const [query, setQuery] = useState('');
   const [run, setRun] = useState<AgentRun | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,7 +36,23 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
   const partner = partners.find((p) => profileKey(p) === partnerKey);
   const selected = WORKFLOWS.find((w) => w.id === workflow)!;
   const plan = ['chart', ...selected.skills, 'synthesis', 'review'];
-  const fingerprint = JSON.stringify({ input, workflow, tradition, lang, asOf, topic, partner: workflow === 'relationship' ? partner : undefined });
+  const isMuhurta = workflow === 'muhurta';
+  const isGuidance = workflow === 'guidance';
+  const isExplain = workflow === 'explain';
+  const hasShare = isGuidance || isExplain;
+  const vastuReady = vastuName.trim().length > 0 && Number.isFinite(Number(vastuLat)) && Number.isFinite(Number(vastuLng)) && vastuLat.trim() !== '' && vastuLng.trim() !== '';
+  const extras = {
+    ...(hasShare ? { share: { includeBirthDetails: shareBirth } } : {}),
+    ...(isGuidance && prashnaQuestion.trim() ? {
+      prashna: {
+        question: prashnaQuestion.trim(),
+        ...(prashnaNumber.trim() && Number(prashnaNumber) >= 1 && Number(prashnaNumber) <= 249 ? { number: Math.round(Number(prashnaNumber)) } : {}),
+      },
+    } : {}),
+    ...(isGuidance ? { naming: { gender: babyGender, ...(babyName.trim() ? { name: babyName.trim() } : {}) } } : {}),
+    ...(isGuidance && vastuReady ? { vastu: { placeName: vastuName.trim(), lat: Number(vastuLat), lng: Number(vastuLng) } } : {}),
+  };
+  const fingerprint = JSON.stringify({ input, workflow, tradition, lang, asOf, topic, extras, partner: workflow === 'relationship' ? partner : undefined });
 
   useEffect(() => {
     generation.current++;
@@ -48,7 +73,7 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
     try {
       const response = await fetch('/api/agents/run', {
         method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, workflow, tradition, lang, asOf, topic, ...(workflow === 'relationship' ? { partner } : {}) }),
+        body: JSON.stringify({ input, workflow, tradition, lang, asOf, topic, ...extras, ...(workflow === 'relationship' ? { partner } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || t('Workflow failed. Please retry.', 'Workflow విఫలమైంది. మళ్లీ ప్రయత్నించండి.'));
@@ -109,7 +134,7 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
           <div><div className="mb-2 text-xs text-white/65">{t('Active birth profile', 'ఎంచుకున్న జన్మ వివరాలు')}</div><div className={`${field} border-dashed text-white/65`}>{input.name}<div className="mt-1 text-[11px] text-white/40">{input.date} · {input.time} · {tradition} · {input.ayanamsa}</div></div></div>
         </div>
         {workflow === 'relationship' && <div><label htmlFor="agent-partner" className="mb-2 block text-xs text-white/65">{t('Compare with an explicitly selected profile', 'పోలిక కోసం భాగస్వామి జాతకం ఎంచుకోండి')}</label><select id="agent-partner" className={field} required value={partnerKey} onChange={(e) => setPartnerKey(e.target.value)}><option value="">{t('Select partner…', 'భాగస్వామిని ఎంచుకోండి…')}</option>{partners.map((p) => <option key={profileKey(p)} value={profileKey(p)}>{p.name} · {p.date}</option>)}</select>{tradition !== 'vedic' && <p className="mt-2 text-xs text-amber-300" role="alert">{t('Select the Vedic tradition in the workspace to use Ashta Koota.', 'అష్టకూట పొందిక కోసం workspaceలో వైదిక సంప్రదాయాన్ని ఎంచుకోండి.')}</p>}</div>}
-        {selected.skills.includes('sources') && <div><label className="mb-2 block text-xs text-white/65" htmlFor="agent-topic">{t('Optional source-search keywords (not an AI chat prompt)', 'ఐచ్ఛిక గ్రంథ శోధన పదాలు (AI chat ప్రశ్న కాదు)')}</label><input id="agent-topic" className={field} maxLength={400} placeholder={t('e.g. Jupiter, Navamsa, Career', 'ఉదా: Jupiter, Navamsa, Career')} value={topic} onChange={(e) => setTopic(e.target.value)} /><p className="mt-1.5 text-[11px] text-white/40">{t('English keywords and common Telugu terms are supported. Unmatched searches return no references, not unrelated defaults.', 'English పదాలు, సాధారణ తెలుగు పదాలు ఉపయోగించవచ్చు. సరిపోలకపోతే సంబంధం లేని సూచనలు చూపించబడవు.')}</p></div>}
+        {(selected.skills.includes('sources') || isMuhurta || isGuidance) && <div><label className="mb-2 block text-xs text-white/65" htmlFor="agent-topic">{isMuhurta ? t('Purpose (e.g. marriage, house warming, business)', 'కార్యం (ఉదా: వివాహం, గృహప్రవేశం, వ్యాపారం)') : isGuidance ? t('Optional focus words', 'ఐచ్ఛిక అంశం పదాలు') : t('Optional source-search keywords (not an AI chat prompt)', 'ఐచ్ఛిక గ్రంథ శోధన పదాలు (AI chat ప్రశ్న కాదు)')}</label><input id="agent-topic" className={field} maxLength={400} placeholder={t('e.g. Jupiter, Navamsa, Career', 'ఉదా: Jupiter, Navamsa, Career')} value={topic} onChange={(e) => setTopic(e.target.value)} /><p className="mt-1.5 text-[11px] text-white/40">{t('English keywords and common Telugu terms are supported. Unmatched searches return no references, not unrelated defaults.', 'English పదాలు, సాధారణ తెలుగు పదాలు ఉపయోగించవచ్చు. సరిపోలకపోతే సంబంధం లేని సూచనలు చూపించబడవు.')}</p></div>}
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[#090C18] p-3 text-[10px] text-white/50" aria-label={t('Execution plan', 'అమలు ప్రణాళిక')}><GitBranch className="mr-1 h-3.5 w-3.5 text-[#5BBFB5]" />{plan.map((id, i) => <React.Fragment key={id}>{i > 0 && <ArrowRight className="h-3 w-3 opacity-40" />}<span>{SKILLS.find((s) => s.id === id)?.name[lang]}</span></React.Fragment>)}</div>
         <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
           <button type="submit" disabled={busy || invalidRelationship} className="inline-flex items-center gap-2 rounded-lg bg-[#C9A96E] px-5 py-2.5 text-sm font-semibold text-[#090C18] disabled:opacity-40 hover:enabled:bg-[#ddbf89]">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}{busy ? t('Running council…', 'పరిశీలన జరుగుతోంది…') : t('Run agent workflow', 'ఏజెంట్ workflow నడపండి')}</button>

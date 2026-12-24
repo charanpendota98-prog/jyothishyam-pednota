@@ -1,6 +1,10 @@
 import { AYANAMSA_METADATA, birthInputToUTCDate, type BirthInput, type ZodiacTradition } from '../engine/ephemeris.ts';
 import { WORKFLOWS, type WorkflowId } from './catalog.ts';
 
+export type PrashnaCategoryKey =
+  | 'lost_item' | 'work_delay' | 'job_career' | 'marriage' | 'health_disease'
+  | 'travel_foreign' | 'legal_dispute' | 'property_vehicle' | 'progeny' | 'general_wish';
+
 export interface AgentRequest {
   input: BirthInput;
   partner?: BirthInput;
@@ -9,6 +13,12 @@ export interface AgentRequest {
   lang: 'te' | 'en';
   asOf: string;
   topic: string;
+  /** Only what the user actually supplied. Skills must never fill these in. */
+  prashna?: { question: string; category?: PrashnaCategoryKey; number?: number };
+  naming?: { name?: string; gender?: 'male' | 'female' };
+  vastu?: { placeName: string; lat: number; lng: number };
+  /** Share text excludes birth details unless this is explicitly true. */
+  share?: { includeBirthDetails: boolean };
 }
 export class AgentValidationError extends Error {}
 const invalid = (message: string): never => { throw new AgentValidationError(message); };
@@ -77,6 +87,31 @@ export function parseAgentRequest(value: unknown, now = new Date()): AgentReques
     topic: p.topic === undefined || p.topic === '' ? '' : text(p.topic, 'topic', 400),
   };
   if (p.partner !== undefined && p.partner !== null) request.partner = birth(p.partner, 'partner');
+  if (p.prashna !== undefined) {
+    const pr = record(p.prashna);
+    request.prashna = {
+      question: text(pr.question, 'prashna.question', 240),
+      category: pr.category === undefined ? undefined : choice(pr.category, 'prashna.category',
+        ['lost_item', 'work_delay', 'job_career', 'marriage', 'health_disease', 'travel_foreign', 'legal_dispute', 'property_vehicle', 'progeny', 'general_wish'] as const,
+        'general_wish'),
+      number: pr.number === undefined ? undefined : Math.round(number(pr.number, 'prashna.number', 1, 249)),
+    };
+  }
+  if (p.naming !== undefined) {
+    const n = record(p.naming);
+    request.naming = {
+      name: n.name === undefined ? undefined : text(n.name, 'naming.name', 60),
+      gender: n.gender === undefined ? undefined : choice(n.gender, 'naming.gender', ['male', 'female'] as const, 'male'),
+    };
+  }
+  if (p.vastu !== undefined) {
+    const v = record(p.vastu);
+    request.vastu = { placeName: text(v.placeName, 'vastu.placeName', 120), lat: number(v.lat, 'vastu.lat', -90, 90), lng: number(v.lng, 'vastu.lng', -180, 180) };
+  }
+  if (p.share !== undefined) {
+    const sh = record(p.share);
+    request.share = { includeBirthDetails: sh.includeBirthDetails === true };
+  }
   if (request.workflow === 'relationship' && !request.partner) invalid('The relationship workflow requires an explicit partner profile.');
   if (request.workflow === 'relationship' && request.tradition !== 'vedic') invalid('Traditional Ashta Koota comparison requires the Vedic tradition.');
   return request;
