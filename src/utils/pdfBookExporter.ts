@@ -418,6 +418,8 @@ export async function exportClassicalJathakaToPdf(
         if (!sliceCtx) throw new Error('Canvas 2D context unavailable for page slicing.');
         try {
           const pxPerCss = imgWidthPx / Math.max(1, pageRect.width);
+          // ప్రతి షీటు నిండా నింపి కోస్తాము (కాగితం వృథా కాకూడదు); చివరి ముక్క
+          // ఖాళీగా ఉంటే ముద్రించము — షీటు అడుగున "sheet k of N" స్పష్టంగా ఉంటుంది.
           let srcY = 0;
           let sliceIdx = 0;
           // కోత ముక్కలను ముందుగా సేకరించి, మొత్తం ఎన్ని షీట్లు అని తెలిశాకే ముద్రిస్తాము —
