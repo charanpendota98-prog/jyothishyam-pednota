@@ -558,6 +558,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         </div>
 
+        {/* సమర్పణ — పండితుల ఫోటో & కథ: మొదటి పుటలోనే, పెద్దగా (యథా పాఠకుల ఆకాంక్ష) */}
+        <ReferrerIntroBlock referrer={referrer} />
+
         {/* SwastiSri Formal Horoscope Proclamation Box */}
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3.5 text-[11px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">స్వస్తిశ్రీ జన్మపత్రికా వాక్య ప్రమాణము: </strong>
@@ -788,7 +791,6 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </span>{' '}
           (భేదం {chart.nodeSphuta.differenceDeg.toFixed(2)}°). కేతువు ఎల్లప్పుడూ రాహువుకు సరిగ్గా 180° ఎదురుగా.
         </div>
-              <ReferrerIntroBlock referrer={referrer} />
         <ReferrerBrandFooter referrer={referrer} />
       </section>
 
