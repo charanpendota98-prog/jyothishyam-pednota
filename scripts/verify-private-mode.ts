@@ -86,6 +86,20 @@ async function launch(env: Record<string, string>): Promise<Launch> {
 const basic = (user: string, pass: string) =>
   'Basic ' + Buffer.from(`${user}:${pass}`, 'utf8').toString('base64');
 
+// CI లో ఈ పరీక్ష build కంటే ముందే నడుస్తుంది — అప్పుడు dist/ ఉండదు. ప్రొడక్షన్
+// సర్వర్ static ఫైల్ కోసం ఆగకుండా ఒక తాత్కాలిక స్టబ్ సృష్టించి, చివర్లో తొలగిస్తాము.
+const distDir = path.join(ROOT, 'dist');
+const distIndex = path.join(distDir, 'index.html');
+let createdDistStub = false;
+if (!fs.existsSync(distIndex)) {
+  fs.mkdirSync(distDir, { recursive: true });
+  fs.writeFileSync(
+    distIndex,
+    '<!doctype html><meta charset="utf-8"><title>Jyotishyam private-mode probe</title>'
+  );
+  createdDistStub = true;
+}
+
 console.log('\nప్రైవేట్ మోడ్ (loopback + optional password gate)');
 
 // ── 1. పాస్‌వర్డ్ లేకుండా: 127.0.0.1 పైనే, గేట్ ఉండకూడదు ──────────────────────
@@ -162,6 +176,8 @@ console.log('\nప్రైవేట్ మోడ్ (loopback + optional passwo
   child.unref();
   check(code === 1, 'malformed JYOTHISHYA_AUTH aborts startup with exit code 1 (fail-fast)');
 }
+
+if (createdDistStub) fs.rmSync(distDir, { recursive: true, force: true });
 
 console.log(`\n✓ Private-mode contract: ${checks} checks passed\n`);
 // పిల్ల ప్రాసెస్‌ల పైపులు ఈవెంట్ లూప్‌ను పట్టి ఉంచకుండా నిర్దిష్టంగా ముగించు.
