@@ -55,8 +55,8 @@ Downloads folder — nothing leaves the machine.
 
 ### Privacy — one person, one machine (ప్రైవేట్, ఒక్కరే వాడేది)
 
-Production mode binds to **127.0.0.1** only, so nobody else on your Wi‑Fi/office network can
-open it. Everything (charts, dashas, PDF rendering) runs in your browser; without
+Both `npm run app` and `npm run dev` bind to **127.0.0.1** only, so nobody else on your
+Wi‑Fi/office network can open it (and the dev server's known RCE advisory never applies). Everything (charts, dashas, PDF rendering) runs in your browser; without
 `GEMINI_API_KEY` nothing leaves the machine. To put a password in front of the whole app:
 
 ```bash

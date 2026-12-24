@@ -84,7 +84,7 @@ export const EPHEMERIS_ACCURACY = {
       "maxDeg": 0.000073,
       "maxArcsec": 0.26,
       "tolDeg": 0.01,
-      "where": "Charan 1998-05-14 08:45 IST Hyderabad"
+      "where": "Reference chart 1998-05-14 08:45 IST Hyderabad"
     },
     {
       "key": "mc",

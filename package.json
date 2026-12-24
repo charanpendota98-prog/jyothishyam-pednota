@@ -26,7 +26,7 @@
     "verify:sampradaya": "tsx scripts/verify-sampradaya.ts",
     "verify:astro": "tsx scripts/verify-astro.ts",
     "verify:invariants": "tsx scripts/verify-accuracy-invariants.ts",
-    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:invariants && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya && npm run verify:jathaka-quality && npm run verify:agents && npm run verify:premium && npm run verify:advanced && npm run verify:reader && npm run verify:api && npm run verify:private && npm run verify:pdf-vastu-refs",
+    "verify": "npm run verify:nomenclature && npm run verify:birth-time && npm run verify:iana-birth-time && npm run verify:chart-method && npm run verify:astro && npm run verify:invariants && npm run verify:panchanga && npm run verify:calendar-lunar && npm run verify:rise && npm run verify:drik && npm run verify:conventions && npm run verify:onlinejyotish && npm run verify:onlinejyotish-transits && npm run verify:festivals && npm run verify:jathaka && npm run verify:shadbala && npm run verify:sampradaya && npm run verify:jathaka-quality && npm run verify:agents && npm run verify:premium && npm run verify:advanced && npm run verify:reader && npm run verify:api && npm run verify:private && npm run verify:p0 && npm run verify:pdf-vastu-refs",
     "verify:drik": "tsx scripts/verify-drik-timing.ts",
     "verify:conventions": "tsx scripts/verify-conventions.ts",
     "verify:onlinejyotish": "tsx scripts/verify-onlinejyotish.ts",
@@ -38,7 +38,8 @@
     "verify:reader": "tsx scripts/verify-reader.ts",
     "verify:api": "tsx scripts/verify-api.ts",
     "verify:pdf-vastu-refs": "tsx scripts/verify-pdf-vastu-refs.ts",
-    "verify:private": "tsx scripts/verify-private-mode.ts"
+    "verify:private": "tsx scripts/verify-private-mode.ts",
+    "verify:p0": "tsx scripts/verify-p0-safety.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

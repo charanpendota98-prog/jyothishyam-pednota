@@ -172,7 +172,7 @@ PDF ఫైల్ (79 MB, 67 షీట్లు)
 npm install
 
 # ప్రతిసారీ (సాఫ్ట్‌వేర్‌లా)
-JYOTHISHYA_AUTH='charan:పాస్‌వర్డ్' npm run app
+JYOTHISHYA_AUTH='pandit:పాస్‌వర్డ్' npm run app
 # లేదా Windows లో Jyotishyam.bat డబుల్-క్లిక్
 ```
 

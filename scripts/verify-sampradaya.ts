@@ -22,7 +22,7 @@ const CASES: BirthInput[] = [
     tzOffsetHours: 5.5, city: 'Hyderabad', country: 'India', ayanamsa: 'lahiri', houseSystem: 'whole_sign',
   },
   {
-    name: 'Charan', date: '1998-05-14', time: '08:45', lat: 17.385, lng: 78.4867,
+    name: 'Reference chart', date: '1998-05-14', time: '08:45', lat: 17.385, lng: 78.4867,
     tzOffsetHours: 5.5, city: 'Hyderabad', country: 'India', ayanamsa: 'lahiri', houseSystem: 'whole_sign',
   },
   {

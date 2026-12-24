@@ -179,15 +179,19 @@ app.use('/api/agents', agentRouter);
 app.use('/api/premium', premiumRouter);
 
 /**
- * జెమినీ మోడల్ ఎంపిక.
- * `gemini-3.8-flash` అనే మోడల్ Google API లో లేదు — అలాంటి పేరుతో పిలిస్తే
- * ప్రతిసారి 404 వచ్చి, నిశ్శబ్దంగా స్థిర (static) సమాధానం ఇవ్వబడేది.
- * ఇప్పుడు నిజంగా ఉన్న మోడల్‌లు మాత్రమే, వరుసగా ప్రయత్నిస్తాము.
+ * జెమినీ మోడల్ ఎంపిక — **ఊహించిన పేర్లు వాడకూడదు**.
+ *
+ * నియమం: ఇక్కడ ఉన్న ప్రతి పేరు Google API లో నిజంగా ఉన్నదై ఉండాలి. పేరు తప్పితే
+ * ప్రతిసారి 404 వస్తుంది; అప్పుడు శాస్త్ర గణన (classical) మార్గానికి మారి, అది
+ * యూజర్‌కి స్పష్టంగా చెప్పాలి (నిశ్శబ్ద ఫాల్‌బ్యాక్ కూడదు).
+ *
+ * `gemini-2.0-flash` తీసేశాం — 2026-06-01 నుంచి మూసివేయబడింది. `gemini-2.5-flash`
+ * మాత్రమే ఇక్కడ నిర్ధారితం. కొత్త మోడల్ వచ్చినప్పుడు `GEMINI_MODEL` env ద్వారా
+ * ఇవ్వండి (మోడల్ పేరు Google deprecation/models పేజీలో సరిచూసిన తర్వాత మాత్రమే).
  */
 const GEMINI_MODELS: string[] = [
   process.env.GEMINI_MODEL,
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
 ].filter((m): m is string => Boolean(m && m.trim()));
 
 /** మోడల్ ఒకటి పని చేయకపోతే తదుపరిది ప్రయత్నించి, పనిచేసిన దాన్ని గుర్తుపెట్టుకుంటాము. */
@@ -275,26 +279,48 @@ function persistProfileStore(store: ProfileStore) {
 }
 
 // Pre-populated Astrologer Workspace Client Profiles (Telugu & International)
+/**
+ * ఉదాహరణ (DEMO) ప్రొఫైల్స్ — **పూర్తిగా కల్పితం**.
+ *
+ * ఈ రిపోజిటరీ పబ్లిక్; ఇక్కడ ఏ నిజమైన వ్యక్తి పేరు, పుట్టిన తేదీ, సమయం ఉండకూడదు.
+ * (గతంలో ఒక నిజమైన జాతకం సీడ్‌గా ఉండేది — git history లో అది ఇంకా ఉంది;
+ *  క్లోన్ చేసిన వారు పాత కమిట్‌లు చూడగలరు.) ఈ డేటా ఎవరి జాతకమూ కాదు.
+ * Demo profiles are entirely fictitious: no real person's birth details.
+ */
 const SEED_PROFILES: BirthInput[] = [
   {
-    id: 'charan-telugu-jathakam',
-    name: 'చరణ్ పెందోట (Charan Pendota)',
-    date: '1998-05-14',
-    time: '08:45',
-    lat: 17.3850,
+    id: 'demo-1',
+    name: 'ఉదాహరణ జాతకం 1 — రాము కుమార్ (Demo 1)',
+    date: '1990-01-01',
+    time: '12:00',
+    lat: 17.385,
     lng: 78.4867,
     tzOffsetHours: 5.5,
     city: 'హైదరాబాద్ (Hyderabad)',
     country: 'తెలంగాణ, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'సంపూర్ణ తెలుగు జాతక చక్రం — ద్వాదశ భావ ఫలితాలు, వింశోత్తరి దశా-అంతర్దశలు, మరియు రాజయోగ పరిశీలన.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — మీ సొంత జన్మ వివరాలు ఇవ్వండి.',
   },
   {
-    id: 'srinivas-visakhapatnam',
-    name: 'డా. శ్రీనివాస రావు (Dr. Srinivasa Rao)',
-    date: '1991-11-08',
-    time: '06:42',
+    id: 'demo-2',
+    name: 'ఉదాహరణ జాతకం 2 — సీతా లక్ష్మి (Demo 2)',
+    date: '1985-06-15',
+    time: '06:30',
+    lat: 16.5062,
+    lng: 80.648,
+    tzOffsetHours: 5.5,
+    city: 'విజయవాడ (Vijayawada)',
+    country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
+    ayanamsa: 'lahiri',
+    houseSystem: 'whole_sign',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — ఉదయం జననం.',
+  },
+  {
+    id: 'demo-3',
+    name: 'ఉదాహరణ జాతకం 3 — వెంకట్ రావు (Demo 3)',
+    date: '1978-11-20',
+    time: '20:45',
     lat: 17.6868,
     lng: 83.2185,
     tzOffsetHours: 5.5,
@@ -302,35 +328,21 @@ const SEED_PROFILES: BirthInput[] = [
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'దశాంశ (D10) ఉద్యోగ-రాజయోగ పరిశీలన మరియు గురు-శని అంతర్దశ విశ్లేషణ.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — రాత్రి జననం.',
   },
   {
-    id: 'lakshmi-vijayawada',
-    name: 'శ్రీమతి లక్ష్మీ ప్రసన్న (Smt. Lakshmi Prasanna)',
-    date: '1995-08-14',
-    time: '09:30',
-    lat: 16.5062,
-    lng: 80.6480,
+    id: 'demo-4',
+    name: 'ఉదాహరణ జాతకం 4 — అనన్య (Demo 4)',
+    date: '2001-03-08',
+    time: '09:15',
+    lat: 13.6288,
+    lng: 79.4192,
     tzOffsetHours: 5.5,
-    city: 'ఎన్టీఆర్ జిల్లా - విజయవాడ (NTR District)',
+    city: 'తిరుపతి (Tirupati)',
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'నవాంశ (D9) వివాహ పొందిక, అష్టకూట గుణ నిర్ణయం మరియు శుక్ర మహాదశ ఫలితాలు.',
-  },
-  {
-    id: 'swami-vivekananda-archive',
-    name: 'స్వామి వివేకానంద (Swami Vivekananda)',
-    date: '1863-01-12',
-    time: '06:33',
-    lat: 22.5726,
-    lng: 88.3639,
-    tzOffsetHours: 5.5,
-    city: 'కోల్‌కతా (Kolkata)',
-    country: 'భారతదేశం',
-    ayanamsa: 'lahiri',
-    houseSystem: 'whole_sign',
-    notes: 'ధనుర్లగ్న ఆదర్శ జాతక చక్రం — హంస మహాపురుష యోగం & రాజయోగ ప్రమాణం.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — 2000ల తర్వాత జననం.',
   },
 ];
 
@@ -980,6 +992,8 @@ app.post('/api/ai/interpret', aiRateLimit, async (req, res) => {
         report: baseline,
         passages,
         engineMode: 'classical-rag-synthesis',
+        // నిశ్శబ్ద ఫాల్‌బ్యాక్ కాదు — UI ఈ కారణాన్ని యూజర్‌కి చూపిస్తుంది.
+        aiFallbackReason: 'no-api-key',
       });
     }
 
@@ -1048,6 +1062,7 @@ ${planetSummary}`;
       report: baseline,
       passages,
       engineMode: 'classical-rag-synthesis',
+      aiFallbackReason: 'empty-model-response',
     });
   } catch (err: any) {
     // The primary calculation already failed once (invalid input) or a later
@@ -1082,6 +1097,7 @@ ${planetSummary}`;
         },
         passages,
         engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'model-error',
         notice: err?.message,
       });
     } catch (fallbackErr: any) {
@@ -1121,6 +1137,8 @@ app.post('/api/ai/chat', aiRateLimit, async (req, res) => {
       return res.json({
         answer: fallbackReply,
         citations: passages.slice(0, 3).map((p) => p.reference),
+        engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'no-api-key',
       });
     }
 
@@ -1148,6 +1166,7 @@ Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing s
       answer: answerText || teJathakam.currentDashaPhalamTe.phalamTe,
       citations: passages.slice(0, 3).map((p) => p.reference),
       model: answerModel,
+      engineMode: 'gemini-rag-synthesis',
     });
   } catch {
     // Defensive fallback: if chart calculation itself failed, answer with a
@@ -1159,6 +1178,8 @@ Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing s
       return res.json({
         answer: `${teJathakam.currentDashaPhalamTe.phalamTe}\n\nపరిహారం: ${teJathakam.currentDashaPhalamTe.pariharamTe}`,
         citations: ['బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46'],
+        engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'model-error',
       });
     } catch (fallbackErr: any) {
       return res
@@ -1322,11 +1343,11 @@ app.use(errorHandler);
 
 export async function startServer() {
   const PORT = Number(process.env.PORT ?? 3000);
-  // ప్రైవేట్ డిఫాల్ట్: ప్రొడక్షన్‌లో ఈ కంప్యూటర్ నుంచి మాత్రమే (127.0.0.1) తెరుచుకుంటుంది —
-  // అదే నెట్‌వర్క్‌లో ఉన్న ఇతరులకు కనిపించదు. నెట్‌వర్క్‌కు తెరవాలంటే HOST=0.0.0.0 ఇవ్వండి.
-  const HOST =
-    process.env.HOST?.trim() ||
-    (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0');
+  // ప్రైవేట్ డిఫాల్ట్: dev మరియు production — రెండూ ఈ కంప్యూటర్ నుంచి మాత్రమే
+  // (127.0.0.1) తెరుచుకుంటాయి. Dev server బయటికి తెరిచి ఉంటే (0.0.0.0) అదే నెట్‌వర్క్‌లో
+  // ఉన్న ఎవరైనా కోడ్ నడిపించగలరు — vite dev server RCE హెచ్చరిక (GHSA) అందుకే.
+  // నెట్‌వర్క్/ప్రివ్యూకి తెరవాలంటే స్పష్టంగా HOST=0.0.0.0 ఇవ్వండి.
+  const HOST = process.env.HOST?.trim() || '127.0.0.1';
   const httpServer = createServer(app);
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

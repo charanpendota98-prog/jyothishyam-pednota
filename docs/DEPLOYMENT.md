@@ -28,7 +28,8 @@ The server:
 - applies security headers on every response (`nosniff`, `X-Frame-Options:
   DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP; plus a strict
   CSP and HSTS when `NODE_ENV=production`);
-- binds `0.0.0.0:$PORT` (default 3000), shuts down gracefully on
+- binds `127.0.0.1:$PORT` by default (set `HOST=0.0.0.0` deliberately for
+  containers / LAN — the image sets it), shuts down gracefully on
   SIGINT/SIGTERM (10 s force-exit), and exits with a clear message when the
   port is busy.
 

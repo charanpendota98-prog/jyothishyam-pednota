@@ -34,13 +34,13 @@ npm run app          # ప్రతిసారీ (లేదా Jyotishyam.bat 
 
 ```bash
 # Windows (cmd)
-set JYOTHISHYA_AUTH=charan:MyStrongPass123 && npm run app
+set JYOTHISHYA_AUTH=pandit:MyStrongPass123 && npm run app
 
 # Windows (PowerShell)
-$env:JYOTHISHYA_AUTH="charan:MyStrongPass123"; npm run app
+$env:JYOTHISHYA_AUTH="pandit:MyStrongPass123"; npm run app
 
 # macOS / Linux
-JYOTHISHYA_AUTH='charan:MyStrongPass123' npm run app
+JYOTHISHYA_AUTH='pandit:MyStrongPass123' npm run app
 ```
 
 తర్వాత యాప్ తెరిచినప్పుడు యూజర్/పాస్‌వర్డ్ అడుగుతుంది. పేజీలు, PDF, API — **అన్నీ** రక్షితం.
@@ -81,7 +81,7 @@ sudo ufw allow 22/tcp
 sudo ufw enable
 
 # 2) యాప్‌ను లూప్‌బ్యాక్‌లోనే నడపండి + పాస్‌వర్డ్
-JYOTHISHYA_AUTH='charan:MyStrongPass123' HOST=127.0.0.1 PORT=3000 npm run app
+JYOTHISHYA_AUTH='pandit:MyStrongPass123' HOST=127.0.0.1 PORT=3000 npm run app
 ```
 
 ఇప్పుడు యాప్ బయటికి తెరుచుకోలేదు — దాన్ని సురక్షితంగా చేరుకోవడానికి రెండు మార్గాలు:
@@ -114,7 +114,7 @@ sudo systemctl restart caddy
 అప్పుడు సర్వర్‌ను ఇలా నడపండి (పాస్‌వర్డ్ తప్పనిసరి):
 
 ```bash
-JYOTHISHYA_AUTH='charan:MyStrongPass123' HOST=127.0.0.1 PORT=3000 NODE_ENV=production npm run app
+JYOTHISHYA_AUTH='pandit:MyStrongPass123' HOST=127.0.0.1 PORT=3000 NODE_ENV=production npm run app
 ```
 
 అదనంగా: క్లౌడ్ ఫైర్‌వాల్‌లో 80/443 తెరిచినా, **UFW లో 3000 ఎప్పుడూ తెరవకండి** — Caddy
@@ -155,12 +155,12 @@ After=network.target
 
 [Service]
 Type=simple
-User=charan
-WorkingDirectory=/home/charan/jyothishyam-pednota
+User=jyotishyam
+WorkingDirectory=/home/jyotishyam/jyothishyam-pednota
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3000
-Environment=JYOTHISHYA_AUTH=charan:MyStrongPass123
+Environment=JYOTHISHYA_AUTH=pandit:MyStrongPass123
 ExecStart=/usr/bin/node scripts/launch-local.mjs --no-open
 Restart=on-failure
 
