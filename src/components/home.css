@@ -27,7 +27,7 @@
 .home-hero-eyebrow {
   margin: 0 0 14px;
   letter-spacing: .3em;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: rgba(241, 220, 174, .7);
 }
@@ -53,7 +53,7 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #F1DCAE;
   background: rgba(217, 185, 123, .1);
@@ -100,7 +100,7 @@
   border-radius: 999px;
   border: 1px solid #C9A96E;
   color: #8A6D3B;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   background: #fff;
   cursor: pointer;
@@ -123,7 +123,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #6E6D58;
 }
@@ -134,7 +134,7 @@
 .home-field .birth-time-group .birth-time-meridiem button { padding: 10px 8px; }
 
 .home-chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.home-chips-label { font-size: 12px; font-weight: 600; color: #8B8A72; }
+.home-chips-label { font-size: 13px; font-weight: 600; color: #8B8A72; }
 .home-chips-row .birth-chip { cursor: pointer; }
 
 .home-quick-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
@@ -148,7 +148,7 @@
 }
 .home-generate-btn span { display: grid; text-align: left; }
 .home-generate-btn strong { font-size: 17px; line-height: 1.25; }
-.home-generate-btn small { font-size: 11.5px; opacity: .85; }
+.home-generate-btn small { font-size: 13px; opacity: .85; }
 .home-generate-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .home-quick-actions .ghost-btn {
   display: inline-flex;
@@ -157,7 +157,7 @@
   padding: 12px 22px;
   min-height: 64px;
 }
-.home-quick-note { margin: 0; font-size: 11.5px; color: #98967E; }
+.home-quick-note { margin: 0; font-size: 13px; color: #98967E; }
 
 /* ── Dark blocks (profiles / tools / steps) ───────────── */
 .home-block {
@@ -241,7 +241,7 @@
   text-overflow: ellipsis;
 }
 .home-profile-text small {
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(237, 232, 224, .55);
   white-space: nowrap;
   overflow: hidden;
@@ -290,7 +290,7 @@
 }
 .home-tool-text { display: grid; gap: 2px; min-width: 0; }
 .home-tool-text strong { font-size: 13.5px; color: #F4F0E8; }
-.home-tool-text small { font-size: 11px; color: rgba(237, 232, 224, .5); }
+.home-tool-text small { font-size: 13px; color: rgba(237, 232, 224, .5); }
 .home-tool-arrow {
   margin-left: auto;
   color: rgba(241, 220, 174, .5);
@@ -325,7 +325,7 @@
 .home-step-icon { color: #F1DCAE; }
 .home-step strong { font-size: 15px; color: #F4F0E8; }
 .home-step small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
   color: rgba(237, 232, 224, .6);
 }
@@ -352,7 +352,7 @@
 .home-feature svg { color: #C9A96E; }
 .home-feature strong { font-size: 13.5px; color: #F4F0E8; }
 .home-feature small {
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.6;
   color: rgba(237, 232, 224, .55);
 }

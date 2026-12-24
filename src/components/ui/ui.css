@@ -1,0 +1,312 @@
+/* ══════════════════════════════════════════════════════════════════
+   P2 డిజైన్ వ్యవస్థ — “ప్రతి పుట ఒకే నమూనా”
+   ──────────────────────────────────────────────────────────────────
+   ఇక్కడ టోకెన్లు + PageFrame/SectionCard/ToolTile/StatPill నియమాలు.
+   లక్ష్యం: ఏ పుట తెరిచినా ఒకే శీర్షిక నిర్మాణం, ఒకే కార్డు, ఒకే
+   అంతరం (spacing), ఒకే అక్షర స్థాయి. 13px కన్నా చిన్న వచనం లేదు.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* అంతరం (spacing) — 4px గ్రిడ్ */
+  --ui-1: 4px;
+  --ui-2: 8px;
+  --ui-3: 12px;
+  --ui-4: 16px;
+  --ui-5: 20px;
+  --ui-6: 24px;
+  --ui-8: 32px;
+  /* మూలలు */
+  --ui-radius-sm: 10px;
+  --ui-radius: 14px;
+  --ui-radius-lg: 20px;
+  --ui-radius-pill: 999px;
+  /* ఉపరితలాలు */
+  --ui-surface: #0B0E1C;
+  --ui-surface-2: #101524;
+  --ui-line: rgba(255, 255, 255, 0.09);
+  --ui-line-strong: rgba(217, 185, 123, 0.32);
+  /* వచనం — 3 స్థాయిలు మాత్రమే */
+  --ui-fg: #F4F0E8;
+  --ui-fg-2: rgba(244, 240, 232, 0.72);
+  --ui-fg-3: rgba(244, 240, 232, 0.52);
+  /* నొక్కు కనిష్ఠ కొలత */
+  --ui-tap: 44px;
+}
+
+/* ── పుట చట్రం ─────────────────────────────────────────────────── */
+.page-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-5);
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ui-3) var(--ui-4);
+  padding-bottom: var(--ui-4);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.page-header-text { min-width: 0; }
+
+.page-eyebrow {
+  margin: 0 0 var(--ui-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(217, 185, 123, 0.88);
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 4.4vw, 30px);
+  line-height: 1.24;
+  font-weight: 700;
+  color: var(--ui-fg);
+  letter-spacing: -0.01em;
+}
+
+.page-subtitle {
+  margin: var(--ui-2) 0 0;
+  max-width: 68ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ui-fg-2);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-2);
+}
+
+.page-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-5);
+  min-width: 0;
+}
+
+/* ── కార్డు ───────────────────────────────────────────────────── */
+.ui-card {
+  min-width: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.006) 55%, rgba(0, 0, 0, 0.16) 100%),
+    var(--ui-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 44px -34px rgba(0, 0, 0, 0.95);
+}
+
+.ui-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-2) var(--ui-3);
+  padding: var(--ui-4) var(--ui-4) 0;
+}
+
+.ui-card-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ui-fg);
+}
+
+.ui-card-subtitle {
+  margin: var(--ui-1) 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ui-fg-3);
+  max-width: 70ch;
+}
+
+.ui-card-action { flex: 0 0 auto; }
+
+.ui-card-body { padding: var(--ui-4); min-width: 0; }
+
+/* ── సాధన చిన్న పలక (టైల్) ───────────────────────────────────── */
+.tool-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-3);
+  width: 100%;
+  min-height: var(--ui-tap);
+  padding: var(--ui-3);
+  text-align: left;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: rgba(255, 255, 255, 0.022);
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.tool-tile:hover,
+.tool-tile[data-active] {
+  border-color: var(--ui-line-strong);
+  background: rgba(217, 185, 123, 0.08);
+}
+
+.tool-tile-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 185, 123, 0.26);
+  background: rgba(217, 185, 123, 0.07);
+  color: var(--accent-gold-bright, #F1DCAE);
+}
+
+.tool-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.tool-tile-label {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ui-fg);
+}
+
+.tool-tile-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ui-fg-3);
+}
+
+.tool-tile-badge {
+  margin-left: auto;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgba(217, 185, 123, 0.9);
+}
+
+/* ── చిన్న గణాంకం ─────────────────────────────────────────────── */
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ui-3);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.stat-pill-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent-gold-bright, #F1DCAE);
+}
+
+.stat-pill-label { font-size: 13px; line-height: 1.45; color: var(--ui-fg-2); }
+.stat-pill-hint { font-size: 13px; line-height: 1.45; color: var(--ui-fg-3); }
+
+/* ── చిన్న సందేశం ─────────────────────────────────────────────── */
+.inline-notice {
+  margin: 0;
+  padding: var(--ui-3);
+  border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-line);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ui-fg-2);
+  background: rgba(255, 255, 255, 0.02);
+}
+.inline-notice[data-tone="warn"] { border-color: rgba(240, 180, 100, 0.4); background: rgba(240, 180, 100, 0.08); color: #F6D9A8; }
+.inline-notice[data-tone="ok"] { border-color: rgba(111, 210, 199, 0.36); background: rgba(111, 210, 199, 0.07); color: #A9E4DC; }
+
+/* ══════════════════════════════════════════════════════════════════
+   అక్షర స్థాయి కనిష్ఠం — 13px
+   ──────────────────────────────────────────────────────────────────
+   పాత స్క్రీన్లలో 6.5–12.5px ఉన్న Tailwind టోకెన్లు ఇక్కడ 13px కి
+   లేస్తాయి. `data-tiny-ok` ఉన్న చోట (ముద్రణ పత్రం, నెల క్యాలెండర్ గ్రిడ్
+   మొదలైన గ్రాఫిక్ మైక్రో-లేబుళ్లు) మాత్రమే మినహాయింపు — ఆ విలువలు
+   పక్కనే 13px+ పట్టికలో కూడా ఉంటాయి.
+   ══════════════════════════════════════════════════════════════════ */
+[class~="text-[6.5px]"]:not([data-tiny-ok] *),
+[class~="text-[6.6px]"]:not([data-tiny-ok] *),
+[class~="text-[6.8px]"]:not([data-tiny-ok] *),
+[class~="text-[7.1px]"]:not([data-tiny-ok] *),
+[class~="text-[7.2px]"]:not([data-tiny-ok] *),
+[class~="text-[7.4px]"]:not([data-tiny-ok] *),
+[class~="text-[7.5px]"]:not([data-tiny-ok] *),
+[class~="text-[7.6px]"]:not([data-tiny-ok] *),
+[class~="text-[7.8px]"]:not([data-tiny-ok] *),
+[class~="text-[8px]"]:not([data-tiny-ok] *),
+[class~="text-[8.1px]"]:not([data-tiny-ok] *),
+[class~="text-[8.2px]"]:not([data-tiny-ok] *),
+[class~="text-[8.4px]"]:not([data-tiny-ok] *),
+[class~="text-[8.5px]"]:not([data-tiny-ok] *),
+[class~="text-[8.6px]"]:not([data-tiny-ok] *),
+[class~="text-[8.8px]"]:not([data-tiny-ok] *),
+[class~="text-[9px]"]:not([data-tiny-ok] *),
+[class~="text-[9.4px]"]:not([data-tiny-ok] *),
+[class~="text-[9.5px]"]:not([data-tiny-ok] *),
+[class~="text-[10px]"]:not([data-tiny-ok] *),
+[class~="text-[10.5px]"]:not([data-tiny-ok] *),
+[class~="text-[11px]"]:not([data-tiny-ok] *),
+[class~="text-[11.5px]"]:not([data-tiny-ok] *),
+[class~="text-[12px]"]:not([data-tiny-ok] *),
+[class~="text-[12.5px]"]:not([data-tiny-ok] *) {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+/* Tailwind `text-xs` (12px) — యాప్‌లో 842 చోట్ల వాడబడింది; స్థిరంగా 13px */
+.text-xs:not([data-tiny-ok] *) { font-size: 13px; line-height: 1.5; }
+
+/* ఫోన్/టాబ్లెట్ లేఅవుట్లో ప్రతి నొక్కు కనీసం 44px (డెస్క్ సాంద్రత తగ్గకుండా) */
+@media (max-width: 1024px), (pointer: coarse) {
+  button,
+  [role="button"],
+  [role="tab"],
+  summary,
+  a[role="button"] {
+    min-height: 44px;
+  }
+}
+
+/* కీబోర్డ్ దృష్టి — ఒకే రంగు, ఒకే మందం (అన్ని పుటల్లో) */
+.page-frame :focus-visible,
+.ui-card :focus-visible {
+  outline: 2px solid rgba(217, 185, 123, 0.7);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── పేజీ రైల్: ప్రతి పుట ఎడమవైపు ఒకే “పుట” చిప్తో మొదలవుతుంది ───────── */
+.kpi-chip--page {
+  border-color: rgba(217, 185, 123, 0.34);
+  background: linear-gradient(180deg, rgba(217, 185, 123, 0.16), rgba(217, 185, 123, 0.06));
+}
+
+/* ── ఫోన్: జాతక చిప్పులు ఒకే వరుసలో జరుగుతాయి (వాటితో స్క్రీన్ నిండదు) ── */
+@media (max-width: 640px) {
+  .kpi-band { padding-top: 6px !important; padding-bottom: 6px !important; }
+  .kpi-band > div > div:first-child {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .kpi-band > div > div:first-child::-webkit-scrollbar { display: none; }
+  .kpi-band .kpi-chip { flex: 0 0 auto; padding: 5px 10px; }
+  .kpi-band .kpi-chip .kpi-value { max-width: 46vw; }
+  .kpi-band .kpi-chip .kpi-label { font-size: 13px; }
+}

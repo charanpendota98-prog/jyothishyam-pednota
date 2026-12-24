@@ -1,4 +1,5 @@
 import { AdvancedSkillPanel } from './AdvancedSkillPanel.tsx';
+import { PageFrame, SectionCard, StatPill } from './ui/PageFrame.tsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Play, Download, ShieldCheck, GitBranch, Search, Loader2, X, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import { AGENT_CATALOG, AGENTS, SKILLS, WORKFLOWS, type WorkflowId } from '../agents/catalog.ts';
@@ -97,22 +98,17 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
   const visibleSkills = SKILLS.filter((s) => `${s.id} ${s.name.en} ${s.name.te} ${s.description.en} ${s.description.te} ${s.agent}`.toLowerCase().includes(query.toLowerCase()));
   const evidenceCount = run?.steps.reduce((n, s) => n + (s.output?.evidence.length ?? 0), 0) ?? 0;
 
-  return <div className="space-y-6 text-[#EDE8E0]">
-    <section className={`${panel} overflow-hidden`}>
-      <div className="bg-gradient-to-br from-[#C9A96E]/15 via-transparent to-[#5BBFB5]/10 p-6 md:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl">
-            <div className="mb-3 flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#5BBFB5]"><span className="h-1.5 w-1.5 rounded-full bg-[#5BBFB5]" />{t('Engine-powered • No API key needed', 'గణన ఇంజిన్ ఆధారితం • API key అవసరం లేదు')}</div>
-            <h2 className="flex items-center gap-3 text-2xl font-display font-bold md:text-3xl"><Bot className="h-7 w-7 text-[#C9A96E]" />{t('Agent Studio', 'ఏజెంట్ స్టూడియో')}</h2>
-            <p className="mt-3 text-sm leading-6 text-[#EDE8E0]/65">{t('Specialist agents. Reusable skills. One transparent evidence trail. Coordinate your existing astrology engines into a reviewable workflow.', 'ప్రత్యేక ఏజెంట్లు, పునర్వినియోగ skills, స్పష్టమైన ఆధారాలు. జ్యోతిష్య గణన ఇంజిన్లను ఒకే workflowలో సమన్వయం చేసి పరిశీలించండి.')}</p>
-          </div>
-          <span className="rounded-full border border-[#C9A96E]/30 bg-[#090C18]/50 px-3 py-1.5 text-xs text-[#C9A96E]">{t('Deterministic', 'గణన ఆధారితం')} · v{AGENT_CATALOG.version}</span>
-        </div>
-        <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
-          {[[AGENTS.length, t('Specialist agents', 'ప్రత్యేక ఏజెంట్లు')], [SKILLS.length, t('Registered skills', 'నమోదైన skills')], [WORKFLOWS.length, t('Workflows', 'వర్క్‌ఫ్లోలు')]].map(([value, label]) => <div key={label}><div className="text-2xl font-semibold text-[#C9A96E]">{value}</div><div className="mt-1 text-xs text-white/55">{label}</div></div>)}
-        </div>
-      </div>
-    </section>
+  return <PageFrame
+    eyebrow={t('Engine-powered • No API key needed', 'గణన ఇంజిన్ ఆధారితం • API కీ అవసరం లేదు')}
+    title={<span className="flex items-center gap-3"><Bot className="h-7 w-7 text-[#E4C68C]" />{t('Agent Studio', 'ఏజెంట్ స్టూడియో')}</span>}
+    subtitle={t('Specialist agents. Reusable skills. One transparent evidence trail. Coordinate your existing astrology engines into a reviewable workflow.', 'ప్రత్యేక ఏజెంట్లు, పునర్వినియోగ skills, స్పష్టమైన ఆధారాలు. జ్యోతిష్య గణన ఇంజిన్లను ఒకే workflowలో సమన్వయం చేసి పరిశీలించండి.')}
+    actions={<span className="rounded-full border border-[#C9A96E]/30 bg-[#090C18]/50 px-3 py-1.5 text-xs text-[#C9A96E]">{t('Deterministic', 'గణన ఆధారితం')} · v{AGENT_CATALOG.version}</span>}
+  >
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {[[AGENTS.length, t('Specialist agents', 'ప్రత్యేక ఏజెంట్లు')], [SKILLS.length, t('Registered skills', 'నమోదైన skills')], [WORKFLOWS.length, t('Workflows', 'వర్క్ఫ్లోలు')]].map(([value, label]) => (
+        <StatPill key={String(label)} value={value} label={label} />
+      ))}
+    </div>
 
     <section className="rounded-xl border border-[#5BBFB5]/20 bg-[#5BBFB5]/5 p-4 text-xs leading-6 text-white/65" aria-label={t('Advanced skills and quality policy', 'Advanced skills, నాణ్యత విధానం')}>
       <strong className="text-[#5BBFB5]">{t('New: precision, strength and transit laboratories.', 'కొత్తవి: సమయ, బల, గోచార పరిశోధన విధానాలు.')}</strong>{' '}{t('Inspect structured calculations and evidence, not a fabricated certainty score. Birth-time sampling is not rectification; automated quality tests cannot establish predictive truth.', 'నిర్మిత ఖచ్చితత్వ శాతాలకు బదులు గణన పట్టికలు, ఆధారాలు పరిశీలించండి. జన్మసమయ నమూనాలు శుద్ధి కాదు; ఆటోమేటిక్ పరీక్షలు భవిష్యవాణులను నిజమని నిరూపించవు.')}
@@ -169,7 +165,8 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
           </div>
         </details>;
       })}</div>
-      <div className="mt-5 rounded-lg border border-amber-200/10 bg-amber-200/5 p-4"><h4 className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#C9A96E]"><AlertTriangle className="h-3.5 w-3.5" />{t('Limitations & responsible use', 'పరిమితులు & బాధ్యతాయుత వినియోగం')}</h4><ul className="list-disc space-y-2 pl-4 text-xs leading-6 text-white/55">{run.warnings.map((w) => <li key={w}>{w}</li>)}</ul></div>
+      <SectionCard title={t('Run output', 'ఫలితం')}><h4 className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#C9A96E]"><AlertTriangle className="h-3.5 w-3.5" />{t('Limitations & responsible use', 'పరిమితులు & బాధ్యతాయుత వినియోగం')}</h4><ul className="list-disc space-y-2 pl-4 text-xs leading-6 text-white/55">{run.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+      </SectionCard>
     </section>}
 
     <section className={`${panel} p-5 md:p-6`}>
@@ -178,5 +175,5 @@ export function AgentStudioView({ input, savedProfiles, tradition, lang }: Props
       {!visibleSkills.length && <p className="py-6 text-center text-sm text-white/50">{t('No matching skills.', 'సరిపోలే skills లేవు.')}</p>}
       <div className="mt-6 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-3">{AGENTS.map((a) => <div key={a.id} className="flex gap-3"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A96E]/60" /><div><h4 className="text-xs font-semibold text-white/75">{a.name[lang]}</h4><p className="mt-1 text-[11px] leading-5 text-white/40">{a.role[lang]}</p></div></div>)}</div>
     </section>
-  </div>;
+  </PageFrame>;
 }

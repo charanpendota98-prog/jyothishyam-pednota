@@ -692,6 +692,19 @@ export default function App() {
   ];
 
   const primaryNavItems = CUSTOMER_WORKSPACES.map((id) => navItems.find((item) => item.id === id)!);
+  // ఏ పుట తెరిచినా ఒకే “పేజీ రైల్”: పేరు + జాతక వివరాలు (ప్రతి పుటకు ఒకే నమూనా)
+  // దిగువ నావిగేషన్: 5 స్థానాలు, ప్రతి లేబుల్ 5 అక్షరాల లోపు (ఫోన్‌లో కత్తిరించబడదు)
+  const bottomNavLabels: Record<string, { te: string; en: string }> = {
+    home: { te: 'హోమ్', en: 'Home' },
+    jathaka_book: { te: 'జాతకం', en: 'Chart' },
+    birth_details: { te: 'జననం', en: 'Birth' },
+    hindu_calendar: { te: 'పంచాంగం', en: 'Panchangam' },
+  };
+  const activePageLabel = (() => {
+    const hit = navItems.find((item) => item.id === activeTab);
+    if (hit) return lang === 'te' ? hit.labelTe : hit.labelEn;
+    return activeTab === 'home' ? (lang === 'te' ? 'హోమ్' : 'Home') : activeTab;
+  })();
   const readerMode = activeTab === 'jathaka_book' || activeTab === 'birth_details';
 
   return (
@@ -781,7 +794,7 @@ export default function App() {
 
       {/* Mobile Slide-Down Full Menu Drawer (Phone & Tablet) */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden sticky top-[57px] z-30 bg-[#0F1326] border-b-2 border-[#C9A96E]/50 px-4 py-4 space-y-4 shadow-2xl no-print">
+        <div className="lg:hidden sticky top-[57px] z-30 max-h-[72vh] overflow-y-auto overscroll-contain bg-[#0F1326] border-b-2 border-[#C9A96E]/50 px-4 py-4 space-y-4 shadow-2xl no-print">
           <div className="text-[11px] font-mono-tabular uppercase tracking-wider text-[#C9A96E] font-semibold">
             ప్రధాన విభాగాలు (Main Navigation Menu)
           </div>
@@ -844,6 +857,10 @@ export default function App() {
       <div className="kpi-band px-3 sm:px-5 lg:px-7 py-2.5 no-print">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <div className="kpi-chip kpi-chip--page">
+              <span className="kpi-label">పుట</span>
+              <span className="kpi-value gold">{activePageLabel}</span>
+            </div>
             <div className="kpi-chip">
               <span className="kpi-label">జాతకుడు</span>
               <span className="kpi-value max-w-[150px]">{chart.input.name}</span>
@@ -2311,8 +2328,8 @@ export default function App() {
                   >
                     {item.icon}
                   </span>
-                  <span className="text-[9.5px] leading-tight truncate max-w-full font-medium">
-                    {lang === 'te' ? item.shortTe : item.labelEn}
+                  <span className="max-w-full text-center text-[11px] font-medium leading-tight">
+                    {lang === 'te' ? bottomNavLabels[item.id]?.te ?? item.shortTe : bottomNavLabels[item.id]?.en ?? item.labelEn}
                   </span>
                 </button>
               );

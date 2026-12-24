@@ -637,7 +637,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
 
         <Card>
           <SectionTitle icon={<Timer className="w-4 h-4" />}>హోర (24)</SectionTitle>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-4 gap-1" data-tiny-ok>
             {day.hora.map((h, i) => (
               <div
                 key={h.key}
@@ -738,7 +738,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1" data-tiny-ok>
           {WEEKDAY_SHORT_TE.map((w) => (
             <div key={w} className="text-center text-[10px] text-[#EDE8E0]/35 py-1">
               {w}

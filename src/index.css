@@ -2,6 +2,7 @@
 @import "./premium/premium.css";
 @import "./reports/reader.css";
 @import "./components/home.css";
+@import "./components/ui/ui.css";
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/600.css";
 @import "@fontsource/noto-sans-symbols-2/400.css";
@@ -191,7 +192,7 @@
 
 .brand-eyebrow {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 13px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(217, 185, 123, 0.85);
@@ -263,14 +264,14 @@
 
 .kpi-chip .kpi-label {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(244, 240, 232, 0.42);
 }
 
 .kpi-chip .kpi-value {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #F4F0E8;
   white-space: nowrap;
@@ -331,7 +332,7 @@
 .seg > button {
   padding: 4px 10px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: rgba(244, 240, 232, 0.6);
   transition: all 140ms ease;
@@ -367,7 +368,7 @@
 
 .section-eyebrow {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgba(217, 185, 123, 0.72);
@@ -1068,7 +1069,7 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   text-overflow: ellipsis;
 }
 .details-fab-info small {
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(237, 232, 224, .6);
   white-space: nowrap;
   overflow: hidden;
@@ -1122,7 +1123,7 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
     padding: 10px 10px 10px 14px;
     gap: 10px;
   }
-  .details-fab-info strong { font-size: 12px; white-space: normal; }
+  .details-fab-info strong { font-size: 13px; white-space: normal; }
   .details-fab-btn { min-height: 48px; padding: 8px 14px; font-size: 13px; }
   .details-fab-btn .w-5 { width: 18px; height: 18px; }
 }
