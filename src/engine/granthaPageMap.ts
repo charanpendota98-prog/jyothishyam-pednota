@@ -337,7 +337,7 @@ export const pageNumOf = (id: string) =>
 export const granthaPartsTe = (): { partTe: string; pages: GranthaPageMeta[] }[] => {
   const out: { partTe: string; pages: GranthaPageMeta[] }[] = [];
   for (const p of GRANTHA_PAGES) {
-    if (p.num === 2) continue; // సూచికను తనలో తాను చూపము
+    if (p.num === 2) continue; // సూచిక (పుట 2) ను తనలో తాను చూపము
     const last = out[out.length - 1];
     if (last && last.partTe === p.partTe) last.pages.push(p);
     else out.push({ partTe: p.partTe, pages: [p] });

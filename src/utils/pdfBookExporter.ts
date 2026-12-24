@@ -263,19 +263,37 @@ export async function exportClassicalJathakaToPdf(
     keywords: `jathakam, horoscope, vedic astrology, ${personName}, ${birthDate}`,
   });
 
+  const physicalStartSheetByPageIndex = new Map<number, number>();
+
   const a4WidthMm = 210;
   const a4HeightMm = 297;
   const marginMm = 6;
   const printableWidthMm = a4WidthMm - marginMm * 2;
   const printableHeightMm = a4HeightMm - marginMm * 2;
 
+  // ముద్రణ నియమం: ప్రతి షీట్ పూర్తి A4 వెడల్పులోనే ముద్రించాలి — ఎప్పుడూ కుదించకూడదు.
+  // ఒక గ్రంథ పుట (section) A4 కంటే పొడవుగా ఉంటే, దాన్ని నిలువుగా A4 షీట్లుగా
+  // విభజిస్తాము — ప్రతి షీట్ అదే గ్రంథ-పుట సంఖ్యతో ముద్రించబడుతుంది
+  // (నిజమైన అచ్చు పుస్తకాల్లా: "పుట 27 / 37" తరువాతి షీట్‌లో "continued").
+  let sheetCount = 0;
+  const addSheet = (): void => {
+    if (sheetCount > 0) {
+      pdf.addPage('a4', 'portrait');
+    }
+    sheetCount += 1;
+  };
+
   for (let i = 0; i < totalPages; i++) {
     const pageEl = pages[i];
+    // గ్రంథంలో ఈ పుట స్థానం (ఎంపిక చేసిన పుటలు ఎగుమతి అయినా సరైన సంఖ్యే ముద్రణ అవుతుంది)
+    const meta = GRANTHA_PAGES[allPages.indexOf(pageEl)];
+    const logicalNum = meta?.num ?? i + 1;
+
     onProgress?.({
       isExporting: true,
       currentPage: i + 1,
       totalPages,
-      statusMessageTe: `సంపూర్ణ జాతక మహాగ్రంథం PDF తయారవుతోంది... పుట ${i + 1} / ${totalPages} · ${renderDpi(renderScale)} DPI (Generating Page ${i + 1} of ${totalPages})`,
+      statusMessageTe: `సంపూర్ణ జాతక మహాగ్రంథం PDF తయారవుతోంది... పుట ${logicalNum} / ${GRANTHA_PAGES.length} · ${renderDpi(renderScale)} DPI (Generating Page ${i + 1} of ${totalPages})`,
     });
 
     // Give UI thread a frame to paint progress bar
@@ -301,47 +319,102 @@ export async function exportClassicalJathakaToPdf(
         },
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
       const imgWidthPx = canvas.width;
       const imgHeightPx = canvas.height;
 
-      // Scale to fit A4 page width or height cleanly
-      let renderWidthMm = printableWidthMm;
-      let renderHeightMm = (imgHeightPx * renderWidthMm) / imgWidthPx;
+      // పూర్తి వెడల్పు ఎప్పుడూ 198 mm — mm ప్రమాణం ఇక్కడ స్థిరం.
+      const pxPerMm = imgWidthPx / printableWidthMm;
+      const fullHeightMm = imgHeightPx / pxPerMm;
+      // ఒక్క A4 షీట్‌లో పట్టే గరిష్ఠ ఎత్తు (px) — కింద పుట-సంఖ్యకు కొద్దిగా చోటు వదిలి.
+      const maxSliceHeightPx = Math.floor((printableHeightMm - 2.5) * pxPerMm);
 
-      if (renderHeightMm > printableHeightMm) {
-        renderHeightMm = printableHeightMm;
-        renderWidthMm = (imgWidthPx * renderHeightMm) / imgHeightPx;
+      // బుక్‌మార్క్ ఈ గ్రంథ-పుట మొదలయ్యే భౌతిక షీట్‌కు చూపాలి.
+      const startSheet = sheetCount + 1;
+
+      const footerBase = `Sri Sampoorna Jathaka Maha Grantha  ·  page ${logicalNum} / ${GRANTHA_PAGES.length}`;
+
+      if (fullHeightMm <= printableHeightMm) {
+        // సాధారణ పుట — ఒకే A4 షీట్, పూర్తి వెడల్పు.
+        const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
+        const renderHeightMm = fullHeightMm;
+
+        addSheet();
+        pdf.addImage(
+          imgData,
+          'JPEG',
+          marginMm,
+          marginMm,
+          printableWidthMm,
+          renderHeightMm,
+          undefined,
+          'SLOW'
+        );
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(6.5);
+        pdf.setTextColor(150, 140, 120);
+        pdf.text(footerBase, a4WidthMm / 2, a4HeightMm - 2.2, { align: 'center' });
+      } else {
+        // పొడవుైన పుట — నిలువుగా A4 షీట్లుగా విభజన (కుదింపు లేదు, అక్షర పరిమాణం సమానం).
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = imgWidthPx;
+        const sliceCtx = sliceCanvas.getContext('2d');
+        if (!sliceCtx) {
+          throw new Error('Canvas 2D context unavailable for page slicing.');
+        }
+
+        let srcY = 0;
+        let sliceIdx = 0;
+        while (srcY < imgHeightPx) {
+          const sliceHeightPx = Math.min(maxSliceHeightPx, imgHeightPx - srcY);
+          sliceCanvas.height = sliceHeightPx;
+          sliceCtx.fillStyle = '#FFFEFA';
+          sliceCtx.fillRect(0, 0, imgWidthPx, sliceHeightPx);
+          sliceCtx.drawImage(
+            canvas,
+            0,
+            srcY,
+            imgWidthPx,
+            sliceHeightPx,
+            0,
+            0,
+            imgWidthPx,
+            sliceHeightPx
+          );
+          const sliceData = sliceCanvas.toDataURL('image/jpeg', jpegQuality);
+          const sliceHeightMm = sliceHeightPx / pxPerMm;
+
+          addSheet();
+          pdf.addImage(
+            sliceData,
+            'JPEG',
+            marginMm,
+            marginMm,
+            printableWidthMm,
+            sliceHeightMm,
+            undefined,
+            'SLOW'
+          );
+
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(6.5);
+          pdf.setTextColor(150, 140, 120);
+          pdf.text(
+            sliceIdx === 0 ? footerBase : `${footerBase}  ·  continued`,
+            a4WidthMm / 2,
+            a4HeightMm - 2.2,
+            { align: 'center' }
+          );
+
+          srcY += sliceHeightPx;
+          sliceIdx += 1;
+        }
+        sliceCanvas.width = 0;
+        sliceCanvas.height = 0;
       }
 
-      const xOffsetMm = (a4WidthMm - renderWidthMm) / 2;
-      const yOffsetMm = marginMm;
-
-      if (i > 0) {
-        pdf.addPage('a4', 'portrait');
-      }
-
-      pdf.addImage(
-        imgData,
-        'JPEG',
-        xOffsetMm,
-        yOffsetMm,
-        renderWidthMm,
-        renderHeightMm,
-        undefined,
-        'SLOW'
-      );
-
-      // పుట సంఖ్య — ప్రతి PDF పుట కింద (విషయ సూచికలో చూపిన నంబర్లతో సరిపోతుంది)
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(6.5);
-      pdf.setTextColor(150, 140, 120);
-      pdf.text(
-        `Sri Sampoorna Jathaka Maha Grantha  ·  page ${i + 1} / ${totalPages}`,
-        a4WidthMm / 2,
-        a4HeightMm - 2.2,
-        { align: 'center' }
-      );
+      // ఈ గ్రంథ-పుట ఏ భౌతిక షీట్‌తో మొదలైందో నమోదు (బుక్‌మార్కుల కోసం).
+      physicalStartSheetByPageIndex.set(i, startSheet);
     } finally {
       pageEl.style.width = prevWidth;
       pageEl.style.maxWidth = prevMaxWidth;
@@ -361,6 +434,7 @@ export async function exportClassicalJathakaToPdf(
     let partIdx = 0;
     for (let i = 0; i < totalPages; i++) {
       const meta = outlinePages[i];
+      const physicalPage = physicalStartSheetByPageIndex.get(i) ?? i + 1;
       const title = meta
         ? `${meta.num}. ${meta.titleEn.replace(/^\d+\.\s*/, '')}`
         : `Page ${i + 1}`;
@@ -370,10 +444,10 @@ export async function exportClassicalJathakaToPdf(
       if (meta && !parent) {
         partIdx += 1;
         const partName = meta.partEn || `Part ${partIdx}`;
-        parent = pdf.outline.add(null, partName, { pageNumber: i + 1 });
+        parent = pdf.outline.add(null, partName, { pageNumber: physicalPage });
         parentByPart.set(partKey, parent);
       }
-      pdf.outline.add(parent ?? null, safeTitle, { pageNumber: i + 1 });
+      pdf.outline.add(parent ?? null, safeTitle, { pageNumber: physicalPage });
     }
   } catch {
     /* బుక్‌మార్క్‌లు విఫలమైనా PDF డౌన్‌లోడ్ ఆగకూడదు */
@@ -391,6 +465,6 @@ export async function exportClassicalJathakaToPdf(
     isExporting: false,
     currentPage: totalPages,
     totalPages,
-    statusMessageTe: `${totalPages}-పుటల సంపూర్ణ జాతక PDF విజయవంతంగా డౌన్‌లోడ్ చేయబడింది! (${fileName})`,
+    statusMessageTe: `${totalPages}-పుటల గ్రంథం (${sheetCount} A4 షీట్లు) PDF విజయవంతంగా డౌన్‌లోడ్ చేయబడింది! (${fileName})`,
   });
 }

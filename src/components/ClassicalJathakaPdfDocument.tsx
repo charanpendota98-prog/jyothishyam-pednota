@@ -793,52 +793,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
       </section>
 
       {/* ===================================================================== */}
-      {/* ===================================================================== */}
       {/* PAGE 2: విషయ సూచిక — గ్రంథ పుట చిట్టా (granthaPageMap) నుంచే          */}
       {/* ===================================================================== */}
-      {/* PAGE: ఒక్క చూపులో సమాధానాలు — 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం          */}
-      {/* ===================================================================== */}
-      <section id="grantha-p2" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={2} pageTitleTe="ఒక్క చూపులో సమాధానాలు — మనిషి అడిగే 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం" />
-
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">ఈ పుటను ముందుగా చదవండి: </strong>
-          ఒక మనిషి తన జాతకం గురించి అడిగే ముఖ్య ప్రశ్నలన్నీ ఇక్కడ ఒకే చోట — సమాధానం ఒక్క వాక్యంలో,
-          పక్కనే ఆ విషయం పూర్తిగా వివరించిన పుట సంఖ్య. వివరాలు కావాలంటే ఆ పుటకు వెళ్లండి.
-          ప్రతి సమాధానం ఈ కుండలి గణన నుంచే — ఏదీ స్థిరంగా రాయబడలేదు.
-        </div>
-
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-snug">
-          <thead>
-            <tr className="bg-[#7A1818] text-white">
-              <th className="py-0.5 px-1 text-left w-[26%]">ప్రశ్న</th>
-              <th className="py-0.5 px-1 text-left w-[66%]">ఈ జాతకం ఇచ్చే సమాధానం</th>
-              <th className="py-0.5 px-1 text-right w-[8%]">పుట</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#8B6914]/40">
-            {glanceAnswers.map((g, idx) => (
-              <tr key={g.qTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-[2.5px] px-1 align-top font-semibold text-[#7A1818]">{g.qTe}</td>
-                <td className="py-[2.5px] px-1 align-top">{g.aTe}</td>
-                <td className="py-[2.5px] px-1 align-top text-right font-mono font-bold">{g.pageNum ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">గుర్తుంచుకోండి: </strong>
-          ఇది “అన్నీ మంచే జరుగుతుంది” అనే పుస్తకం కాదు. ఎక్కడ బలం ఉందో, ఎక్కడ శ్రమ పడాల్సి ఉంటుందో —
-          రెండూ ఇక్కడ ఉన్నాయి. దశలు, గోచారాలు మారుతుంటాయి కాబట్టి ఈ సమాధానాలు ఈ రోజు
-          ({samanvaya.asOfISO}) నాటివి; పుస్తకంలోని కాలరేఖ పుటలు ముందు మార్పులను చూపుతాయి.
-        </div>
-        <ReferrerBrandFooter referrer={referrer} />
-      </section>
-
-      {/* ===================================================================== */}
-      <section id="grantha-p3" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={3} pageTitleTe="విషయ సూచిక (Table of Contents)" />
+<section id="grantha-p2" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={2} pageTitleTe="విషయ సూచిక (Table of Contents)" />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ గ్రంథాన్ని ఎలా చదవాలి: </strong>
@@ -876,6 +834,47 @@ export const ClassicalJathakaPdfDocument: React.FC<
           మొత్తం {TOTAL_PAGES} పుటలు, {granthaPartsTe().length} భాగాలు. ప్రతి పుట శీర్షికపై “పుట n / {TOTAL_PAGES}”
           ఉంటుంది; ఈ సూచికలోని నంబర్లే ముద్రిత పుటల నంబర్లు. ఏ భాగాన్ని ముందు చదవాలో —
           ముందుగా మూల కుండలి, తర్వాత బలం, ఆ పైన ఫలం; తొందర ఉంటే గ్రహాలు, భావాలు, దశలు మూడు చాలు.
+        </div>
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
+
+      {/* ===================================================================== */}
+      {/* PAGE 3: ఒక్క చూపులో సమాధానాలు — 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం          */}
+      {/* ===================================================================== */}
+<section id="grantha-p3" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={3} pageTitleTe="ఒక్క చూపులో సమాధానాలు — మనిషి అడిగే 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఈ పుటను ముందుగా చదవండి: </strong>
+          ఒక మనిషి తన జాతకం గురించి అడిగే ముఖ్య ప్రశ్నలన్నీ ఇక్కడ ఒకే చోట — సమాధానం ఒక్క వాక్యంలో,
+          పక్కనే ఆ విషయం పూర్తిగా వివరించిన పుట సంఖ్య. వివరాలు కావాలంటే ఆ పుటకు వెళ్లండి.
+          ప్రతి సమాధానం ఈ కుండలి గణన నుంచే — ఏదీ స్థిరంగా రాయబడలేదు.
+        </div>
+
+        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-snug">
+          <thead>
+            <tr className="bg-[#7A1818] text-white">
+              <th className="py-0.5 px-1 text-left w-[26%]">ప్రశ్న</th>
+              <th className="py-0.5 px-1 text-left w-[66%]">ఈ జాతకం ఇచ్చే సమాధానం</th>
+              <th className="py-0.5 px-1 text-right w-[8%]">పుట</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#8B6914]/40">
+            {glanceAnswers.map((g, idx) => (
+              <tr key={g.qTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                <td className="py-[2.5px] px-1 align-top font-semibold text-[#7A1818]">{g.qTe}</td>
+                <td className="py-[2.5px] px-1 align-top">{g.aTe}</td>
+                <td className="py-[2.5px] px-1 align-top text-right font-mono font-bold">{g.pageNum ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">గుర్తుంచుకోండి: </strong>
+          ఇది “అన్నీ మంచే జరుగుతుంది” అనే పుస్తకం కాదు. ఎక్కడ బలం ఉందో, ఎక్కడ శ్రమ పడాల్సి ఉంటుందో —
+          రెండూ ఇక్కడ ఉన్నాయి. దశలు, గోచారాలు మారుతుంటాయి కాబట్టి ఈ సమాధానాలు ఈ రోజు
+          ({samanvaya.asOfISO}) నాటివి; పుస్తకంలోని కాలరేఖ పుటలు ముందు మార్పులను చూపుతాయి.
         </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>
@@ -2261,13 +2260,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
-              <th className="py-0.5 px-1 text-left w-[13%]">దోషం</th>
-              <th className="py-0.5 px-1 text-left w-[7%]">స్థితి</th>
-              <th className="py-0.5 px-1 text-left w-[22%]">ఆధారం (ఈ కుండలిలో)</th>
-              <th className="py-0.5 px-1 text-left w-[16%]">భంగం / ఉపశమనం</th>
-              <th className="py-0.5 px-1 text-left w-[18%]">ప్రభావం</th>
-              <th className="py-0.5 px-1 text-left w-[16%]">పరిహారం</th>
-              <th className="py-0.5 px-1 text-left w-[8%]">కాలం</th>
+              <th className="py-0.5 px-1 text-left w-[12%]">దోషం</th>
+              <th className="py-0.5 px-1 text-left w-[8%]">స్థితి</th>
+              <th className="py-0.5 px-1 text-left w-[20%]">ఆధారం (ఈ కుండలిలో)</th>
+              <th className="py-0.5 px-1 text-left w-[14%]">భంగం / ఉపశమనం</th>
+              <th className="py-0.5 px-1 text-left w-[16%]">ప్రభావం</th>
+              <th className="py-0.5 px-1 text-left w-[15%]">పరిహారం</th>
+              <th className="py-0.5 px-1 text-left w-[15%]">కాలం</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#8B6914]/40">
@@ -2462,13 +2461,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <h4 className="text-[10px] font-bold text-[#7A1818] mb-1">
                 32. 365-రోజుల ముద్ద వింశోత్తరి దశా కాలచక్రం (Mudda Annual Dasha)
               </h4>
-              <table className="w-full border-collapse border border-[#8B6914] text-[9px]">
+              <table className="w-full border-collapse border border-[#8B6914] text-[8.4px]">
                 <thead>
                   <tr className="bg-[#7A1818] text-white">
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">ముద్ద దశ</th>
-                    <th className="py-0.5 px-1.5 text-center border border-[#8B6914]">రోజులు</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">కాల వ్యవధి</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">ప్రధాన ఫలితం</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[20%]">ముద్ద దశ</th>
+                    <th className="py-0.5 px-1.5 text-center border border-[#8B6914] w-[9%]">రోజులు</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[33%]">కాల వ్యవధి</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[38%]">ప్రధాన ఫలితం</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2480,10 +2479,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
                       <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
                         {md.daysCount}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular whitespace-nowrap">
                         {md.startDate} → {md.endDate}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 truncate max-w-[210px]">
+                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 leading-snug">
                         {md.phalamTe}
                       </td>
                     </tr>

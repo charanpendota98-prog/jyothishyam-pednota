@@ -308,6 +308,39 @@ check(!markup.includes('**'), 'No markdown ** leak in the book');
 check(!markup.includes('NaN'), 'No NaN leak in the book');
 check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 
+// PIN-TO-PIN: physical section order in the DOM == printed header number == page map number.
+{
+  const idMatches = [...markup.matchAll(/id="grantha-p(\d+)"/g)];
+  check(idMatches.length === JATHAKAM_PDF_PAGES, 'Rendered book: exactly 37 grantha sections');
+  for (let i = 0; i < idMatches.length; i++) {
+    const start = idMatches[i].index!;
+    const end = i + 1 < idMatches.length ? idMatches[i + 1].index! : markup.length;
+    const segment = markup.slice(start, end);
+    const n = Number(idMatches[i][1]);
+    check(n === i + 1, `Rendered book: section ${i + 1} is grantha-p${n} (DOM order dense)`);
+    check(segment.includes(`పుట ${n} / ${JATHAKAM_PDF_PAGES}`), `Rendered book: page ${n} header prints its own number`);
+  }
+  // TOC cross-reference: TOC is physically page 2 and points the 19-questions page to page 3.
+  const tocStart = markup.indexOf('id="grantha-p2"');
+  const tocEnd = markup.indexOf('id="grantha-p3"');
+  const tocSeg = markup.slice(tocStart, tocEnd);
+  check(tocSeg.includes('విషయ సూచిక (Table of Contents)'), 'TOC is physically page 2');
+  check(tocSeg.includes('href="#grantha-p3"') && tocSeg.includes('ఒక్క చూపులో సమాధానాలు'), 'TOC lists the 19-questions page with a live anchor to page 3');
+  const q3Seg = markup.slice(tocEnd, markup.indexOf('id="grantha-p4"'));
+  check(q3Seg.includes('ఒక్క చూపులో సమాధానాలు') && q3Seg.includes(`పుట 3 / ${JATHAKAM_PDF_PAGES}`), '19-questions page is physically page 3 and prints 3');
+}
+
+// PIN-TO-PIN: the PDF exporter must NEVER shrink a page to fit — tall pages are
+// sliced across A4 sheets instead, so every printed page keeps the full A4 width
+// and uniform typography (Astro-Vision-grade consistency).
+{
+  const exporterSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf-8');
+  check(!exporterSrc.includes('renderHeightMm = printableHeightMm'), 'PDF exporter: no page-shrink-to-fit branch remains');
+  check(exporterSrc.includes('continued'), 'PDF exporter: tall pages are sliced with continued footer labels');
+  check(exporterSrc.includes('maxSliceHeightPx'), 'PDF exporter: vertical slicing against A4 printable height');
+  check(exporterSrc.includes('page ${logicalNum} / ${GRANTHA_PAGES.length}'), 'PDF exporter: footer prints the logical grantha page number on every sheet');
+}
+
 // Page numbering in the rendered book: every page header shows "పుట n / 37".
 check(markup.includes(`పుట 37 / ${JATHAKAM_PDF_PAGES}`), 'Page 37 header printed with correct total');
 check(markup.includes(`పుట 1 / ${JATHAKAM_PDF_PAGES}`), 'Page 1 header printed with correct total');
