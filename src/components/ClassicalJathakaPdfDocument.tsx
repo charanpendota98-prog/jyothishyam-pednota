@@ -33,6 +33,7 @@ import {
   buildDrikBala,
   buildUpagrahaGroups,
   buildMaitriPage,
+  buildPrasthara,
   VARGA_META,
 } from '../engine/granthaExtendedPages.ts';
 import { computeAvakahada, MAITRI_TE } from '../engine/avakahadaEngine.ts';
@@ -3943,6 +3944,75 @@ export const ClassicalJathakaPdfDocument: React.FC<
         ))}
         <ReferrerBrandFooter referrer={referrer} />
       </section>
+
+      {/* ── పుట 45–46: ప్రస్థార అష్టకవర్గ పట్టిక ── */}
+      {[0, 1].map((part) => {
+        const prasthara = buildPrasthara(chart);
+        const start = part === 0 ? 0 : 4;
+        const slice = prasthara.planets.slice(start, start + 4);
+        const pageNum = part === 0 ? 45 : 46;
+        return (
+          <section
+            key={pageNum}
+            id={`grantha-p${pageNum}`}
+            className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl"
+          >
+            <PageHeaderStrip
+              pageNum={pageNum}
+              pageTitleTe={`ప్రస్థార అష్టకవర్గ పట్టిక ${part === 0 ? 'I' : 'II'} — ${slice
+                .map((p) => p.planetTe)
+                .join(' · ')}`}
+            />
+            <div className="mb-1.5 text-[8.2px] text-[#5C3A21] leading-snug">{prasthara.noteTe}</div>
+            {slice.map((planet) => (
+              <div key={planet.planetEn} className="mb-2.5">
+                <h3 className="text-[9.5px] font-bold text-[#7A1818] mb-0.5">
+                  {planet.glyph} {planet.planetTe} — మొత్తం {planet.total} బిందువులు
+                </h3>
+                <table className="w-full border-collapse text-[7.4px] leading-tight">
+                  <thead>
+                    <tr className="bg-[#F3E8CE] text-[#5C3A21]">
+                      <th className="py-0.5 px-1 text-left w-[13%]">సాక్షి</th>
+                      {prasthara.signNames.map((sig) => (
+                        <th key={sig} className="py-0.5 px-0 text-center">{sig.slice(0, 4)}</th>
+                      ))}
+                      <th className="py-0.5 px-1 text-right w-[7%]">మొత్తం</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#8B6914]/40">
+                    {planet.contributors.map((row, idx) => (
+                      <tr key={row.nameTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                        <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{row.nameTe}</td>
+                        {row.cells.map((cell, cellIdx) => (
+                          <td
+                            key={cellIdx}
+                            className={`py-0.5 px-0 text-center border-r border-[#8B6914]/20 ${
+                              cell ? 'font-bold text-[#7A1818]' : 'text-[#B9A98A]'
+                            }`}
+                          >
+                            {cell ? '1' : '·'}
+                          </td>
+                        ))}
+                        <td className="py-0.5 px-1 text-right font-mono-tabular">{row.total}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-[#FBF0D9] font-bold text-[#7A1818]">
+                      <td className="py-0.5 px-1 border-r border-[#8B6914]/40">రాశి మొత్తం</td>
+                      {planet.signTotals.map((t, i) => (
+                        <td key={i} className="py-0.5 px-0 text-center border-r border-[#8B6914]/20 font-mono-tabular">
+                          {t}
+                        </td>
+                      ))}
+                      <td className="py-0.5 px-1 text-right font-mono-tabular">{planet.total}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ))}
+            <ReferrerBrandFooter referrer={referrer} />
+          </section>
+        );
+      })}
     </div>
   );
 };

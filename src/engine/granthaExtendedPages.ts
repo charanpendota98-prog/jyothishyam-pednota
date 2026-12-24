@@ -18,6 +18,11 @@ import { computeUpagrahas } from './upagrahaEngine.ts';
 import { computeAvakahada } from './avakahadaEngine.ts';
 import { drikBalaVirupas } from './shadbalaDeepEngine.ts';
 import { TELUGU_RASIS } from './rasiNames.ts';
+import {
+  buildContributorBindus,
+  CONTRIBUTORS,
+  CONTRIBUTOR_TE,
+} from './ashtakavargaTables.ts';
 
 const norm360 = (v: number) => ((v % 360) + 360) % 360;
 
@@ -351,5 +356,66 @@ export function buildMaitriPage(chart: CompleteChartResult): MaitriTablePage {
     compound: build((c) => c.compoundTe),
     noteTe:
       'స్థిర మైత్రి = నైసర్గిక (పారాశర స్వభావ సంబంధం) · తాత్కాలిక = రాశి స్థితిని బట్టి (2/3/4/10/11/12 వ భావాలు మిత్రులు) · పంచధా = రెండూ కలిపి అతిమిత్ర/మిత్ర/సమ/శత్రు/అతిశత్రు.',
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * పుట 45–46: ప్రస్థార అష్టకవర్గ పట్టిక
+ * ఏ గ్రహం (బిందు గ్రహం) ఏ సాక్షి (8 మంది) నుంచి ఏ రాశికి బిందువు పొందింది.
+ * ఇదే భిన్నాష్టకవర్గం, సర్వాష్టకవర్గం మూలం — సాక్షి స్థాయి పట్టిక.
+ * ───────────────────────────────────────────────────────────────────────────── */
+export interface PrastharaPlanet {
+  planetEn: string;
+  planetTe: string;
+  glyph: string;
+  contributors: { nameTe: string; cells: number[]; total: number }[];
+  signTotals: number[];
+  total: number;
+}
+
+const PRASHTARA_ORDER = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;
+
+const PRASHTARA_GLYPH: Record<string, string> = {
+  Sun: '☉', Moon: '☽', Mars: '♂', Mercury: '☿', Jupiter: '♃', Venus: '♀', Saturn: '♄',
+};
+
+export function buildPrasthara(chart: CompleteChartResult): {
+  planets: PrastharaPlanet[];
+  signNames: string[];
+  noteTe: string;
+} {
+  const planetSigns: Record<string, number> = {};
+  for (const p of chart.planets) planetSigns[p.id] = p.signIndex;
+  const lagnaSign = chart.ascendant.signIndex;
+  const bindus = buildContributorBindus(planetSigns, lagnaSign);
+
+  const planets: PrastharaPlanet[] = PRASHTARA_ORDER.map((planet) => {
+    const grid = bindus[planet] ?? [];
+    const contributors = CONTRIBUTORS.map((c, idx) => {
+      const cells = (grid[idx] ?? new Array(12).fill(false)).map((v) => (v ? 1 : 0));
+      return {
+        nameTe: CONTRIBUTOR_TE[c],
+        cells,
+        total: cells.reduce((a: number, b: number) => a + b, 0),
+      };
+    });
+    const signTotals = Array.from({ length: 12 }, (_, signIdx) =>
+      contributors.reduce((sum, row) => sum + (row.cells[signIdx] ? 1 : 0), 0)
+    );
+    return {
+      planetEn: planet,
+      planetTe: BODY_TE[planet] ?? planet,
+      glyph: PRASHTARA_GLYPH[planet] ?? '',
+      contributors,
+      signTotals,
+      total: signTotals.reduce((a, b) => a + b, 0),
+    };
+  });
+
+  return {
+    planets,
+    signNames: Array.from({ length: 12 }, (_, i) => rasiTe(i)),
+    noteTe:
+      'ప్రస్థార అష్టకవర్గం: ప్రతి బిందు గ్రహానికి 8 మంది సాక్షులు (సూర్యుడు … లగ్నం) ఏ రాశులకు బిందువు ఇచ్చారో చూపే మూల పట్టిక. వరుస మొత్తాలు = ఆ రాశి భిన్నాష్టకవర్గ బిందువులు; 12 రాశుల మొత్తం = ఆ గ్రహం మొత్తం బిందువులు (సాధారణంగా 56).',
   };
 }

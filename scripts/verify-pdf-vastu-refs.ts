@@ -268,7 +268,7 @@ check(GRANTHA_PAGES.length === GRANTHA_PAGE_COUNT && GRANTHA_PAGE_COUNT === JATH
 GRANTHA_PAGES.forEach((p, i) => {
   check(p.num === i + 1 && p.id === `grantha-p${i + 1}`, `Page ${i + 1} densely numbered with matching anchor`);
 });
-check(JATHAKAM_PDF_PAGES === 44, 'The book is 44 pages — 37 core + 7 extended calculation tables');
+check(JATHAKAM_PDF_PAGES === 46, 'The book is 46 pages — 37 core + 9 extended calculation tables');
 check(GRANTHA_PAGES[36].titleEn.includes('Standard Printed Editions'), 'Page 37 is the Standard Printed Editions appendix');
 // కొత్త విస్తృత పుటలు (38–44) — AstroSuite LifeSign పోలిక తర్వాత చేర్చినవి.
 check(GRANTHA_PAGES[37].id === 'grantha-p38' && GRANTHA_PAGES[37].titleEn.includes('Shodasavarga Charts I'), 'Page 38 is Shodasavarga charts I');
@@ -277,6 +277,8 @@ check(GRANTHA_PAGES[40].titleEn.includes('Drikbala'), 'Page 41 is Drikbala (plan
 check(GRANTHA_PAGES[41].titleEn.includes('Sayana'), 'Page 42 is Sayana (tropical) longitudes');
 check(GRANTHA_PAGES[42].titleEn.includes('Upagraha'), 'Page 43 is the Upagraha groups page');
 check(GRANTHA_PAGES[43].titleEn.includes('Maitri'), 'Page 44 is the Maitri trio');
+check(GRANTHA_PAGES[44].titleEn.includes('Prasthara Ashtakavarga Table I'), 'Page 45 is Prasthara ashtakavarga I');
+check(GRANTHA_PAGES[45].titleEn.includes('Prasthara Ashtakavarga Table II'), 'Page 46 is Prasthara ashtakavarga II');
 
 const markup = renderToStaticMarkup(
   React.createElement(ClassicalJathakaPdfDocument, {
@@ -365,8 +367,11 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
   check(seg('grantha-p42', 'grantha-p43').includes('సాయన'), 'Page 42 contains the sayana longitude table');
   const upa = seg('grantha-p43', 'grantha-p44');
   check(upa.includes('ధూమాది') && upa.includes('గుళికాది'), 'Page 43 splits upagrahas into Dhumadi and Gulikadi groups');
-  const maitri = seg('grantha-p44');
+  const maitri = seg('grantha-p44', 'grantha-p45');
   check(maitri.includes('పంచధా మైత్రి') && maitri.includes('తాత్కాలిక మైత్రి'), 'Page 44 renders all three friendship tables');
+  const prasthara = seg('grantha-p45');
+  check(prasthara.includes('సాక్షి') && prasthara.includes('రాశి మొత్తం'), 'Pages 45-46 render the prasthara ashtakavarga grids (contributors x 12 signs)');
+  check((prasthara.match(/మొత్తం \d+ బిందువులు/g) ?? []).length === 7, 'Prasthara pages cover all 7 bindu grahas');
 }
 
 // Page numbering in the rendered book: every page header shows "పుట n / 44".

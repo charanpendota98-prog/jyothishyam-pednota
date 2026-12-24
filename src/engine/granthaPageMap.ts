@@ -378,6 +378,22 @@ export const GRANTHA_PAGES: readonly GranthaPageMeta[] = [
     partTe: 'అష్టమ భాగం · విస్తృత గణన పట్టికలు',
     partEn: 'Part VIII · Extended Calculation Tables',
   },
+  {
+    num: 45,
+    id: 'grantha-p45',
+    titleTe: 'ప్రస్థార అష్టకవర్గ పట్టిక I — సూర్య · చంద్ర · కుజ · బుధ',
+    titleEn: '45. Prasthara Ashtakavarga Table I - Sun, Moon, Mars, Mercury',
+    partTe: 'అష్టమ భాగం · విస్తృత గణన పట్టికలు',
+    partEn: 'Part VIII · Extended Calculation Tables',
+  },
+  {
+    num: 46,
+    id: 'grantha-p46',
+    titleTe: 'ప్రస్థార అష్టకవర్గ పట్టిక II — గురు · శుక్ర · శని',
+    titleEn: '46. Prasthara Ashtakavarga Table II - Jupiter, Venus, Saturn',
+    partTe: 'అష్టమ భాగం · విస్తృత గణన పట్టికలు',
+    partEn: 'Part VIII · Extended Calculation Tables',
+  },
 ];
 
 export const GRANTHA_PAGE_COUNT = GRANTHA_PAGES.length;
