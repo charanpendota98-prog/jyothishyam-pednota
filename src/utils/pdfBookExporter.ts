@@ -408,6 +408,8 @@ export async function exportClassicalJathakaToPdf(
 
           srcY += sliceHeightPx;
           sliceIdx += 1;
+          // షీట్ల మధ్య UI/CDP శ్వాస తీసుకునేలా — భారం ఉన్నా ఎగుమతి ఆగకూడదు.
+          await new Promise((resolve) => setTimeout(resolve, 0));
         }
         sliceCanvas.width = 0;
         sliceCanvas.height = 0;
