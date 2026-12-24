@@ -1,3 +1,4 @@
+import BirthTimeInput from './BirthTimeInput';
 import React, { useState } from 'react';
 import {
   calculateSynastryComparison,
@@ -153,11 +154,11 @@ export const SynastryMilanView: React.FC<SynastryMilanProps> = ({
             <label className="block text-xs text-[#EDE8E0]/65 mb-1">
               పుట్టిన సమయం (Birth Time)
             </label>
-            <input
-              type="time"
+            <BirthTimeInput
+              hideLabel
               value={partnerInput.time}
-              onChange={(e) => setPartnerInput({ ...partnerInput, time: e.target.value })}
-              className="w-full bg-[#090C18] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
+              onChange={(next) => setPartnerInput({ ...partnerInput, time: next })}
+              inputClassName="bg-[#090C18] border border-white/15 rounded-lg px-2 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
             />
           </div>
           <div>

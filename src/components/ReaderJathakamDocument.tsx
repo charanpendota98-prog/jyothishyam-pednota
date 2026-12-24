@@ -5,7 +5,7 @@ import { ReaderAntars, ReaderBirth, ReaderCharts, ReaderCurrentPeriod, ReaderGui
 export function readerDocumentPages(r: ReaderReport) {
   const t = (en: string, te: string) => r.lang === 'te' ? te : en;
   return [
-    { key: 'birth', title: t('Your complete horoscope', 'మీ పూర్తి జాతకం'), content: <ReaderBirth report={r} /> },
+    { key: 'birth', title: t('Simple reading · summary', 'సులభ పఠనం · సంక్షిప్తం'), content: <ReaderBirth report={r} /> },
     { key: 'charts', title: t('Charts & planetary placements', 'చక్రాలు & గ్రహ స్థానాలు'), content: <ReaderCharts report={r} /> },
     ...readerGroups(r.houses, 3).map((houses, i) => ({ key: `houses-${i}`, title: t(`House reading ${houses[0].number}–${houses.at(-1)!.number}`, `${houses[0].number}–${houses.at(-1)!.number} భావాల పరిశీలన`), content: <>{houses.map((house) => <ReaderHouseCard key={house.number} house={house} lang={r.lang} anchor={false} />)}</> })),
     { key: 'strength', title: t('Planetary strengths', 'గ్రహ బలాలు'), content: <ReaderStrength report={r} /> },
@@ -17,5 +17,5 @@ export function readerDocumentPages(r: ReaderReport) {
 }
 export function ReaderJathakamDocument({ report: r }: { report: ReaderReport }) {
   const pages = readerDocumentPages(r);
-  return <div className="reader-document" lang={r.lang}>{pages.map((page, i) => <article className="reader-paper" data-reader-page={i + 1} data-page-key={page.key} key={page.key}><header><span>JYOTHISHYAM</span><span>{r.lang === 'te' ? 'పూర్తి జాతకం' : 'Complete horoscope'}</span></header><h1>{page.title}</h1><div className="reader-paper-content">{page.content}</div><footer><span>{r.chart.input.name} · {r.asOf}</span><span>{i + 1} / {pages.length}</span></footer></article>)}</div>;
+  return <div className="reader-document" lang={r.lang}>{pages.map((page, i) => <article className="reader-paper" data-reader-page={i + 1} data-page-key={page.key} key={page.key}><header><span>JYOTHISHYAM</span><span>{r.lang === 'te' ? 'సులభ పఠనం' : 'Simple reading'}</span></header><h1>{page.title}</h1><div className="reader-paper-content">{page.content}</div><footer><span>{r.chart.input.name} · {r.asOf}</span><span>{i + 1} / {pages.length}</span></footer></article>)}</div>;
 }

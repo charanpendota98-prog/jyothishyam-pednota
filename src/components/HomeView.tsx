@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import BirthTimeInput from './BirthTimeInput';
 import {
   Sparkles,
   Search,
@@ -56,9 +57,9 @@ interface ToolTile {
 const QUICK_TOOLS: ToolTile[] = [
   {
     id: 'jathaka_book',
-    labelTe: 'పూర్తి జాతకం',
-    labelEn: 'Complete Horoscope',
-    descTe: 'పుస్తకంలా చదవండి',
+    labelTe: 'సంపూర్ణ జాతక గ్రంథం',
+    labelEn: 'Complete Jathaka Grantha',
+    descTe: '46 పుటల పుస్తకం · PDF',
     descEn: 'Read like a book',
     icon: <BookOpen className="h-6 w-6" />,
   },
@@ -190,13 +191,13 @@ export function HomeView({
           <span className="home-hero-greeting">{lang === 'te' ? `${greetingTe()}!` : 'Welcome!'}</span>
           {' '}
           <span className="gradient-text-animated">
-            {t('Give date · time · place — get the full jathakam', 'తేదీ · సమయం · స్థలం ఇవ్వండి — పూర్తి జాతకం తయారు!')}
+            {t('Give date · time · place — get the complete 46-page grantha', 'తేదీ · సమయం · స్థలం ఇవ్వండి — సంపూర్ణ జాతక గ్రంథం (46 పుటలు) తయారు!')}
           </span>
         </h1>
         <p className="home-hero-sub">
           {t(
             'Whoever walks in with any question — hand us their birth date, time and place. We prepare the complete jathakam: charts, planets, dashas, yogas and phalithalu.',
-            'ఎవరైనా ఏ సమస్యతో వచ్చినా — వారి పుట్టిన తేదీ, సమయం, స్థలం ఇస్తే చాలు. కుండలి, గ్రహాలు, దశలు, యోగాలు, ఫలితాలతో కూడిన పూర్తి జాతకం మేము సిద్ధం చేస్తాం.',
+            'ఎవరైనా ఏ సమస్యతో వచ్చినా — వారి పుట్టిన తేదీ, సమయం, స్థలం ఇస్తే చాలు. కుండలి, గ్రహాలు, దశలు, యోగాలు, ఫలితాలతో కూడిన సంపూర్ణ జాతక గ్రంథం (46 పుటలు, A4 PDF) మేము సిద్ధం చేస్తాం.',
           )}
         </p>
         <div className="home-trust-row">
@@ -237,10 +238,10 @@ export function HomeView({
             <span><CalendarDays className="h-4 w-4" /> {t('Birth date', 'పుట్టిన తేదీ')}</span>
             <input className="birth-input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <label className="home-field">
+          <div className="home-field">
             <span><Clock className="h-4 w-4" /> {t('Birth time', 'పుట్టిన సమయం')}</span>
-            <input className="birth-input" type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
-          </label>
+            <BirthTimeInput value={time} onChange={setTime} lang={lang} hideLabel />
+          </div>
           <label className="home-field">
             <span><MapPin className="h-4 w-4" /> {t('Birth place', 'జన్మ స్థలం')}</span>
             <select className="birth-input" value={placeKey} onChange={(e) => setPlaceKey(e.target.value)}>

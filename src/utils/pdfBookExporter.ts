@@ -360,13 +360,21 @@ export async function exportClassicalJathakaToPdf(
       // ఒక్క A4 షీట్‌లో పట్టే గరిష్ర ఎత్తు (px) — కింద పుట-సంఖ్యకు కొద్దిగా చోటు వదిలి.
       const maxSliceHeightPx = Math.max(50, Math.floor((printableHeightMm - 2.5) * pxPerMm));
 
-      const addSheetImage = (dataUrl: string, heightMm: number, continued: boolean): void => {
+      const addSheetImage = (
+        dataUrl: string,
+        heightMm: number,
+        sheetIndex: number,
+        sheetTotal: number
+      ): void => {
         addSheet();
         pdf.addImage(dataUrl, 'JPEG', marginMm, marginMm, printableWidthMm, heightMm, undefined, 'SLOW');
 
         // పుట-సంఖ్య ప్లేట్ (cartouche): అడుగు ఫ్రేమ్ గీతను కలిపే బంగారు చట్రం —
         // అచ్చు పుస్తకాల్లో పుట సంఖ్య ఎలా ఉంటుందో అలా.
-        const label = continued ? `${footerBase}  ·  continued` : footerBase;
+        // పొడవైన పుట అనేక A4 షీట్లుగా కోసినప్పుడు — "continued" అనే మసక మాట కాకుండా
+        // ఏ షీటు, మొత్తం ఎన్ని అని స్పష్టంగా ముద్రిస్తాము (అచ్చు పుస్తకంలో ఎలా ఉంటుందో అలా).
+        const label =
+          sheetTotal > 1 ? `${footerBase}  ·  sheet ${sheetIndex + 1} of ${sheetTotal}` : footerBase;
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(6.2);
         const plateWidth = Math.min(a4WidthMm - 40, pdf.getTextWidth(label) + 8);
@@ -402,7 +410,7 @@ export async function exportClassicalJathakaToPdf(
         // ఒకే A4 షీట్ — పూర్తి వెడల్పు (2% లోపల స్వల్ప సర్దుబాటు కనిపించదు).
         const scaleFix = fullHeightMm > printableHeightMm ? printableHeightMm / fullHeightMm : 1;
         const data = canvas.toDataURL('image/jpeg', jpegQuality);
-        addSheetImage(data, fullHeightMm * scaleFix, false);
+        addSheetImage(data, fullHeightMm * scaleFix, 0, 1);
       } else {
         // పొడవుైన పుట — A4 ఎత్తు ముక్కలుగా కోత; ఖాళీ చివరి ముక్క వదిలివేయి.
         const sliceCanvas = document.createElement('canvas');
@@ -410,8 +418,13 @@ export async function exportClassicalJathakaToPdf(
         if (!sliceCtx) throw new Error('Canvas 2D context unavailable for page slicing.');
         try {
           const pxPerCss = imgWidthPx / Math.max(1, pageRect.width);
+          // ప్రతి షీటు నిండా నింపి కోస్తాము (కాగితం వృథా కాకూడదు); చివరి ముక్క
+          // ఖాళీగా ఉంటే ముద్రించము — షీటు అడుగున "sheet k of N" స్పష్టంగా ఉంటుంది.
           let srcY = 0;
           let sliceIdx = 0;
+          // కోత ముక్కలను ముందుగా సేకరించి, మొత్తం ఎన్ని షీట్లు అని తెలిశాకే ముద్రిస్తాము —
+          // అప్పుడే "sheet 1 of 3" లాంటి సంఖ్య నిజంగా సరిపోతుంది.
+          const slices: { data: string; heightMm: number }[] = [];
           while (srcY < imgHeightPx) {
             let sliceHeightPx = Math.min(maxSliceHeightPx, imgHeightPx - srcY);
             // ఈ కట్ ఏదైనా చక్రం మధ్యలో పడితే, ఆ చక్రం ఎగువ సరిహద్దుకు జరుపు —
@@ -455,13 +468,17 @@ export async function exportClassicalJathakaToPdf(
             }
 
             if (!blank) {
-              const sliceData = sliceCanvas.toDataURL('image/jpeg', jpegQuality);
-              addSheetImage(sliceData, sliceHeightPx / pxPerMm, sliceIdx > 0);
+              slices.push({
+                data: sliceCanvas.toDataURL('image/jpeg', jpegQuality),
+                heightMm: sliceHeightPx / pxPerMm,
+              });
             }
             srcY += sliceHeightPx;
             sliceIdx += 1;
             await new Promise((resolve) => setTimeout(resolve, 0));
           }
+          // మొత్తం షీట్ల సంఖ్య ఇప్పుడు తెలుసు — ప్రతి షీటుపై "sheet k of N" ముద్రించు.
+          slices.forEach((slice, idx) => addSheetImage(slice.data, slice.heightMm, idx, slices.length));
         } finally {
           sliceCanvas.width = 0;
           sliceCanvas.height = 0;

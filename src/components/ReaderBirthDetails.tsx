@@ -1,4 +1,5 @@
 import { resolveLocalCivilTime } from '../engine/localCivilTime.ts';
+import BirthTimeInput from './BirthTimeInput';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AYANAMSA_METADATA,
@@ -379,20 +380,22 @@ export function ReaderBirthDetails({
                 className="birth-input"
               />
             </label>
-            <label className="birth-field">
+            <div className="birth-field">
               <span className="birth-label">
                 <Clock className="w-4 h-4" /> {t('Birth Time', 'పుట్టిన సమయం')} *
               </span>
-              <input
-                required
-                type="time"
-                step="1"
-                value={draft.time}
-                onChange={(e) => setDraft({ ...draft, time: e.target.value })}
-                className="birth-input"
+              <BirthTimeInput
+                withSeconds
+                hideLabel
+                lang={lang}
+                value={draft.time.length === 5 ? `${draft.time}:00` : draft.time}
+                onChange={(next) => setDraft({ ...draft, time: next })}
+                inputClassName="birth-input"
               />
-              <small className="birth-hint">{t('24-hour format · seconds supported', '24 గంటల ఫార్మాట్ · సెకన్లతో సహా')}</small>
-            </label>
+              <small className="birth-hint">
+                {t('Hour : minute : second · choose AM (morning) or PM (evening)', 'గంట : నిమిషం : సెకను · ఉదయం (AM) లేదా సాయంత్రం (PM) ఎంచుకోండి')}
+              </small>
+            </div>
           </div>
         </section>
 

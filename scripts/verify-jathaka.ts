@@ -1516,12 +1516,18 @@ check(
 // ---- PDF పుస్తకం: పుటల సంఖ్య ఒకే మూలం నుంచి, పుట నంబర్లు వరుసగా ----
 {
   const pdfSrc = readFileSync('src/components/ClassicalJathakaPdfDocument.tsx', 'utf8');
-  const nums = [...pdfSrc.matchAll(/pageNum=\{(\d+)\}/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+  // పుట నంబర్లు సోర్స్ లో లిటరల్ గా ఉండాల్సిన అవసరం లేదు (కొన్ని పుటలు మ్యాప్ లో
+  // పుడతాయి), కాబట్టి రెండర్ అయిన పుట ప్లేట్ ("పుట N / M") నుంచే లెక్కిస్తాం.
+  const renderedPlate = BOOK_HTML.replace(/<!--[^>]*-->/g, '').replace(/<[^>]*>/g, ' ');
+  const nums = [...renderedPlate.matchAll(/పుట\s*(\d+)\s*\/\s*(\d+)/g)]
+    .filter((m) => Number(m[2]) === JATHAKAM_PDF_PAGES)
+    .map((m) => Number(m[1]))
+    .sort((a, b) => a - b);
   const expected = Array.from({ length: JATHAKAM_PDF_PAGES }, (_, i) => i + 1);
   check(
     'PDF మహాగ్రంథం — పుటల సంఖ్య ఒకే మూలం (JATHAKAM_PDF_PAGES) నుంచి, పుట నంబర్లు 1…N వరుసగా',
     nums.length === JATHAKAM_PDF_PAGES && nums.every((n, i) => n === expected[i]),
-    `${nums.length} పుటలు లభించాయి · JATHAKAM_PDF_PAGES = ${JATHAKAM_PDF_PAGES}`
+    `${nums.length} పుటల ప్లేట్లు లభించాయి · JATHAKAM_PDF_PAGES = ${JATHAKAM_PDF_PAGES}`
   );
   check(
     'PDF పుటల క్రమం DOM లోనూ, విషయ సూచిక/బుక్‌మార్క్ చిట్టాలోనూ ఒకటే (బుక్‌మార్క్‌లు పక్కకు జరగవు)',

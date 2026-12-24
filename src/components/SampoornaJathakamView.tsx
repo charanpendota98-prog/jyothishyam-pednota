@@ -305,7 +305,12 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               సాంప్రదాయ {JATHAKAM_PDF_PAGES}-పుటల రాజముద్రణ సంపూర్ణ జాతక మహాగ్రంథం (Complete {JATHAKAM_PDF_PAGES}-Page A4 Horoscope Book)
             </div>
             <p className="text-xs text-[#EDE8E0]/85 mt-0.5">
-              ఇది దృక్ సిద్ధాంత గణన, తెలుగు పంచాంగ సంప్రదాయం ప్రకారం {JATHAKAM_PDF_PAGES} పుటల A4 సంపూర్ణ జీవిత జాతక పత్రికగా రూపొందించబడింది. క్రింది బటన్ నొక్కగానే నేరుగా {JATHAKAM_PDF_PAGES}-పుటల .PDF ఫైల్ డౌన్‌లోడ్ అవుతుంది.
+              ఇది దృక్ సిద్ధాంత గణన, తెలుగు పంచాంగ సంప్రదాయం ప్రకారం {JATHAKAM_PDF_PAGES} అధ్యాయ-పుటల A4 సంపూర్ణ జీవిత జాతక పత్రిక. క్రింది బటన్ నొక్కగానే నేరుగా పూర్తి .PDF ఫైల్ డౌన్‌లోడ్ అవుతుంది.
+            </p>
+            <p className="text-[11px] text-[#EDE8E0]/70 mt-1">
+              పుటలు ఎలా వస్తాయి: ప్రతి అధ్యాయం ఒక పుట ({JATHAKAM_PDF_PAGES} పుటలు, A4, 301 DPI, 1–{JATHAKAM_PDF_PAGES} నంబర్లు). పొడవైన అధ్యాయం
+              ఒక A4 లో పట్టకపోతే రెండు/మూడు A4 షీట్లుగా విడిపోతుంది — అప్పుడు షీటు అడుగున
+              <strong> “page 27 / {JATHAKAM_PDF_PAGES} · sheet 1 of 2”</strong> అని స్పష్టంగా ముద్రిస్తుంది (మధ్యలో తెగినట్టు అనిపించదు).
             </p>
             {referrerBrand && (
               <p className="text-[11px] text-[#5BBFB5] font-semibold mt-1">
@@ -324,7 +329,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              {JATHAKAM_PDF_PAGES}-పేజీల పూర్తి జాతకం .PDF ఫైల్ డౌన్‌లోడ్ (Direct PDF Download)
+              సంపూర్ణ జాతక గ్రంథం — పూర్తి PDF డౌన్‌లోడ్ ({JATHAKAM_PDF_PAGES} పుటలు, A4)
             </button>
             <button
               onClick={() => setIsPrintSettingsOpen(true)}
@@ -415,7 +420,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4 shrink-0" />
               )}
-              పూర్తి జాతకం PDF డౌన్‌లోడ్ ({JATHAKAM_PDF_PAGES}-పుటల A4 పత్రిక)
+              సంపూర్ణ జాతక గ్రంథం PDF ({JATHAKAM_PDF_PAGES} పుటలు · పూర్తి పుస్తకం)
             </button>
 
             <button

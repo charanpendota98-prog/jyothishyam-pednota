@@ -1,3 +1,4 @@
+import BirthTimeInput from './BirthTimeInput';
 import React, { useState, useMemo } from 'react';
 import {
   Sparkles,
@@ -211,13 +212,11 @@ export const NamakaranaShastraView: React.FC<NamakaranaShastraViewProps> = ({
                 <Clock className="w-3.5 h-3.5 text-[#5BBFB5]" />
                 <span>పుట్టిన సమయం (Time of Birth)</span>
               </label>
-              <input
-                type="time"
+              <BirthTimeInput
+                hideLabel
                 value={birthInput.time}
-                onChange={(e) =>
-                  onUpdateBirthInput({ ...birthInput, time: e.target.value })
-                }
-                className="w-full bg-[#141932] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
+                onChange={(next) => onUpdateBirthInput({ ...birthInput, time: next })}
+                inputClassName="bg-[#141932] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
               />
             </div>
 

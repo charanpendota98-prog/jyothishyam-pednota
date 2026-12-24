@@ -1,3 +1,4 @@
+import BirthTimeInput, { humanTime12 } from './BirthTimeInput';
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
@@ -647,14 +648,14 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                   <label className="text-[10px] text-[#EDE8E0]/55 font-mono-tabular block mb-1">
                     ముహూర్త ప్రారంభ సమయం (Start):
                   </label>
-                  <input
-                    type="time"
+                  <BirthTimeInput
+                    hideLabel
                     value={conflictWindowStart}
-                    onChange={(e) => {
-                      setConflictWindowStart(e.target.value);
-                      setConflictActiveLabel(`కస్టమ్ సమయం (${e.target.value} – ${conflictWindowEnd})`);
+                    onChange={(next) => {
+                      setConflictWindowStart(next);
+                      setConflictActiveLabel(`కస్టమ్ సమయం (${humanTime12(next)} – ${humanTime12(conflictWindowEnd)})`);
                     }}
-                    className="bg-[#141932] border border-white/20 rounded-lg px-3 py-1.5 text-sm font-mono-tabular font-bold text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
+                    inputClassName="bg-[#141932] border border-white/20 rounded-lg px-2 py-1.5 text-sm font-mono-tabular font-bold text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
                   />
                 </div>
                 <span className="text-[#EDE8E0]/40 text-sm font-bold pt-4">→</span>
@@ -662,14 +663,14 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                   <label className="text-[10px] text-[#EDE8E0]/55 font-mono-tabular block mb-1">
                     ముగింపు సమయం (End):
                   </label>
-                  <input
-                    type="time"
+                  <BirthTimeInput
+                    hideLabel
                     value={conflictWindowEnd}
-                    onChange={(e) => {
-                      setConflictWindowEnd(e.target.value);
-                      setConflictActiveLabel(`కస్టమ్ సమయం (${conflictWindowStart} – ${e.target.value})`);
+                    onChange={(next) => {
+                      setConflictWindowEnd(next);
+                      setConflictActiveLabel(`కస్టమ్ సమయం (${humanTime12(conflictWindowStart)} – ${humanTime12(next)})`);
                     }}
-                    className="bg-[#141932] border border-white/20 rounded-lg px-3 py-1.5 text-sm font-mono-tabular font-bold text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
+                    inputClassName="bg-[#141932] border border-white/20 rounded-lg px-2 py-1.5 text-sm font-mono-tabular font-bold text-[#EDE8E0] focus:outline-none focus:border-[#5BBFB5]"
                   />
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[#5BBFB5] pt-4">
@@ -1570,11 +1571,11 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                 <label className="block text-xs font-semibold text-[#EDE8E0]/70 mb-1">
                   నిర్దిష్ట సమయం (Test Time):
                 </label>
-                <input
-                  type="time"
+                <BirthTimeInput
+                  hideLabel
                   value={consultTime}
-                  onChange={(e) => setConsultTime(e.target.value)}
-                  className="w-full bg-[#090C18] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
+                  onChange={setConsultTime}
+                  inputClassName="bg-[#090C18] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
                 />
               </div>
 
@@ -1870,11 +1871,11 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                   onChange={(e) => setAlmanacDate(e.target.value)}
                   className="bg-[#090C18] border border-white/15 rounded-lg px-3 py-1.5 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
                 />
-                <input
-                  type="time"
+                <BirthTimeInput
+                  hideLabel
                   value={almanacTime}
-                  onChange={(e) => setAlmanacTime(e.target.value)}
-                  className="bg-[#090C18] border border-white/15 rounded-lg px-3 py-1.5 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
+                  onChange={setAlmanacTime}
+                  inputClassName="bg-[#090C18] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
                 />
                 <button
                   onClick={() => {

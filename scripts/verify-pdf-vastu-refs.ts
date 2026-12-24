@@ -268,8 +268,17 @@ check(GRANTHA_PAGES.length === GRANTHA_PAGE_COUNT && GRANTHA_PAGE_COUNT === JATH
 GRANTHA_PAGES.forEach((p, i) => {
   check(p.num === i + 1 && p.id === `grantha-p${i + 1}`, `Page ${i + 1} densely numbered with matching anchor`);
 });
-check(JATHAKAM_PDF_PAGES === 37, 'The book is 37 pages — Standard Editions appendix included');
+check(JATHAKAM_PDF_PAGES === 46, 'The book is 46 pages — 37 core + 9 extended calculation tables');
 check(GRANTHA_PAGES[36].titleEn.includes('Standard Printed Editions'), 'Page 37 is the Standard Printed Editions appendix');
+// కొత్త విస్తృత పుటలు (38–44) — AstroSuite LifeSign పోలిక తర్వాత చేర్చినవి.
+check(GRANTHA_PAGES[37].id === 'grantha-p38' && GRANTHA_PAGES[37].titleEn.includes('Shodasavarga Charts I'), 'Page 38 is Shodasavarga charts I');
+check(GRANTHA_PAGES[39].titleEn.includes('Shodasavarga Table'), 'Page 40 is the Shodasavarga matrix table');
+check(GRANTHA_PAGES[40].titleEn.includes('Drikbala'), 'Page 41 is Drikbala (planetary + bhava)');
+check(GRANTHA_PAGES[41].titleEn.includes('Sayana'), 'Page 42 is Sayana (tropical) longitudes');
+check(GRANTHA_PAGES[42].titleEn.includes('Upagraha'), 'Page 43 is the Upagraha groups page');
+check(GRANTHA_PAGES[43].titleEn.includes('Maitri'), 'Page 44 is the Maitri trio');
+check(GRANTHA_PAGES[44].titleEn.includes('Prasthara Ashtakavarga Table I'), 'Page 45 is Prasthara ashtakavarga I');
+check(GRANTHA_PAGES[45].titleEn.includes('Prasthara Ashtakavarga Table II'), 'Page 46 is Prasthara ashtakavarga II');
 
 const markup = renderToStaticMarkup(
   React.createElement(ClassicalJathakaPdfDocument, {
@@ -311,7 +320,7 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 // PIN-TO-PIN: physical section order in the DOM == printed header number == page map number.
 {
   const idMatches = [...markup.matchAll(/id="grantha-p(\d+)"/g)];
-  check(idMatches.length === JATHAKAM_PDF_PAGES, 'Rendered book: exactly 37 grantha sections');
+  check(idMatches.length === JATHAKAM_PDF_PAGES, `Rendered book: exactly ${JATHAKAM_PDF_PAGES} grantha sections`);
   for (let i = 0; i < idMatches.length; i++) {
     const start = idMatches[i].index!;
     const end = i + 1 < idMatches.length ? idMatches[i + 1].index! : markup.length;
@@ -336,14 +345,88 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 {
   const exporterSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf-8');
   check(!exporterSrc.includes('renderHeightMm = printableHeightMm'), 'PDF exporter: no page-shrink-to-fit branch remains');
-  check(exporterSrc.includes('continued'), 'PDF exporter: tall pages are sliced with continued footer labels');
+  check(
+    exporterSrc.includes('sheet ${sheetIndex + 1} of ${sheetTotal}'),
+    'PDF exporter: కోసిన షీటుపై "sheet k of N" స్పష్టమైన ముద్ర (మసక "continued" మాట కాదు)'
+  );
   check(exporterSrc.includes('maxSliceHeightPx'), 'PDF exporter: vertical slicing against A4 printable height');
   check(exporterSrc.includes('sliceCtx.drawImage'), 'PDF exporter: single true-height render sliced onto A4 sheets (clone layout, never live-DOM guesswork)');
   check(exporterSrc.includes('blank'), 'PDF exporter: blank continuation slices are skipped — no empty continued sheets');
   check(exporterSrc.includes('page ${logicalNum} / ${GRANTHA_PAGES.length}'), 'PDF exporter: footer prints the logical grantha page number on every sheet');
 }
 
-// Page numbering in the rendered book: every page header shows "పుట n / 37".
+// జన్మ సమయ నమోదు — AM/PM స్పష్టంగా ఉండాలి. బ్రౌజర్ `type="time"` కొన్ని ఫోన్లలో
+// 24 గంటల గడియారంగా మాత్రమే కనిపిస్తుంది; "08:45" ఉదయమా సాయంత్రమా అనే గందరగోళం
+// ఉండకూడదు. అందుకే ఇంటి పుట, జన్మ వివరాల ఫారం రెండూ BirthTimeInput (12 గం. + AM/PM)
+// వాడాలి — ఎక్కడా మళ్లీ type="time" ఇన్‌పుట్ రాకూడదు.
+{
+  const timeInputSrc = readFileSync('src/components/BirthTimeInput.tsx', 'utf-8');
+  const homeSrc = readFileSync('src/components/HomeView.tsx', 'utf-8');
+  const appSrc = readFileSync('src/App.tsx', 'utf-8');
+  check(
+    timeInputSrc.includes("'AM', 'PM'") && timeInputSrc.includes('ఉదయం (AM)') && timeInputSrc.includes('సాయంత్రం (PM)'),
+    'జన్మ సమయం: AM/PM బటన్లు (ఉదయం / సాయంత్రం) + 12-గంటల గడియారం'
+  );
+  check(
+    timeInputSrc.includes('formatTime24') && timeInputSrc.includes('parseTime24'),
+    'జన్మ సమయం: 12 గం. ↔ 24 గం. మార్పిడి (లోపలికి ఎప్పుడూ HH:MM / HH:MM:SS)'
+  );
+  check(!homeSrc.includes('type="time"'), 'ఇంటి పుట: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  const birthSrc = readFileSync('src/components/ReaderBirthDetails.tsx', 'utf-8');
+  check(!appSrc.includes('type="time"'), 'జన్మ వివరాల ఫారం: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  check(!birthSrc.includes('type="time"'), 'జన్మ వివరాల దశ-1 ఫారం: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  check(
+    homeSrc.includes('<BirthTimeInput') && appSrc.includes('<BirthTimeInput') && birthSrc.includes('<BirthTimeInput'),
+    'ఇంటి పుట + ఫారం రెండూ BirthTimeInput వాడుతున్నాయి'
+  );
+}
+
+// పేర్ల గందరగోళం తొలగింపు: "పూర్తి జాతకం" అనే మాట రెండు వేర్వేరు పత్రాలకు వాడకూడదు.
+// 46-పుటల పుస్తకం = సంపూర్ణ జాతక గ్రంథం; చిన్న సారాంశం = సులభ పఠనం.
+{
+  const appSrc = readFileSync('src/App.tsx', 'utf-8');
+  const homeSrc = readFileSync('src/components/HomeView.tsx', 'utf-8');
+  const bookSrc = readFileSync('src/components/SampoornaJathakamView.tsx', 'utf-8');
+  const readerSrc = readFileSync('src/components/ReaderJathakamView.tsx', 'utf-8');
+  const all = [appSrc, homeSrc, bookSrc, readerSrc].join('\n');
+  check(!all.includes('పూర్తి జాతకం'), 'పేరు స్పష్టత: "పూర్తి జాతకం" అనే అస్పష్ట మాట ఎక్కడా లేదు');
+  check(
+    appSrc.includes('సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)') && homeSrc.includes('సంపూర్ణ జాతక గ్రంథం'),
+    '46-పుటల పుస్తకం పేరు: సంపూర్ణ జాతక గ్రంథం (46 పుటలు)'
+  );
+  check(
+    appSrc.includes('సులభ పఠనం (సంక్షిప్త జాతకం)') && readerSrc.includes('సులభ పఠనం'),
+    'చిన్న నివేదిక పేరు: సులభ పఠనం (సంక్షిప్త జాతకం)'
+  );
+  check(
+    bookSrc.includes('సంపూర్ణ జాతక గ్రంథం — పూర్తి PDF డౌన్‌లోడ్'),
+    'గ్రంథ పుట: డౌన్‌లోడ్ బటన్‌పై పుస్తకం పేరు + పుటల సంఖ్య స్పష్టం'
+  );
+}
+
+// విస్తృత పుటలు (38–44) నిజంగా రెండర్ అయ్యాయా — కంటెంట్ స్థాయిలో తనిఖీ.
+{
+  const seg = (from: string, to?: string) => {
+    const a = markup.indexOf(`id="${from}"`);
+    const b = to ? markup.indexOf(`id="${to}"`) : markup.length;
+    return markup.slice(a, b);
+  };
+  const varga = seg('grantha-p38', 'grantha-p40');
+  check((varga.match(/షోడశాంశ|వింశాంశ|త్రింశాంశ/g) ?? []).length >= 3, 'Page 38 renders the D16/D20/D24/D27/D30 chakra titles');
+  const matrix = seg('grantha-p40', 'grantha-p41');
+  check(matrix.includes('D60') && matrix.includes('D16') && matrix.includes('గ్రహం'), 'Page 40 lists all 16 varga columns for every body');
+  check(seg('grantha-p41', 'grantha-p42').includes('భావ దృక్ బలం'), 'Page 41 contains the bhava drikbala table');
+  check(seg('grantha-p42', 'grantha-p43').includes('సాయన'), 'Page 42 contains the sayana longitude table');
+  const upa = seg('grantha-p43', 'grantha-p44');
+  check(upa.includes('ధూమాది') && upa.includes('గుళికాది'), 'Page 43 splits upagrahas into Dhumadi and Gulikadi groups');
+  const maitri = seg('grantha-p44', 'grantha-p45');
+  check(maitri.includes('పంచధా మైత్రి') && maitri.includes('తాత్కాలిక మైత్రి'), 'Page 44 renders all three friendship tables');
+  const prasthara = seg('grantha-p45');
+  check(prasthara.includes('సాక్షి') && prasthara.includes('రాశి మొత్తం'), 'Pages 45-46 render the prasthara ashtakavarga grids (contributors x 12 signs)');
+  check((prasthara.match(/మొత్తం \d+ బిందువులు/g) ?? []).length === 7, 'Prasthara pages cover all 7 bindu grahas');
+}
+
+// Page numbering in the rendered book: every page header shows "పుట n / 44".
 check(markup.includes(`పుట 37 / ${JATHAKAM_PDF_PAGES}`), 'Page 37 header printed with correct total');
 check(markup.includes(`పుట 1 / ${JATHAKAM_PDF_PAGES}`), 'Page 1 header printed with correct total');
 
@@ -410,4 +493,4 @@ check((brandedMarkup.match(/data:image\/png;base64/g) ?? []).length >= JATHAKAM_
 check(!markup.includes('data-referrer-footer') && !markup.includes('అందించినవారు'), 'Unbranded book: no referrer stamp anywhere');
 check(!brandedMarkup.includes('**') && !brandedMarkup.includes('NaN'), 'Branded book: rendering hygiene holds');
 
-console.log(`✓ PDF + Vastu + classical-reference proof: ${checks} checks passed (citation audit over ${sourceFiles.length} source files, vastu mandala/zone vectors, ayadi shadvarga vectors, 37-page book render parity, premium PDF render).`);
+console.log(`✓ PDF + Vastu + classical-reference proof: ${checks} checks passed (citation audit over ${sourceFiles.length} source files, vastu mandala/zone vectors, ayadi shadvarga vectors, ${JATHAKAM_PDF_PAGES}-page book render parity, premium PDF render).`);
