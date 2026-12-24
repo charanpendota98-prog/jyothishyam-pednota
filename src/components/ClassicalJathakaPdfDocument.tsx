@@ -226,7 +226,10 @@ const ClassicalSouthIndianChakraBox: React.FC<{
   };
 
   return (
-    <div className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]">
+    <div
+      data-pdf-atomic="chakra"
+      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+    >
       <div className="grid grid-cols-4 border-collapse">
         {/* Row 1: Pisces (11), Aries (0), Taurus (1), Gemini (2) */}
         <div className="border border-[#8B6914]">{getCellContent(11)}</div>
@@ -325,7 +328,10 @@ const ClassicalBhavaChalitaBox: React.FC<{
   };
 
   return (
-    <div className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]">
+    <div
+      data-pdf-atomic="chakra"
+      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+    >
       <div className="grid grid-cols-4 border-collapse">
         <div className="border border-[#8B6914]">{getCellContent(11)}</div>
         <div className="border border-[#8B6914]">{getCellContent(0)}</div>
