@@ -446,6 +446,10 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
         />
       </div>
 
+      <div className="text-[10px] text-[#EDE8E0]/35">
+        గడియారం (పంచాంగ దినం): ఎడమవైపు = ప్రారంభం, కుడివైపు = ముగింపు · − అంటే నిన్నటి అర్ధరాత్రికి ముందు · * అంటే మరుసటి తేదీలో
+      </div>
+
       {/* ---------- Sun / Moon ---------- */}
       <div className="grid gap-3 lg:grid-cols-3">
         <Card>

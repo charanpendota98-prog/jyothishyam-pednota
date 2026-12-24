@@ -14,6 +14,8 @@ import {
   Flame,
   Hash,
   Volume2,
+  Mars,
+  Venus,
 } from 'lucide-react';
 import {
   calculateChart,
@@ -168,7 +170,7 @@ export const NamakaranaShastraView: React.FC<NamakaranaShastraViewProps> = ({
                     : 'text-[#EDE8E0]/75 hover:text-white'
                 }`}
               >
-                <span>👦</span>
+                <Mars className="w-4 h-4" />
                 <span>అబ్బాయి / పురుషుడు (Boy)</span>
               </button>
               <button
@@ -180,7 +182,7 @@ export const NamakaranaShastraView: React.FC<NamakaranaShastraViewProps> = ({
                     : 'text-[#EDE8E0]/75 hover:text-white'
                 }`}
               >
-                <span>👧</span>
+                <Venus className="w-4 h-4" />
                 <span>అమ్మాయి / స్త్రీ (Girl)</span>
               </button>
             </div>
@@ -571,7 +573,7 @@ export const NamakaranaShastraView: React.FC<NamakaranaShastraViewProps> = ({
           </div>
         ) : (
           <p className="text-xs text-[#EDE8E0]/65">
-            💡 పైన ఉన్న బాక్స్‌లో మీరు పెట్టాలనుకుంటున్న పేరును తెలుగులో లేదా ఇంగ్లీషులో టైప్ చేయండి — జన్మ నక్షత్ర పాద అక్షరం, గృహ్యసూత్ర అక్షర సంఖ్య మరియు సంఖ్యాశాస్త్ర (Numerology) ఫలితం వెంటనే కనిపిస్తుంది.
+            ✦ పైన ఉన్న బాక్స్‌లో మీరు పెట్టాలనుకుంటున్న పేరును తెలుగులో లేదా ఇంగ్లీషులో టైప్ చేయండి — జన్మ నక్షత్ర పాద అక్షరం, గృహ్యసూత్ర అక్షర సంఖ్య మరియు సంఖ్యాశాస్త్ర (Numerology) ఫలితం వెంటనే కనిపిస్తుంది.
           </p>
         )}
       </section>
@@ -590,8 +592,8 @@ export const NamakaranaShastraView: React.FC<NamakaranaShastraViewProps> = ({
             </div>
             <h2 className="text-xl sm:text-2xl font-display font-bold text-[#EDE8E0] mt-1">
               {gender === 'male'
-                ? `👦 అబ్బాయి (పురుష శిశువు) శాస్త్రీయ పేర్లు — "${report.exactPadaSyllableTe}" మరియు రాశి అక్షరాలతో`
-                : `👧 అమ్మాయి (స్త్రీ శిశువు) శాస్త్రీయ పేర్లు — "${report.exactPadaSyllableTe}" మరియు రాశి అక్షరాలతో`}
+                ? ` అబ్బాయి (పురుష శిశువు) శాస్త్రీయ పేర్లు — "${report.exactPadaSyllableTe}" మరియు రాశి అక్షరాలతో`
+                : ` అమ్మాయి (స్త్రీ శిశువు) శాస్త్రీయ పేర్లు — "${report.exactPadaSyllableTe}" మరియు రాశి అక్షరాలతో`}
             </h2>
           </div>
 

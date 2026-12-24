@@ -256,6 +256,7 @@ export const PrintSettingsModal: React.FC<PrintSettingsModalProps> = ({
             </span>
             <span className="text-[11px] text-[#EDE8E0]/60 hidden sm:inline">
               A4 పోర్ట్రైట్ · {renderDpi(PRINT_RENDER_SCALE)} DPI ముద్రణ నాణ్యత · {ALL_JATHAKA_PAGES.length} పుటలు
+              {' '}· ప్రతి పుట పూర్తి A4 వెడల్పుపై — పొడవైన పుటలు అదనపు షీట్లలో కొనసాగుతాయి (అదే పుట సంఖ్యతో)
             </span>
           </div>
 

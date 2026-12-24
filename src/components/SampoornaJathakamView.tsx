@@ -36,6 +36,8 @@ import { generateVerificationAndAnalysisReport } from '../engine/jathakaVerifica
 import { generateAstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import { generateSiddhantaAdvancedAppendices } from '../engine/siddhantaAdvancedAppendices.ts';
 import { generateSampoornaLifeChronicle } from '../engine/sampoornaLifeChronicleEngine.ts';
+import { ReferrerBrandManager } from './ReferrerBrandManager.tsx';
+import type { ReferrerBrand } from '../engine/referrerBook.ts';
 import { generateKundaliSookshmaNadiReport } from '../engine/kundaliSookshmaNadiEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
 import { computeAvakahada } from '../engine/avakahadaEngine.ts';
@@ -154,6 +156,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const [pdfProgress, setPdfProgress] = useState<PdfExportProgress | null>(null);
   const [isPrintSettingsOpen, setIsPrintSettingsOpen] = useState<boolean>(false);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
+  const [referrerBrand, setReferrerBrand] = useState<ReferrerBrand | null>(null);
 
   const pdfBookContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -304,6 +307,11 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             <p className="text-xs text-[#EDE8E0]/85 mt-0.5">
               ఇది దృక్ సిద్ధాంత గణన, తెలుగు పంచాంగ సంప్రదాయం ప్రకారం {JATHAKAM_PDF_PAGES} పుటల A4 సంపూర్ణ జీవిత జాతక పత్రికగా రూపొందించబడింది. క్రింది బటన్ నొక్కగానే నేరుగా {JATHAKAM_PDF_PAGES}-పుటల .PDF ఫైల్ డౌన్‌లోడ్ అవుతుంది.
             </p>
+            {referrerBrand && (
+              <p className="text-[11px] text-[#5BBFB5] font-semibold mt-1">
+                ✓ పండిట్ ముద్ర సక్రియం: {referrerBrand.titleTe ? `${referrerBrand.titleTe} ` : ''}{referrerBrand.name} · {referrerBrand.phone} — ప్రతి పుట అడుగున & మొదటి పుటలో ముద్రించబడుతుంది
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -351,6 +359,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             astroVisionReport={astroVisionReport}
             advancedAppendices={siddhantaAppendices}
             lifeChronicle={lifeChronicle}
+            referrer={referrerBrand}
           />
         </div>
       </div>
@@ -435,6 +444,9 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             </button>
           </div>
         </div>
+
+        {/* పండిట్ / రిఫరర్ ముద్ర — co-branded book branding */}
+        <ReferrerBrandManager onActiveBrandChange={setReferrerBrand} />
 
         {/* 6-Highlight Pillar Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 pt-5">
@@ -1041,13 +1053,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     3. మీ జాతకం ప్రకారం ఏం చేయాలి & ఏం చేయకూడదు? (Action Plan):
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-[#5BBFB5] font-bold">✅ తప్పక చేయవలసినవి:</div>
+                    <div className="text-[#5BBFB5] font-bold">✓ తప్పక చేయవలసినవి:</div>
                     <ul className="space-y-1 text-[#EDE8E0]/90 list-disc list-inside">
                       {sookshmaNadiReport.exactActionableDoAndDontsTe.mustDoTe.map((d, i) => (
                         <li key={`do-${i}`}>{d}</li>
                       ))}
                     </ul>
-                    <div className="text-[#D47B7B] font-bold pt-1">⚠️ నివారించవలసినవి:</div>
+                    <div className="text-[#D47B7B] font-bold pt-1">⚠ నివారించవలసినవి:</div>
                     <ul className="space-y-1 text-[#EDE8E0]/85 list-disc list-inside">
                       {sookshmaNadiReport.exactActionableDoAndDontsTe.mustAvoidTe.map((av, i) => (
                         <li key={`avoid-${i}`}>{av}</li>
@@ -1293,7 +1305,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   </div>
 
                   <div className="pt-2 border-t border-white/10 text-[11px] text-[#5BBFB5] font-semibold">
-                    💡 సూచన: {bl.actionableAdviceTe}
+                    ✦ సూచన: {bl.actionableAdviceTe}
                   </div>
                 </div>
               ))}
@@ -1456,7 +1468,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                       {nadi.nadiPredictionTe}
                     </p>
                     <div className="text-[11px] text-[#5BBFB5] font-semibold">
-                      ⏱️ ఫల కాల సూచన: {nadi.timingClueTe}
+                      ◆ ఫల కాల సూచన: {nadi.timingClueTe}
                     </div>
                   </div>
                 ))}
@@ -1503,7 +1515,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaImpactTe}
                   </p>
                   <p className="text-[#5BBFB5] font-semibold">
-                    🛡️ పరిహారం: {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaRemedyTe}
+                    ◆ పరిహారం: {sookshmaNadiReport.badhakaMarakaDiagnostic.badhakaRemedyTe}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-[#090C18]/90 border border-white/10 text-xs space-y-1">
@@ -3200,7 +3212,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   దశవర్గ (D1–D60) వింశోపక బలం, ఆరూఢ లగ్నాలు & సప్త చర కారకులు
                 </h2>
                 <p className="text-xs text-[#EDE8E0]/65 mt-1">
-                  బృహత్ పరాశర హోరా శాస్త్రం (అధ్యాయం 6–8) ప్రకారం 10 వర్గ చక్రాలలో గ్రహ స్థితి, వైశేషికాంశ బలం మరియు మహర్షి జైమిని చర కారక సిద్ధాంతం
+                  బృహత్ పరాశర హోరా శాస్త్రం (సంతానం సంస్కరణ — అధ్యాయం 6–7) ప్రకారం 10 వర్గ చక్రాలలో గ్రహ స్థితి, వైశేషికాంశ బలం మరియు మహర్షి జైమిని చర కారక సిద్ధాంతం
                 </p>
               </div>
             </div>
@@ -3586,10 +3598,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               అధ్యాయం 4 · ప్రాచీన జ్యోతిష్య మహాగ్రంథాల ప్రమాణ పరిశోధన (12 Classical Shastra Granthas)
             </div>
             <h2 className="text-2xl font-bold text-[#EDE8E0] mt-1">
-              12 ప్రాచీన సంస్కృత / తెలుగు జ్యోతిష్య గ్రంథాల శ్లోక ప్రమాణాలు & జాతక సమన్వయం
+              12 ప్రాచీన సంస్కృత / తెలుగు జ్యోతిష్య గ్రంథాల ప్రమాణాలు & జాతక సమన్వయం
             </h2>
             <p className="text-xs text-[#EDE8E0]/65 mt-1">
               మహర్షి పరాశరులు, వరాహమిహిరులు, మంత్రేశ్వరులు, వైద్యనాథ దీక్షితులు, కళ్యాణవర్మ, రామానుజాచార్యులు, కాళిదాసు, జైమిని మహర్షి, గణేశ దైవజ్ఞులు మరియు భట్ట నారాయణుల మూల సూత్రాల ఆధారంగా మీ కుండలి విశ్లేషణ
+            </p>
+            <p className="text-[11px] text-[#5BBFB5]/90 mt-2 leading-relaxed">
+              <strong>ప్రామాణిక సంస్కరణ విధానం:</strong> అధ్యాయ సంఖ్యలు పైన పేర్కొన్న ప్రామాణిక ముద్రణల (సంతానం BPHS / సంతానం సారావళి / కపూర్ ఫలదీపిక మొ.) ప్రకారం మాత్రమే ఇవ్వబడ్డాయి; శ్లోక సంఖ్యలు ఆ ముద్రణలో నేరుగా సరిచూసిన చోట మాత్రమే ముద్రించబడతాయి. ఇక్కడ „గ్రంథ సార శ్లోకం“గా చూపిన పంక్తులు సంబంధిత గ్రంథ భావ సారాన్ని తెలుగు లిపిలో సంప్రదాయ పద్ధతిలో సంగ్రహించినవి — ప్రామాణిక ముద్రణ యథాపాఠం కాదు.
             </p>
           </div>
 
@@ -3609,8 +3624,9 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     </div>
                   </div>
 
-                  {/* Authentic Sanskrit Sutra in Telugu Script */}
+                  {/* Grantha summary verse — traditional recension of the grantha's purport (see policy note above) */}
                   <div className="p-3 rounded bg-[#141932] border-l-2 border-[#C9A96E] text-xs text-[#C9A96E] italic leading-relaxed">
+                    <span className="not-italic block text-[9.5px] text-[#C9A96E]/70 mb-1">గ్రంథ సార శ్లోకం (సంప్రదాయ సంగ్రహం)</span>
                     "{g.sanskritSlokaTe}"
                   </div>
 
@@ -4141,7 +4157,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   పాపగ్రహ పీడా నిర్ధారణ · మంత్ర జపం, హోమం, దాన ధర్మం, రత్న & రుద్రాక్ష శాస్త్రం
                 </h2>
                 <p className="text-xs text-[#EDE8E0]/75 mt-1.5 max-w-4xl leading-relaxed">
-                  బృహత్ పరాశర హోరా శాస్త్రం (గ్రహ శాంతి అధ్యాయం 84–97), గరుడ పురాణ రత్న పరీక్ష & జాతక పారిజాతం ప్రమాణంగా మీ కుండలిలోని దుస్థాన (6, 8, 12), నీచ, అస్తంగత్వ (మౌఢ్య), వక్ర, బాధక మరియు మారక గ్రహ ప్రభావాలను గణించి సిద్ధం చేసిన వ్యక్తిగత పరిహార మహాపత్రం.
+                  బృహత్ పరాశర హోరా శాస్త్రం (సంతానం సంస్కరణ — గ్రహ దోష పరిహార అధ్యాయం 84), గరుడ పురాణ రత్న పరీక్ష & జాతక పారిజాతం ప్రమాణంగా మీ కుండలిలోని దుస్థాన (6, 8, 12), నీచ, అస్తంగత్వ (మౌఢ్య), వక్ర, బాధక మరియు మారక గ్రహ ప్రభావాలను గణించి సిద్ధం చేసిన వ్యక్తిగత పరిహార మహాపత్రం.
                 </p>
               </div>
 

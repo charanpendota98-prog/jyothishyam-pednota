@@ -516,7 +516,7 @@ export function generateTajikaVarshaphalaReport(
   panchadhikaris[bestIdx].isVarsheshwara = true;
   const varsheshwara = panchadhikaris[bestIdx];
 
-  const varsheshwaraVerdictTe = `ఈ ${targetYear} వర్ష కుండలిలో పంచవర్గీయ బల గణన ప్రకారం **"${varsheshwara.planetNameTe}"** (${varsheshwara.panchavargiyaScore} విశ్వ బలంతో) **వర్షేశ్వరుడు (Lord of the Year)** గా ఎన్నికయ్యాడు. వర్షేశ్వరుడు ${varsheshwara.houseInVarsha}వ భావంలో (${varsheshwara.rasiNameTe}) ఉండటం వల్ల ఈ సంవత్సరం మొత్తం ${varsheshwara.planetNameTe} కారకత్వాలు మీ జీవితాన్ని నడిపిస్తాయి.`;
+  const varsheshwaraVerdictTe = `ఈ ${targetYear} వర్ష కుండలిలో పంచవర్గీయ బల గణన ప్రకారం "${varsheshwara.planetNameTe}" (${varsheshwara.panchavargiyaScore} విశ్వ బలంతో) వర్షేశ్వరుడు (Lord of the Year) గా ఎన్నికయ్యాడు. వర్షేశ్వరుడు ${varsheshwara.houseInVarsha}వ భావంలో (${varsheshwara.rasiNameTe}) ఉండటం వల్ల ఈ సంవత్సరం మొత్తం ${varsheshwara.planetNameTe} కారకత్వాలు మీ జీవితాన్ని నడిపిస్తాయి.`;
 
   // 3. Tajika Yogas (Ithasala, Ishrafa, Iqbal, Kamboola)
   const tajikaYogas: TajikaYogaItem[] = [];

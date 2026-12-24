@@ -314,6 +314,14 @@ export const GRANTHA_PAGES: readonly GranthaPageMeta[] = [
     partTe: 'ఏకాదశ భాగం · గణన పద్ధతి',
     partEn: 'Part XI · Method',
   },
+  {
+    num: 37,
+    id: 'grantha-p37',
+    titleTe: 'ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Printed Editions)',
+    titleEn: '37. Standard Printed Editions & Citation Policy',
+    partTe: 'ద్వాదశ భాగం · ప్రామాణిక సంస్కరణలు',
+    partEn: 'Part XII · Standard Editions',
+  },
 ];
 
 export const GRANTHA_PAGE_COUNT = GRANTHA_PAGES.length;
@@ -329,7 +337,7 @@ export const pageNumOf = (id: string) =>
 export const granthaPartsTe = (): { partTe: string; pages: GranthaPageMeta[] }[] => {
   const out: { partTe: string; pages: GranthaPageMeta[] }[] = [];
   for (const p of GRANTHA_PAGES) {
-    if (p.num === 2) continue; // సూచికను తనలో తాను చూపము
+    if (p.num === 2) continue; // సూచిక (పుట 2) ను తనలో తాను చూపము
     const last = out[out.length - 1];
     if (last && last.partTe === p.partTe) last.pages.push(p);
     else out.push({ partTe: p.partTe, pages: [p] });

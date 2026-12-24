@@ -263,19 +263,53 @@ export async function exportClassicalJathakaToPdf(
     keywords: `jathakam, horoscope, vedic astrology, ${personName}, ${birthDate}`,
   });
 
+  const physicalStartSheetByPageIndex = new Map<number, number>();
+
   const a4WidthMm = 210;
   const a4HeightMm = 297;
-  const marginMm = 6;
+  // పుట చట్రం కోసం కంటెంట్ మార్జిన్: బయటి మరూన్ గీత 4.6mm, లోపలి బంగారు గీత 6.4mm;
+  // కంటెంట్ 8.5mm నుంచి మొదలవుతుంది — ఫ్రేమ్ ఎప్పుడూ కంటెంట్‌ను తాకదు.
+  const marginMm = 8.5;
+  const frameOuterMm = 4.6;
+  const frameInnerMm = 6.4;
   const printableWidthMm = a4WidthMm - marginMm * 2;
   const printableHeightMm = a4HeightMm - marginMm * 2;
 
+  // ముద్రణ నియమం: ప్రతి షీట్ పూర్తి A4 వెడల్పులోనే ముద్రించాలి — ఎప్పుడూ కుదించకూడదు.
+  // ఒక గ్రంథ పుట (section) A4 కంటే పొడవుగా ఉంటే, దాన్ని నిలువుగా A4 షీట్లుగా
+  // విభజిస్తాము — ప్రతి షీట్ అదే గ్రంథ-పుట సంఖ్యతో ముద్రించబడుతుంది
+  // (నిజమైన అచ్చు పుస్తకాల్లా: "పుట 27 / 37" తరువాతి షీట్‌లో "continued").
+  let sheetCount = 0;
+
+  /** ప్రతి షీటుకూ పూర్తి-పుట డబుల్ ఫ్రేమ్ (మరూన్ + బంగారు) — పుస్తక పుటలా. */
+  const drawPageFrame = (): void => {
+    pdf.setLineWidth(1.1);
+    pdf.setDrawColor(122, 24, 24);
+    pdf.rect(frameOuterMm, frameOuterMm, a4WidthMm - frameOuterMm * 2, a4HeightMm - frameOuterMm * 2);
+    pdf.setLineWidth(0.35);
+    pdf.setDrawColor(201, 169, 110);
+    pdf.rect(frameInnerMm, frameInnerMm, a4WidthMm - frameInnerMm * 2, a4HeightMm - frameInnerMm * 2);
+  };
+
+  const addSheet = (): void => {
+    if (sheetCount > 0) {
+      pdf.addPage('a4', 'portrait');
+    }
+    sheetCount += 1;
+    drawPageFrame();
+  };
+
   for (let i = 0; i < totalPages; i++) {
     const pageEl = pages[i];
+    // గ్రంథంలో ఈ పుట స్థానం (ఎంపిక చేసిన పుటలు ఎగుమతి అయినా సరైన సంఖ్యే ముద్రణ అవుతుంది)
+    const meta = GRANTHA_PAGES[allPages.indexOf(pageEl)];
+    const logicalNum = meta?.num ?? i + 1;
+
     onProgress?.({
       isExporting: true,
       currentPage: i + 1,
       totalPages,
-      statusMessageTe: `సంపూర్ణ జాతక మహాగ్రంథం PDF తయారవుతోంది... పుట ${i + 1} / ${totalPages} · ${renderDpi(renderScale)} DPI (Generating Page ${i + 1} of ${totalPages})`,
+      statusMessageTe: `సంపూర్ణ జాతక మహాగ్రంథం PDF తయారవుతోంది... పుట ${logicalNum} / ${GRANTHA_PAGES.length} · ${renderDpi(renderScale)} DPI (Generating Page ${i + 1} of ${totalPages})`,
     });
 
     // Give UI thread a frame to paint progress bar
@@ -290,6 +324,24 @@ export async function exportClassicalJathakaToPdf(
     pageEl.classList.add(A4_EXPORT_CLASS);
 
     try {
+      // ముద్రణ నియమం: ప్రతి షీట్ పూర్తి A4 వెడల్పులోనే — ఎప్పుడూ కుదింపు లేదు.
+      // ముందు పుటను మొత్తం ఒకసారి రెండరిస్తాము (html2canvas క్లోన్ నిజ ఎత్తు అదే),
+      // తరువాత అవసరమైతే ఆ canvas నే A4 ఎత్తు ముక్కలుగా కోస్తాము.
+      // చివరి ముక్క ఖాళీగా ఉంటే (బార్డర్/ప్యాడింగ్ మాత్రమే) దాన్ని వదిలేస్తాము.
+      const startSheet = sheetCount + 1;
+      const footerBase = `Sri Sampoorna Jathaka Maha Grantha  ·  page ${logicalNum} / ${GRANTHA_PAGES.length}`;
+
+      // కుండలి చక్రాలు మధ్యలో తెగకూడదు — కట్ పాయింట్లను చార్ట్ ఎగువ సరిహద్దుకు జరుపుతాము.
+      const pageRect = pageEl.getBoundingClientRect();
+      const atomicBlocksCss = Array.from(
+        pageEl.querySelectorAll<HTMLElement>('[data-pdf-atomic]')
+      )
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { top: r.top - pageRect.top, bottom: r.bottom - pageRect.top };
+        })
+        .sort((a, b) => a.top - b.top);
+
       const canvas = await html2canvas(pageEl, {
         scale: renderScale,
         useCORS: true,
@@ -301,51 +353,136 @@ export async function exportClassicalJathakaToPdf(
         },
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
       const imgWidthPx = canvas.width;
       const imgHeightPx = canvas.height;
+      const pxPerMm = imgWidthPx / printableWidthMm;
+      const fullHeightMm = imgHeightPx / pxPerMm;
+      // ఒక్క A4 షీట్‌లో పట్టే గరిష్ర ఎత్తు (px) — కింద పుట-సంఖ్యకు కొద్దిగా చోటు వదిలి.
+      const maxSliceHeightPx = Math.max(50, Math.floor((printableHeightMm - 2.5) * pxPerMm));
 
-      // Scale to fit A4 page width or height cleanly
-      let renderWidthMm = printableWidthMm;
-      let renderHeightMm = (imgHeightPx * renderWidthMm) / imgWidthPx;
+      const addSheetImage = (dataUrl: string, heightMm: number, continued: boolean): void => {
+        addSheet();
+        pdf.addImage(dataUrl, 'JPEG', marginMm, marginMm, printableWidthMm, heightMm, undefined, 'SLOW');
 
-      if (renderHeightMm > printableHeightMm) {
-        renderHeightMm = printableHeightMm;
-        renderWidthMm = (imgWidthPx * renderHeightMm) / imgHeightPx;
+        // పుట-సంఖ్య ప్లేట్ (cartouche): అడుగు ఫ్రేమ్ గీతను కలిపే బంగారు చట్రం —
+        // అచ్చు పుస్తకాల్లో పుట సంఖ్య ఎలా ఉంటుందో అలా.
+        const label = continued ? `${footerBase}  ·  continued` : footerBase;
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(6.2);
+        const plateWidth = Math.min(a4WidthMm - 40, pdf.getTextWidth(label) + 8);
+        const plateHeight = 4.6;
+        const plateTop = a4HeightMm - frameOuterMm - plateHeight / 2;
+        const plateLeft = a4WidthMm / 2 - plateWidth / 2;
+        pdf.setFillColor(255, 254, 250);
+        pdf.setDrawColor(201, 169, 110);
+        pdf.setLineWidth(0.35);
+        pdf.rect(plateLeft, plateTop, plateWidth, plateHeight, 'FD');
+        pdf.setTextColor(122, 24, 24);
+        pdf.text(label, a4WidthMm / 2, plateTop + plateHeight / 2 + 1.1, { align: 'center' });
+
+        // పొట్టి పుట అడుగున మిగిలిన ఖాళీ సహజంగా కనిపించేలా — పుస్తక శైలి అలంకారం
+        // (బంగారు గీతలు + మరూన్ బిందువు). కంటెంట్ ముగిసిన 9mm కింద గీస్తాము.
+        const contentBottomMm = marginMm + heightMm;
+        const ornamentY = contentBottomMm + 9;
+        if (ornamentY < a4HeightMm - frameOuterMm - 24) {
+          const cx = a4WidthMm / 2;
+          pdf.setDrawColor(201, 169, 110);
+          pdf.setLineWidth(0.4);
+          pdf.line(cx - 26, ornamentY, cx - 7, ornamentY);
+          pdf.line(cx + 7, ornamentY, cx + 26, ornamentY);
+          pdf.setFillColor(122, 24, 24);
+          pdf.circle(cx, ornamentY, 1.3, 'F');
+          pdf.setFillColor(201, 169, 110);
+          pdf.circle(cx - 5, ornamentY, 0.55, 'F');
+          pdf.circle(cx + 5, ornamentY, 0.55, 'F');
+        }
+      };
+
+      if (fullHeightMm <= printableHeightMm * 1.02) {
+        // ఒకే A4 షీట్ — పూర్తి వెడల్పు (2% లోపల స్వల్ప సర్దుబాటు కనిపించదు).
+        const scaleFix = fullHeightMm > printableHeightMm ? printableHeightMm / fullHeightMm : 1;
+        const data = canvas.toDataURL('image/jpeg', jpegQuality);
+        addSheetImage(data, fullHeightMm * scaleFix, false);
+      } else {
+        // పొడవుైన పుట — A4 ఎత్తు ముక్కలుగా కోత; ఖాళీ చివరి ముక్క వదిలివేయి.
+        const sliceCanvas = document.createElement('canvas');
+        const sliceCtx = sliceCanvas.getContext('2d', { willReadFrequently: true });
+        if (!sliceCtx) throw new Error('Canvas 2D context unavailable for page slicing.');
+        try {
+          const pxPerCss = imgWidthPx / Math.max(1, pageRect.width);
+          let srcY = 0;
+          let sliceIdx = 0;
+          while (srcY < imgHeightPx) {
+            let sliceHeightPx = Math.min(maxSliceHeightPx, imgHeightPx - srcY);
+            // ఈ కట్ ఏదైనా చక్రం మధ్యలో పడితే, ఆ చక్రం ఎగువ సరిహద్దుకు జరుపు —
+            // చక్రం తదుపరి షీట్‌లో పూర్తిగా వస్తుంది (సగం చార్ట్ కనిపించదు).
+            if (srcY + sliceHeightPx < imgHeightPx) {
+              const cutCss = (srcY + sliceHeightPx) / pxPerCss;
+              const startCss = srcY / pxPerCss;
+              const hit = atomicBlocksCss.find((b) => cutCss > b.top + 2 && cutCss < b.bottom - 2);
+              if (hit) {
+                const headroom = hit.top - startCss;
+                const blockFitsNextSheet = (hit.bottom - hit.top) * pxPerCss <= maxSliceHeightPx;
+                if (blockFitsNextSheet && headroom >= maxSliceHeightPx / pxPerCss * 0.3) {
+                  sliceHeightPx = Math.max(1, Math.floor(hit.top * pxPerCss) - srcY);
+                }
+              }
+            }
+            sliceCanvas.width = imgWidthPx;
+            sliceCanvas.height = sliceHeightPx;
+            sliceCtx.fillStyle = '#FFFEFA';
+            sliceCtx.fillRect(0, 0, imgWidthPx, sliceHeightPx);
+            sliceCtx.drawImage(canvas, 0, srcY, imgWidthPx, sliceHeightPx, 0, 0, imgWidthPx, sliceHeightPx);
+
+            let blank = false;
+            if (sliceIdx > 0) {
+              // చివరి ముక్క ఖాళీగా ఉందా? — పుట చట్రం (సరిహద్దు గీత) లెక్కించకుండా
+              // మధ్య ప్రాంతంలో మాత్రమే ఇంక్ నిష్పత్తిని కొలుస్తాము.
+              const mx = Math.floor(imgWidthPx * 0.06);
+              const my = Math.floor(sliceHeightPx * 0.06);
+              const probeW = Math.max(1, imgWidthPx - mx * 2);
+              const probeH = Math.max(1, sliceHeightPx - my * 2);
+              const probe = sliceCtx.getImageData(mx, my, probeW, probeH).data;
+              let inked = 0;
+              let total = 0;
+              for (let k = 0; k < probe.length; k += 4 * 37) {
+                total += 1;
+                if (probe[k] + probe[k + 1] + probe[k + 2] < 700) inked += 1;
+              }
+              // 6mm కంటే తక్కువ ఎత్తున్న చివరి ముక్కలో పఠనీయమైనది ఏమీ ఉండదు —
+              // అది పుట చట్రం మిగిలిన సన్నని గీత మాత్రమే; దాన్ని ముద్రించము.
+              blank = sliceHeightPx / pxPerMm < 6 || (total > 0 && inked / total < 0.002);
+            }
+
+            if (!blank) {
+              const sliceData = sliceCanvas.toDataURL('image/jpeg', jpegQuality);
+              addSheetImage(sliceData, sliceHeightPx / pxPerMm, sliceIdx > 0);
+            }
+            srcY += sliceHeightPx;
+            sliceIdx += 1;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        } finally {
+          sliceCanvas.width = 0;
+          sliceCanvas.height = 0;
+        }
       }
 
-      const xOffsetMm = (a4WidthMm - renderWidthMm) / 2;
-      const yOffsetMm = marginMm;
+      // పెద్ద canvas సహజ మెమరీ వెంటనే విడుదల.
+      canvas.width = 0;
+      canvas.height = 0;
 
-      if (i > 0) {
-        pdf.addPage('a4', 'portrait');
-      }
-
-      pdf.addImage(
-        imgData,
-        'JPEG',
-        xOffsetMm,
-        yOffsetMm,
-        renderWidthMm,
-        renderHeightMm,
-        undefined,
-        'SLOW'
-      );
-
-      // పుట సంఖ్య — ప్రతి PDF పుట కింద (విషయ సూచికలో చూపిన నంబర్లతో సరిపోతుంది)
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(6.5);
-      pdf.setTextColor(150, 140, 120);
-      pdf.text(
-        `Sri Sampoorna Jathaka Maha Grantha  ·  page ${i + 1} / ${totalPages}`,
-        a4WidthMm / 2,
-        a4HeightMm - 2.2,
-        { align: 'center' }
-      );
+      // ఈ గ్రంథ-పుట ఏ భౌతిక షీట్‌తో మొదలైందో నమోదు (బుక్‌మార్కుల కోసం).
+      physicalStartSheetByPageIndex.set(i, startSheet);
     } finally {
       pageEl.style.width = prevWidth;
       pageEl.style.maxWidth = prevMaxWidth;
       pageEl.classList.remove(A4_EXPORT_CLASS);
+    }
+
+    // ప్రతి పుట తరువాత కొద్ది శ్వాస — GC కు, UI కు రెండింటికీ.
+    if (i % 3 === 2) {
+      await new Promise((resolve) => setTimeout(resolve, 120));
     }
   }
 
@@ -361,6 +498,7 @@ export async function exportClassicalJathakaToPdf(
     let partIdx = 0;
     for (let i = 0; i < totalPages; i++) {
       const meta = outlinePages[i];
+      const physicalPage = physicalStartSheetByPageIndex.get(i) ?? i + 1;
       const title = meta
         ? `${meta.num}. ${meta.titleEn.replace(/^\d+\.\s*/, '')}`
         : `Page ${i + 1}`;
@@ -370,10 +508,10 @@ export async function exportClassicalJathakaToPdf(
       if (meta && !parent) {
         partIdx += 1;
         const partName = meta.partEn || `Part ${partIdx}`;
-        parent = pdf.outline.add(null, partName, { pageNumber: i + 1 });
+        parent = pdf.outline.add(null, partName, { pageNumber: physicalPage });
         parentByPart.set(partKey, parent);
       }
-      pdf.outline.add(parent ?? null, safeTitle, { pageNumber: i + 1 });
+      pdf.outline.add(parent ?? null, safeTitle, { pageNumber: physicalPage });
     }
   } catch {
     /* బుక్‌మార్క్‌లు విఫలమైనా PDF డౌన్‌లోడ్ ఆగకూడదు */
@@ -391,6 +529,6 @@ export async function exportClassicalJathakaToPdf(
     isExporting: false,
     currentPage: totalPages,
     totalPages,
-    statusMessageTe: `${totalPages}-పుటల సంపూర్ణ జాతక PDF విజయవంతంగా డౌన్‌లోడ్ చేయబడింది! (${fileName})`,
+    statusMessageTe: `${totalPages}-పుటల గ్రంథం (${sheetCount} A4 షీట్లు) PDF విజయవంతంగా డౌన్‌లోడ్ చేయబడింది! (${fileName})`,
   });
 }

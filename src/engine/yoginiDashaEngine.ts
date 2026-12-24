@@ -176,7 +176,7 @@ export function computeYoginiDasha(chart: CompleteChartResult, asOfISO?: string)
 
   const summaryTe =
     `జన్మ నక్షత్రం ${NAK_TE[nakIndex]} (${nakNumber}/27) — ${nakNumber} + 3 = ${nakNumber + 3}, ` +
-    `8 తో భాగిస్తే ${((nakNumber + 3 - 1) % 8) + 1} శేషం, కాబట్టి జన్మ యోగినీ **${startYogini.nameTe}** ` +
+    `8 తో భాగిస్తే ${((nakNumber + 3 - 1) % 8) + 1} శేషం, కాబట్టి జన్మ యోగినీ ${startYogini.nameTe} ` +
     `(${startYogini.lordTe}, ${startYogini.years} సం.). జన్మనాటి శేషం ${periods[0].balanceTe}. ` +
     (currentIndex >= 0
       ? `ప్రస్తుతం ${cur.nameTe} యోగినీ (${cur.startISO} – ${cur.endISO}).`

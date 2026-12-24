@@ -319,11 +319,11 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
 
               {/* Date Picker & Quick Reset */}
               <div className="bg-[#090C18]/90 border border-[#C9A96E]/35 rounded-xl p-3.5 flex flex-col gap-2 min-w-[230px]">
-                <label className="text-[11px] font-semibold text-[#C9A96E] flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-[#C9A96E] flex items-center justify-between gap-2">
                   <span>ముహూర్త తేదీ (Select Date):</span>
                   <button
                     onClick={() => setAlmanacDate(chart.input.date)}
-                    className="text-[10px] underline text-[#5BBFB5] hover:text-[#EDE8E0] cursor-pointer"
+                    className="text-[10px] underline text-[#5BBFB5] hover:text-[#EDE8E0] cursor-pointer ml-auto shrink-0 whitespace-nowrap"
                   >
                     Reset to Chart Date
                   </button>
@@ -335,8 +335,8 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                   className="bg-[#141932] border border-white/15 rounded-lg px-3 py-1.5 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
                 />
                 <div className="text-[10px] font-mono-tabular text-[#EDE8E0]/65 flex items-center justify-between pt-0.5">
-                  <span>🌅 {intradayTimingReport.sunriseLocal}</span>
-                  <span>🌇 {intradayTimingReport.sunsetLocal}</span>
+                  <span>☉ {intradayTimingReport.sunriseLocal}</span>
+                  <span>☽ {intradayTimingReport.sunsetLocal}</span>
                 </div>
               </div>
             </div>
@@ -495,7 +495,7 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                           </span>
                           {win.isAbhijitWindow && (
                             <span className="px-2 py-0.5 rounded bg-[#C9A96E]/25 border border-[#C9A96E]/50 text-[#C9A96E] text-[10px] font-bold">
-                              ✨ అభిజిత్ బలం
+                              ✦ అభిజిత్ బలం
                             </span>
                           )}
                         </div>
@@ -708,7 +708,7 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                   }}
                   className="px-2.5 py-1 rounded text-[11px] font-mono-tabular bg-[#C9A96E]/20 text-[#C9A96E] border border-[#C9A96E]/40 hover:bg-[#C9A96E] hover:text-[#090C18] font-bold transition-all cursor-pointer"
                 >
-                  ✨ అభిజిత్
+                  ✦ అభిజిత్
                 </button>
               </div>
             </div>
@@ -928,7 +928,7 @@ export const PanchangaAdvancedView: React.FC<PanchangaAdvancedProps> = ({
                 </p>
                 {conflictReport.safeAdjustmentActionTe && (
                   <p className="text-[11px] text-[#C9A96E] font-semibold mt-1">
-                    💡 శాస్త్ర సూచన: {conflictReport.safeAdjustmentActionTe}
+                    ✦ శాస్త్ర సూచన: {conflictReport.safeAdjustmentActionTe}
                   </p>
                 )}
               </div>

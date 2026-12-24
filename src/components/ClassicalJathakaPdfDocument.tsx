@@ -4,6 +4,12 @@ import type { CompleteChartResult } from '../engine/ephemeris.ts';
 import type { CompleteTeluguJathakamReport } from '../engine/teluguJathakam.ts';
 import { TELUGU_PLANETS, TELUGU_RASIS } from '../engine/teluguJathakam.ts';
 import { GRANTHAS } from '../engine/classicalSources.ts';
+import { STANDARD_EDITIONS } from '../engine/classicalCitations.ts';
+import {
+  referrerFooterLine,
+  referrerIntroHeading,
+  type ReferrerBrand,
+} from '../engine/referrerBook.ts';
 import type { CompleteVerificationAndAnalysisReport } from '../engine/jathakaVerifications.ts';
 import type { AstroVisionMasterReport } from '../engine/astroVisionAndTransitEngine.ts';
 import type { SiddhantaAdvancedAppendicesReport } from '../engine/siddhantaAdvancedAppendices.ts';
@@ -46,7 +52,67 @@ interface ClassicalJathakaPdfDocumentProps {
   advancedAppendices: SiddhantaAdvancedAppendicesReport;
   upayaReport: UpayaPariharaReport;
   lifeChronicle: SampoornaLifeChronicleReport;
+  /** రిఫరర్ / పండిట్ ముద్ర — ఉంటే ప్రతి పుట అడుగున & మొదటి పుటలో ముద్రించబడుతుంది. */
+  referrer?: ReferrerBrand | null;
 }
+
+/** ప్రతి పుట అడుగున పండిట్ ముద్ర — చిన్న ఫోటో · పేరు · ఫోన్ — ఒకే లైనులో. */
+const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ referrer }) => {
+  if (!referrer) return null;
+  return (
+    <div
+      className="referrer-brand-footer mt-2 pt-1 border-t border-[#8B6914]/50 flex items-center justify-center gap-1.5 text-[8.6px] text-[#5C3A21]"
+      data-referrer-footer="1"
+    >
+      {referrer.photoDataUrl ? (
+        <img
+          src={referrer.photoDataUrl}
+          alt={referrer.name}
+          className="w-[14px] h-[14px] rounded-full object-cover border border-[#8B6914]"
+        />
+      ) : null}
+      <span className="font-semibold">{referrerFooterLine(referrer)}</span>
+    </div>
+  );
+};
+
+/** మొదటి పుట — పెద్ద ఫోటోతో పండిట్ పరిచయం & వారి కథ (సమర్పణ). */
+const ReferrerIntroBlock: React.FC<{ referrer?: ReferrerBrand | null }> = ({ referrer }) => {
+  if (!referrer) return null;
+  return (
+    <div className="mt-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5" data-referrer-intro="1">
+      <div className="text-center text-[11px] font-bold text-[#7A1818] border-b border-[#8B6914]/50 pb-1 mb-2">
+        {referrerIntroHeading(referrer)}
+      </div>
+      <div className="flex items-start gap-3">
+        {referrer.photoDataUrl ? (
+          <img
+            src={referrer.photoDataUrl}
+            alt={referrer.name}
+            className="w-[104px] h-[104px] object-cover border-2 border-double border-[#8B6914] shadow-md shrink-0"
+          />
+        ) : null}
+        <div className="flex-1 min-w-0">
+          <div className="text-[13px] font-bold text-[#7A1818] leading-tight">
+            {referrer.titleTe ? `${referrer.titleTe} ` : ''}{referrer.name}
+          </div>
+          <div className="text-[10px] text-[#4A3B2C] font-semibold mt-0.5">
+            ఫోన్: {referrer.phone}{referrer.placeTe ? ` · ${referrer.placeTe}` : ''}
+          </div>
+          {referrer.storyTe ? (
+            <p className="text-[9.4px] text-[#181412] leading-relaxed text-justify mt-1.5 whitespace-pre-line">
+              {referrer.storyTe}
+            </p>
+          ) : (
+            <p className="text-[9.4px] text-[#4A3B2C] leading-relaxed mt-1.5 italic">
+              ఈ సంపూర్ణ జాతక మహాగ్రంథం {referrer.name} గారి మార్గదర్శనంలో అందించబడినది.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const YOGA_TIER_TE: Record<string, string> = {
   raja: 'రాజయోగ వర్గం',
@@ -160,7 +226,10 @@ const ClassicalSouthIndianChakraBox: React.FC<{
   };
 
   return (
-    <div className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]">
+    <div
+      data-pdf-atomic="chakra"
+      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+    >
       <div className="grid grid-cols-4 border-collapse">
         {/* Row 1: Pisces (11), Aries (0), Taurus (1), Gemini (2) */}
         <div className="border border-[#8B6914]">{getCellContent(11)}</div>
@@ -259,7 +328,10 @@ const ClassicalBhavaChalitaBox: React.FC<{
   };
 
   return (
-    <div className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]">
+    <div
+      data-pdf-atomic="chakra"
+      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+    >
       <div className="grid grid-cols-4 border-collapse">
         <div className="border border-[#8B6914]">{getCellContent(11)}</div>
         <div className="border border-[#8B6914]">{getCellContent(0)}</div>
@@ -305,7 +377,8 @@ const BhuktiPhalaPage: React.FC<{
   part: number;
   id: string;
   header: React.ReactNode;
-}> = ({ adBook, part, id, header }) => (
+  referrer?: ReferrerBrand | null;
+}> = ({ adBook, part, id, header, referrer = null }) => (
   <section id={id} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
     {header}
     <div className="mb-1.5 text-[9px] text-[#5C3A21] leading-snug">
@@ -352,7 +425,8 @@ const BhuktiPhalaPage: React.FC<{
       </div>
     ))}
     <div className="text-[8px] text-[#5C3A21] text-right">★ = ప్రస్తుతం నడుస్తున్న భుక్తి · మొత్తం 81 భుక్తులు · {adBook.currentPathTe}</div>
-  </section>
+    <ReferrerBrandFooter referrer={referrer} />
+      </section>
 );
 
 export const ClassicalJathakaPdfDocument: React.FC<
@@ -365,6 +439,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   advancedAppendices,
   upayaReport,
   lifeChronicle,
+  referrer = null,
 }) => {
   const TOTAL_PAGES = JATHAKAM_PDF_PAGES;
   const currentYear = new Date().getFullYear();
@@ -488,6 +563,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
             చిత్రపక్ష (లహిరి) అయనాంశం: {chart.ayanamsaFormatted} · కలియుగ శాలివాహన శక దృగ్గణిత పద్ధతి · జూలియన్ దినం: {chart.julianDay.toFixed(4)}
           </div>
         </div>
+
+        {/* సమర్పణ — పండితుల ఫోటో & కథ: మొదటి పుటలోనే, పెద్దగా (యథా పాఠకుల ఆకాంక్ష) */}
+        <ReferrerIntroBlock referrer={referrer} />
 
         {/* SwastiSri Formal Horoscope Proclamation Box */}
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3.5 text-[11px] leading-relaxed text-justify">
@@ -719,54 +797,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </span>{' '}
           (భేదం {chart.nodeSphuta.differenceDeg.toFixed(2)}°). కేతువు ఎల్లప్పుడూ రాహువుకు సరిగ్గా 180° ఎదురుగా.
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
-      {/* ===================================================================== */}
       {/* ===================================================================== */}
       {/* PAGE 2: విషయ సూచిక — గ్రంథ పుట చిట్టా (granthaPageMap) నుంచే          */}
       {/* ===================================================================== */}
-      {/* PAGE: ఒక్క చూపులో సమాధానాలు — 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం          */}
-      {/* ===================================================================== */}
-      <section id="grantha-p2" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={2} pageTitleTe="ఒక్క చూపులో సమాధానాలు — మనిషి అడిగే 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం" />
-
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">ఈ పుటను ముందుగా చదవండి: </strong>
-          ఒక మనిషి తన జాతకం గురించి అడిగే ముఖ్య ప్రశ్నలన్నీ ఇక్కడ ఒకే చోట — సమాధానం ఒక్క వాక్యంలో,
-          పక్కనే ఆ విషయం పూర్తిగా వివరించిన పుట సంఖ్య. వివరాలు కావాలంటే ఆ పుటకు వెళ్లండి.
-          ప్రతి సమాధానం ఈ కుండలి గణన నుంచే — ఏదీ స్థిరంగా రాయబడలేదు.
-        </div>
-
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-snug">
-          <thead>
-            <tr className="bg-[#7A1818] text-white">
-              <th className="py-0.5 px-1 text-left w-[26%]">ప్రశ్న</th>
-              <th className="py-0.5 px-1 text-left w-[66%]">ఈ జాతకం ఇచ్చే సమాధానం</th>
-              <th className="py-0.5 px-1 text-right w-[8%]">పుట</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#8B6914]/40">
-            {glanceAnswers.map((g, idx) => (
-              <tr key={g.qTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-[2.5px] px-1 align-top font-semibold text-[#7A1818]">{g.qTe}</td>
-                <td className="py-[2.5px] px-1 align-top">{g.aTe}</td>
-                <td className="py-[2.5px] px-1 align-top text-right font-mono font-bold">{g.pageNum ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">గుర్తుంచుకోండి: </strong>
-          ఇది “అన్నీ మంచే జరుగుతుంది” అనే పుస్తకం కాదు. ఎక్కడ బలం ఉందో, ఎక్కడ శ్రమ పడాల్సి ఉంటుందో —
-          రెండూ ఇక్కడ ఉన్నాయి. దశలు, గోచారాలు మారుతుంటాయి కాబట్టి ఈ సమాధానాలు ఈ రోజు
-          ({samanvaya.asOfISO}) నాటివి; పుస్తకంలోని కాలరేఖ పుటలు ముందు మార్పులను చూపుతాయి.
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      <section id="grantha-p3" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={3} pageTitleTe="విషయ సూచిక (Table of Contents)" />
+<section id="grantha-p2" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={2} pageTitleTe="విషయ సూచిక (Table of Contents)" />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ గ్రంథాన్ని ఎలా చదవాలి: </strong>
@@ -805,6 +843,48 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ఉంటుంది; ఈ సూచికలోని నంబర్లే ముద్రిత పుటల నంబర్లు. ఏ భాగాన్ని ముందు చదవాలో —
           ముందుగా మూల కుండలి, తర్వాత బలం, ఆ పైన ఫలం; తొందర ఉంటే గ్రహాలు, భావాలు, దశలు మూడు చాలు.
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
+
+      {/* ===================================================================== */}
+      {/* PAGE 3: ఒక్క చూపులో సమాధానాలు — 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం          */}
+      {/* ===================================================================== */}
+<section id="grantha-p3" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={3} pageTitleTe="ఒక్క చూపులో సమాధానాలు — మనిషి అడిగే 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఈ పుటను ముందుగా చదవండి: </strong>
+          ఒక మనిషి తన జాతకం గురించి అడిగే ముఖ్య ప్రశ్నలన్నీ ఇక్కడ ఒకే చోట — సమాధానం ఒక్క వాక్యంలో,
+          పక్కనే ఆ విషయం పూర్తిగా వివరించిన పుట సంఖ్య. వివరాలు కావాలంటే ఆ పుటకు వెళ్లండి.
+          ప్రతి సమాధానం ఈ కుండలి గణన నుంచే — ఏదీ స్థిరంగా రాయబడలేదు.
+        </div>
+
+        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-snug">
+          <thead>
+            <tr className="bg-[#7A1818] text-white">
+              <th className="py-0.5 px-1 text-left w-[26%]">ప్రశ్న</th>
+              <th className="py-0.5 px-1 text-left w-[66%]">ఈ జాతకం ఇచ్చే సమాధానం</th>
+              <th className="py-0.5 px-1 text-right w-[8%]">పుట</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#8B6914]/40">
+            {glanceAnswers.map((g, idx) => (
+              <tr key={g.qTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                <td className="py-[2.5px] px-1 align-top font-semibold text-[#7A1818]">{g.qTe}</td>
+                <td className="py-[2.5px] px-1 align-top">{g.aTe}</td>
+                <td className="py-[2.5px] px-1 align-top text-right font-mono font-bold">{g.pageNum ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">గుర్తుంచుకోండి: </strong>
+          ఇది “అన్నీ మంచే జరుగుతుంది” అనే పుస్తకం కాదు. ఎక్కడ బలం ఉందో, ఎక్కడ శ్రమ పడాల్సి ఉంటుందో —
+          రెండూ ఇక్కడ ఉన్నాయి. దశలు, గోచారాలు మారుతుంటాయి కాబట్టి ఈ సమాధానాలు ఈ రోజు
+          ({samanvaya.asOfISO}) నాటివి; పుస్తకంలోని కాలరేఖ పుటలు ముందు మార్పులను చూపుతాయి.
+        </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* PAGE 2: SRIPATI BHAVA CHALITA TABLE & KUNDALI, ALL 11 UPAGRAHAS & PANCHADHA MAITRI */}
@@ -970,6 +1050,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1117,6 +1198,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1281,6 +1363,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1409,6 +1492,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1588,6 +1672,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1665,6 +1750,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1738,6 +1824,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1850,6 +1937,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </ul>
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1930,6 +2018,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -1997,6 +2086,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ))}
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2032,6 +2122,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2066,6 +2157,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2098,6 +2190,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2127,6 +2220,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2156,6 +2250,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2173,13 +2268,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
-              <th className="py-0.5 px-1 text-left w-[13%]">దోషం</th>
-              <th className="py-0.5 px-1 text-left w-[7%]">స్థితి</th>
-              <th className="py-0.5 px-1 text-left w-[22%]">ఆధారం (ఈ కుండలిలో)</th>
-              <th className="py-0.5 px-1 text-left w-[16%]">భంగం / ఉపశమనం</th>
-              <th className="py-0.5 px-1 text-left w-[18%]">ప్రభావం</th>
-              <th className="py-0.5 px-1 text-left w-[16%]">పరిహారం</th>
-              <th className="py-0.5 px-1 text-left w-[8%]">కాలం</th>
+              <th className="py-0.5 px-1 text-left w-[12%]">దోషం</th>
+              <th className="py-0.5 px-1 text-left w-[8%]">స్థితి</th>
+              <th className="py-0.5 px-1 text-left w-[20%]">ఆధారం (ఈ కుండలిలో)</th>
+              <th className="py-0.5 px-1 text-left w-[14%]">భంగం / ఉపశమనం</th>
+              <th className="py-0.5 px-1 text-left w-[16%]">ప్రభావం</th>
+              <th className="py-0.5 px-1 text-left w-[15%]">పరిహారం</th>
+              <th className="py-0.5 px-1 text-left w-[15%]">కాలం</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#8B6914]/40">
@@ -2208,6 +2303,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           భంగం (ఉపశమనం) ఉందా, ఏ దశలో స్పష్టమవుతుంది, ఏ పరిహారం సరిపోతుంది — అన్నీ ఒకే వరుసలో ఉన్నాయి.
           దోషం అనేది శాపం కాదు; గ్రహ స్థితి యొక్క ఒత్తిడి. పరిహారం + క్రమశిక్షణతో అది ఫలాన్ని ఇవ్వదు.
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2320,6 +2416,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2372,13 +2469,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <h4 className="text-[10px] font-bold text-[#7A1818] mb-1">
                 32. 365-రోజుల ముద్ద వింశోత్తరి దశా కాలచక్రం (Mudda Annual Dasha)
               </h4>
-              <table className="w-full border-collapse border border-[#8B6914] text-[9px]">
+              <table className="w-full border-collapse border border-[#8B6914] text-[8.4px]">
                 <thead>
                   <tr className="bg-[#7A1818] text-white">
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">ముద్ద దశ</th>
-                    <th className="py-0.5 px-1.5 text-center border border-[#8B6914]">రోజులు</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">కాల వ్యవధి</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">ప్రధాన ఫలితం</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[20%]">ముద్ద దశ</th>
+                    <th className="py-0.5 px-1.5 text-center border border-[#8B6914] w-[9%]">రోజులు</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[33%]">కాల వ్యవధి</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[38%]">ప్రధాన ఫలితం</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2390,10 +2487,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
                       <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
                         {md.daysCount}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular whitespace-nowrap">
                         {md.startDate} → {md.endDate}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 truncate max-w-[210px]">
+                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 leading-snug">
                         {md.phalamTe}
                       </td>
                     </tr>
@@ -2456,6 +2553,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2554,6 +2652,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ఇవన్నీ యాంత్రికంగా సరిచూడబడతాయి — స్కోరు పరిధి, ప్రతి తీర్పుకు ఆధారం, సగటు/వ్యాప్తి గణితం,
           కారకుల అనన్యత, చరదశ/తాజిక ఆధారాలు, దశా కిటికీ తేదీలు. జాతకం చెప్పలేని అంశాలు (పేరు, హోదా, ఆయుర్దాయ సంఖ్య, వ్యాధి నిర్ధారణ) ఇక్కడ కల్పించబడవు.
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2618,6 +2717,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ))}
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2691,6 +2791,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="mt-0.5"><strong className="text-[#7A1818]">పంచధా మైత్రి: </strong>{avakahada.summaryTe}</div>
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2773,6 +2874,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="text-[#7A1818]">{sookshma.badhakaMarakaDiagnostic.marakaCautionTe}</div>
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -2817,13 +2919,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           ))}
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
-      <BhuktiPhalaPage part={0} adBook={adBook} id="grantha-p27"
+      <BhuktiPhalaPage part={0} adBook={adBook} referrer={referrer} id="grantha-p27"
         header={<PageHeaderStrip pageNum={27} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (1/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
-      <BhuktiPhalaPage part={1} adBook={adBook} id="grantha-p28"
+      <BhuktiPhalaPage part={1} adBook={adBook} referrer={referrer} id="grantha-p28"
         header={<PageHeaderStrip pageNum={28} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (2/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
-      <BhuktiPhalaPage part={2} adBook={adBook} id="grantha-p29"
+      <BhuktiPhalaPage part={2} adBook={adBook} referrer={referrer} id="grantha-p29"
         header={<PageHeaderStrip pageNum={29} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (3/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
 
       {/* ===================================================================== */}
@@ -2911,6 +3014,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="mt-1 text-[7.6px] text-[#5C3A21]">{avastha.methodNoteTe}</div>
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -3012,6 +3116,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             స్థానాల నుంచి నెల మొదటి/చివరి రోజు పోలికతో తీసుకోబడ్డాయి.
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -3115,6 +3220,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ఏ తేదీనైనా నిశ్చయించుకున్నాక, ఆ రోజు రాహుకాలం మరియు భద్ర వదిలి ముహూర్తం పెట్టుకోవడం ఆచారం.
           </div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -3210,6 +3316,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           సూర్యుడు–శని మినహాయింపు. సాడే సాతి 7½ సంవత్సరాల శని సంచారం — ఇది శిక్షణా కాలం, శాపం కాదు:
           ఇక్కడ శ్రమ పడ్డది తర్వాత స్థిరంగా నిలుస్తుంది.
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -3263,6 +3370,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <div><strong className="text-[#7A1818]">సమన్వయం: </strong>{sahayaka.synthesisTe}</div>
           <div className="text-[7.6px] text-[#5C3A21] mt-0.5">{sahayaka.methodNoteTe} {sahayaka.scaleNoteTe}</div>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
 
       {/* ===================================================================== */}
@@ -3348,6 +3456,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             గ్రంథ పుట్టిక సమాప్తం — {TOTAL_PAGES} పుటలు
           </span>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
       {/* ===================================================================== */}
       {/* PAGE: గణన పద్ధతి — సూత్రం & గ్రంథ ప్రమాణం (Method Appendix)               */}
@@ -3390,6 +3499,68 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ))}
           </ul>
         </div>
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
+      {/* ===================================================================== */}
+      {/* PAGE: ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Editions)      */}
+      {/* ===================================================================== */}
+      <section id="grantha-p37" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
+        <PageHeaderStrip pageNum={37} pageTitleTe="ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Printed Editions & Citation Policy)" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-2.5 text-[10px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఉల్లేఖన విధానం (Citation Policy): </strong>
+          ఈ జాతక గ్రంథంలోని ప్రతి శాస్త్రీయ ఉల్లేఖనం క్రింది పట్టికలో పేర్కొన్న <strong>ప్రామాణిక ముద్రణ</strong> ప్రకారం
+          సరిచూసి ఇవ్వబడింది. అధ్యాయ సంఖ్యలు ఆ ముద్రణ ప్రకారమే; శ్లోక సంఖ్యలు ఆ ముద్రణలో నేరుగా ధృవీకరించిన చోట
+          మాత్రమే ముద్రించబడతాయి (ఉదా. ఫలదీపిక 26.3–8). మిగిలిన చోట అధ్యాయ స్థాయిలో మాత్రమే ఉల్లేఖనం — ఎందుకంటే
+          కొన్ని గ్రంథాల శ్లోక/అధ్యాయ సంఖ్యలు ముద్రణాంతరాల్లో మారుతాయి. గ్రంథ సార శ్లోకాలుగా చూపిన పంక్తులు
+          సంప్రదాయ సంగ్రహాలు — మూల ముద్రణ యథాపాఠాలు కావు.
+        </div>
+
+        <table className="w-full border-collapse border border-[#8B6914] text-[8.6px] leading-tight">
+          <thead>
+            <tr className="bg-[#7A1818] text-white">
+              <th className="py-1 px-1.5 text-left font-bold w-[19%]">గ్రంథం</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[13%]">కర్త</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[30%]">ప్రామాణిక ముద్రణ (Standard Edition)</th>
+              <th className="py-1 px-1.5 text-left font-bold w-[38%]">ఈ గ్రంథంలో వాడిన అధ్యాయాలు</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#8B6914]/40">
+            {STANDARD_EDITIONS.map((ed, idx) => (
+              <tr key={ed.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
+                  <div className="font-bold text-[#7A1818]">{ed.granthaTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.granthaEn}</div>
+                </td>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
+                  <div>{ed.authorTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.authorEn}</div>
+                </td>
+                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top text-[#144D3E]">
+                  <div>{ed.editionTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.editionEn}</div>
+                </td>
+                <td className="py-1 px-1.5 align-top">
+                  <div>{ed.chaptersUsedTe}</div>
+                  <div className="text-[7.6px] text-[#5C3A21]">{ed.chaptersUsedEn}</div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-2.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">పాఠకులకు విజ్ఞప్తి: </strong>
+          మీ వద్ద ఉన్న ముద్రణతో ఏదైనా అధ్యాయ సంఖ్య సరిపోలకపోతే, దయచేసి ఆ ముద్రణ పేరు మాకు తెలియజేయండి —
+          పై పట్టికలో పేర్కొన్న ప్రామాణిక ముద్రణల ప్రకారం ప్రతి ఉల్లేఖనం మా స్వయంచాలక పరీక్షలలో (automated
+          citation audit) నిరంతరం సరిచూసబడుతుంది.
+        </div>
+
+        <div className="mt-3 border-t-2 border-[#7A1818] pt-2 text-center text-[9.5px] text-[#5C3A21]">
+          ఓం తత్ సత్ · సర్వం శ్రీ కృష్ణార్పణమస్తు ·{' '}
+          <span className="font-bold text-[#7A1818]">ప్రామాణిక గ్రంథ సంస్కరణలు — గ్రంథ పుట్టిక సమాప్తం</span>
+        </div>
+        <ReferrerBrandFooter referrer={referrer} />
       </section>
     </div>
   );

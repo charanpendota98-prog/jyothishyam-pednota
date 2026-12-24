@@ -11,6 +11,7 @@
  */
 
 import { DIK_BY_ID, type DikInfo, type RoomKey, type RoomMap } from './vastuShastraEngine.ts';
+import { TELUGU_NAKSHATRAS } from './teluguJathakam.ts';
 
 export interface Bi {
   te: string;
@@ -74,6 +75,20 @@ export interface ProjectPlan {
     vyaya: number;
     verdictBad: boolean;
     note: Bi;
+    /** ఆయాది షడ్వర్గం — the full classical six-fold perimeter arithmetic (Mayamatam / Brihat Samhita ch. 53). */
+    shadvarga: {
+      yoni: number; // 1..8 — (3P) mod 8
+      yoniName: Bi; // ధ్వజం … కాకం (Dhwaja … Kaka)
+      yoniDik: DikInfo['id']; // auspicious facing for that yoni
+      yoniGood: boolean; // odd yonis (1,3,5,7) are auspicious
+      rksha: number; // 1..27 — (8P) mod 27 → nakshatra number (Ashwini = 1)
+      rkshaName: Bi;
+      vara: number; // 1..7 — (9P) mod 7 → weekday (Ravivara = 1)
+      varaName: Bi;
+      amsa: number; // 1..9 — (4P) mod 9
+      summary: Bi;
+      sourceNote: Bi;
+    };
   };
   engineeringSummary: Bi[];
   actionPlan: ActionItem[];
@@ -735,14 +750,43 @@ const OK: Record<RoomKey, DikInfo['id'][]> = {
 const complianceOf = (key: RoomKey, dik: DikInfo['id']): Compliance =>
   BEST[key].includes(dik) ? 'best' : OK[key].includes(dik) ? 'ok' : 'bad';
 
+/** అష్ట యోనువులు — Ayadi Yoni names, directions and auspiciousness (odd = good). */
+export const AYADI_YONIS: { name: Bi; dik: DikInfo['id']; good: boolean }[] = [
+  { name: bi('ధ్వజం (జెండా)', 'Dhwaja (flag)'), dik: 'E', good: true },
+  { name: bi('ధూమం (పొగ)', 'Dhuma (smoke)'), dik: 'SE', good: false },
+  { name: bi('సింహం', 'Simha (lion)'), dik: 'S', good: true },
+  { name: bi('శ్వానం (కుక్క)', 'Shvana (dog)'), dik: 'SW', good: false },
+  { name: bi('వృషభం (ఎద్దు)', 'Vrishabha (bull)'), dik: 'W', good: true },
+  { name: bi('ఖరం (గాడిద)', 'Khara (donkey)'), dik: 'NW', good: false },
+  { name: bi('గజం (ఏనుగు)', 'Gaja (elephant)'), dik: 'N', good: true },
+  { name: bi('కాకం (కాకి)', 'Kaka (crow)'), dik: 'NE', good: false },
+];
+
+/** సప్త వారాలు — Ayadi Vara names (1 = Ravivara/Sunday). */
+export const AYADI_VARAS: Bi[] = [
+  bi('రవివారం (ఆది)', 'Ravivara (Sunday)'),
+  bi('సోమవారం', 'Somavara (Monday)'),
+  bi('మంగళవారం', 'Mangalavara (Tuesday)'),
+  bi('బుధవారం', 'Budhavara (Wednesday)'),
+  bi('గురువారం', 'Guruvara (Thursday)'),
+  bi('శుక్రవారం', 'Shukravara (Friday)'),
+  bi('శనివారం', 'Shanivara (Saturday)'),
+];
+
 /**
- * Vastu Ayadi — శాస్త్రీయ చుట్టుకొలత అంకగణితం.
+ * Vastu Ayadi Shadvarga — శాస్త్రీయ చుట్టుకొలత షడ్వర్గ అంకగణితం.
  *
- * సూత్రం (సంప్రదాయ ఆయాది గణితం): చుట్టుకొలత P అయితే
- *   ఆయం  = (8 × P) మిగిలినది 12 తో భాగించగా  → 1…12
- *   వ్యయం = (9 × P) మిగిలినది 10 తో భాగించగా  → 1…10
- * మిగిలినది 0 అయితే భాజకమే (12 లేదా 10) తీసుకోవాలి.
- * ఆయం > వ్యయం అయితే సంపద వృద్ధి; వ్యయం ఎక్కువైతే ఖర్చు ఎక్కువ.
+ * సూత్రం (మయమతం / బృహత్ సంహిత అధ్యాయం 53 — వాస్తు విద్య — సంప్రదాయం):
+ * చుట్టుకొలత P అయితే (అడుగులలో)
+ *   ఆయం   = (8 × P) మిగిలినది 12 తో భాగించగా  → 1…12
+ *   వ్యయం  = (9 × P) మిగిలినది 10 తో భాగించగా  → 1…10
+ *   యోని   = (3 × P) మిగిలినది 8 తో భాగించగా   → 1…8
+ *   ఋక్షం  = (8 × P) మిగిలినది 27 తో భాగించగా  → 1…27 (అశ్విని = 1)
+ *   వారం   = (9 × P) మిగిలినది 7 తో భాగించగా   → 1…7 (రవివారం = 1)
+ *   అంశం   = (4 × P) మిగిలినది 9 తో భాగించగా   → 1…9
+ * మిగిలినది 0 అయితే ఆ భాజకమే తీసుకోవాలి (classical remainder rule).
+ * ఫలం: ఆయం > వ్యయం శుభం; యోనువులలో బేసివి (ధ్వజ, సింహ, వృషభ, గజ) శుభం,
+ * సరిసంఖ్యవి (ధూమ, శ్వాన, ఖర, కాక) అశుభం.
  */
 export function ayadiCheck(lengthFt: number, widthFt: number): ProjectPlan['ayadi'] {
   const perimeterFt = Math.round(2 * (Math.max(lengthFt, widthFt) + Math.min(lengthFt, widthFt)));
@@ -753,6 +797,21 @@ export function ayadiCheck(lengthFt: number, widthFt: number): ProjectPlan['ayad
   const aya = rem(perimeterFt * 8, 12);
   const vyaya = rem(perimeterFt * 9, 10);
   const verdictBad = aya <= vyaya;
+
+  // ఆయాది షడ్వర్గం — remaining four vargas
+  const yoni = rem(perimeterFt * 3, 8);
+  const yoniMeta = AYADI_YONIS[yoni - 1];
+  const rksha = rem(perimeterFt * 8, 27);
+  const nak = TELUGU_NAKSHATRAS[(rksha - 1 + 27) % 27];
+  const vara = rem(perimeterFt * 9, 7);
+  const amsa = rem(perimeterFt * 4, 9);
+  const yoniGood = yoniMeta.good;
+
+  const shadvargaSummary = bi(
+    `షడ్వర్గం: యోని ${yoni} — ${yoniMeta.name.te} (${yoniGood ? 'శుభం' : 'అశుభం'}, అనుకూల దిశ ${DIK_BY_ID[yoniMeta.dik].nameTe}) · ఋక్షం ${rksha} — ${nak.nameTe} · వారం ${vara} — ${AYADI_VARAS[vara - 1].te} · అంశం ${amsa}.`,
+    `Shadvarga: yoni ${yoni} — ${yoniMeta.name.en} (${yoniGood ? 'auspicious' : 'inauspicious'}, favourable facing ${DIK_BY_ID[yoniMeta.dik].nameEn}) · rksha ${rksha} — ${nak.nameEn} · vara ${vara} — ${AYADI_VARAS[vara - 1].en} · amsa ${amsa}.`
+  );
+
   return {
     perimeterFt,
     aya,
@@ -767,6 +826,22 @@ export function ayadiCheck(lengthFt: number, widthFt: number): ProjectPlan['ayad
           `చుట్టుకొలత ${perimeterFt}′ → ఆయం ${aya} > వ్యయం ${vyaya}. ఆయాది శుభం — సంపద వృద్ధి.`,
           `Perimeter ${perimeterFt}′ → ayam ${aya} > vyayam ${vyaya}. The Ayadi proportion is auspicious — wealth grows.`
         ),
+    shadvarga: {
+      yoni,
+      yoniName: yoniMeta.name,
+      yoniDik: yoniMeta.dik,
+      yoniGood,
+      rksha,
+      rkshaName: bi(nak.nameTe, nak.nameEn),
+      vara,
+      varaName: AYADI_VARAS[vara - 1],
+      amsa,
+      summary: shadvargaSummary,
+      sourceNote: bi(
+        'మూలం: మయమతం, బృహత్ సంహిత అధ్యాయం 53 (వాస్తు విద్య) — ఆయాది షడ్వర్గ సంప్రదాయం.',
+        'Source: Mayamatam and Brihat Samhita ch. 53 (Vastu Vidya) — classical Ayadi Shadvarga tradition.'
+      ),
+    },
   };
 }
 

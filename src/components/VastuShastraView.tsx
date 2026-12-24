@@ -871,6 +871,12 @@ export function VastuShastraView({
               {plan.ayadi.vyaya}
             </div>
             <p className="text-[10.5px] text-[#EDE8E0]/55 leading-snug mt-1">{pickBi(plan.ayadi.note, planLang)}</p>
+            <div className="font-mono-tabular text-[11px] text-[#EDE8E0]/85 mt-1.5 leading-snug">
+              {isTe ? 'యోని' : 'yoni'} {plan.ayadi.shadvarga.yoni} · {pickBi(plan.ayadi.shadvarga.yoniName, planLang)} ({plan.ayadi.shadvarga.yoniGood ? (isTe ? 'శుభం' : 'auspicious') : (isTe ? 'అశుభం' : 'inauspicious')}) ·{' '}
+              {isTe ? 'ఋక్షం' : 'rksha'} {plan.ayadi.shadvarga.rksha} · {pickBi(plan.ayadi.shadvarga.rkshaName, planLang)} ·{' '}
+              {isTe ? 'వారం' : 'vara'} {plan.ayadi.shadvarga.vara} · {isTe ? 'అంశం' : 'amsa'} {plan.ayadi.shadvarga.amsa}
+            </div>
+            <p className="text-[10px] text-[#EDE8E0]/45 leading-snug mt-1">{pickBi(plan.ayadi.shadvarga.sourceNote, planLang)}</p>
           </div>
           {plan.engineeringSummary.map((e, i) => (
             <div key={i} className="rounded-lg bg-white/[0.03] px-3 py-2 text-[11px] text-[#EDE8E0]/75 leading-snug">

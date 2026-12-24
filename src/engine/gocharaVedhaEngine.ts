@@ -4,7 +4,9 @@
  * Classical basis
  * ---------------
  *  • Favourable transit houses from the janma rāśi and the paired *vedha*
- *    (obstruction) houses are taken from Bṛhat Saṁhitā 104.4 and Phaladīpikā 26.3-8:
+ *    (obstruction) houses are taken from Bṛhat Saṁhitā ch. 104 and Phaladīpikā 26.3-8
+ *    (Bṛhat Saṁhitā is cited at chapter level — verse numbering differs between
+ *    printed editions; Phaladīpikā 26.3-8 verified against the G. Kapoor edition):
  *      Sun     3(9)  6(12) 10(4) 11(5)
  *      Moon    1(5)  3(9)  6(12) 7(2) 10(4) 11(8)
  *      Mars    3(12) 6(9)  11(5)

@@ -458,8 +458,22 @@ export const VisionForecast: React.FC<VisionForecastProps> = ({ chart, lang = 't
       </div>
 
       <div className="relative">
-        <svg className="absolute inset-0 w-full h-full pointer-events-none">
-          <line x1="60" y1="60" x2="60" y2="calc(100% - 60)" stroke="#334155" strokeWidth="2" strokeDasharray="6 4" />
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+        >
+          {/* SVG లక్షణాల్లో calc() చెల్లదు — నిలువు రేఖను 8%..92% మధ్య వదిలే దృశ్యం */}
+          <line
+            x1="10"
+            y1="8"
+            x2="10"
+            y2="92"
+            stroke="#334155"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4">

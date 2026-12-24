@@ -85,7 +85,7 @@ export const FutureTabView: React.FC<FutureTabViewProps> = ({
                     </div>
                     {d.antardashas && d.antardashas.slice(0, 3).map((ad, j) => (
                       <div key={j} className="mt-2 pl-4 text-[11px] text-[#EDE8E0]/70 border-l border-white/10">
-                        → {ad.lord} letechు: {ad.startDate} → {ad.endDate}
+                        → {ad.lord} అంతర్దశ: {ad.startDate} → {ad.endDate}
                       </div>
                     ))}
                   </div>
