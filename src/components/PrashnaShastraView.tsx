@@ -1,3 +1,4 @@
+import BirthTimeInput from './BirthTimeInput';
 import React, { useMemo, useState } from 'react';
 import {
   Compass,
@@ -434,11 +435,11 @@ export const PrashnaShastraView: React.FC<PrashnaShastraViewProps> = ({
           {/* Time Picker */}
           <div className="lg:col-span-2 space-y-1.5">
             <label className="text-xs font-bold text-[#EDE8E0]">ప్రశ్నా సమయం:</label>
-            <input
-              type="time"
+            <BirthTimeInput
+              hideLabel
               value={queryTimeStr}
-              onChange={(e) => setQueryTimeStr(e.target.value)}
-              className="w-full bg-[#090C18] border border-white/15 focus:border-[#C9A96E] rounded-lg px-3 py-2 text-xs text-[#EDE8E0] font-mono-tabular focus:outline-none"
+              onChange={setQueryTimeStr}
+              inputClassName="bg-[#090C18] border border-white/15 focus:border-[#C9A96E] rounded-lg px-3 py-2 text-xs text-[#EDE8E0] font-mono-tabular focus:outline-none"
             />
           </div>
 

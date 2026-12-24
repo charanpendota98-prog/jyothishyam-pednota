@@ -95,6 +95,8 @@ const GranthaSourcesView = lazy(() =>
 const RoyalWhatsAppSummaryModal = lazy(() =>
   import('./components/RoyalWhatsAppSummaryModal.tsx').then((m) => ({ default: m.RoyalWhatsAppSummaryModal }))
 );
+import BirthTimeInput from './components/BirthTimeInput';
+
 const SampoornaJathakamView = lazy(() =>
   import('./components/SampoornaJathakamView.tsx').then((m) => ({ default: m.SampoornaJathakamView }))
 );
@@ -529,7 +531,7 @@ export default function App() {
   }[] = [
     { id: 'home', labelTe: 'హోమ్', shortTe: 'హోమ్', labelEn: 'Home', icon: <Home className="w-5 h-5" /> },
     { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-5 h-5" /> },
-    { id: 'technical_book', labelTe: 'విస్తృత గణన వివరాలు (నిపుణుల కోసం)', shortTe: 'విస్తృత గణనలు', labelEn: 'Detailed calculation reference', icon: <Layers className="w-5 h-5" /> },
+    { id: 'technical_book', labelTe: 'సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)', shortTe: 'గ్రంథం 46', labelEn: 'Complete Jathaka Grantha (46 pages)', icon: <Layers className="w-5 h-5" /> },
     {
       id: 'premium',
       labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
@@ -539,16 +541,16 @@ export default function App() {
     },
     {
       id: 'studio',
-      labelTe: 'సంపూర్ణ జాతకం',
-      shortTe: 'జాతకం',
+      labelTe: 'కుండలి చక్రాల స్టూడియో',
+      shortTe: 'కుండలి',
       labelEn: 'Chart Studio',
       icon: <Compass className="w-5 h-5" />,
     },
     {
       id: 'jathaka_book',
-      labelTe: 'పూర్తి జాతకం',
-      shortTe: 'పూర్తి జాతకం',
-      labelEn: 'Complete horoscope',
+      labelTe: 'సులభ పఠనం (సంక్షిప్త జాతకం)',
+      shortTe: 'సులభ పఠనం',
+      labelEn: 'Simple reading (summary)',
       icon: <BookOpen className="w-5 h-5" />,
     },
     {
@@ -809,7 +811,7 @@ export default function App() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#C9A96E] text-[#090C18] rounded-lg shadow-md hover:bg-[#d8b97e] transition-colors cursor-pointer"
             >
               <Printer className="w-5 h-5" />
-              పూర్తి జాతకం PDF డౌన్‌లోడ్
+              సంపూర్ణ జాతక గ్రంథం PDF (46 పుటలు)
             </button>
 
             <div className="flex items-center bg-[#090C18] p-1 rounded-lg border border-white/10">
@@ -884,7 +886,7 @@ export default function App() {
           <div className="hidden sm:flex flex-wrap items-center gap-2">
             <button onClick={handleTriggerFullPdfDownload} className="gold-btn cursor-pointer">
               <Printer className="w-5 h-5" />
-              పూర్తి జాతకం PDF
+              గ్రంథం PDF (46 పుటలు)
             </button>
 
             <button
@@ -1220,16 +1222,15 @@ export default function App() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-[#EDE8E0]/80 mb-1">
-                        పుట్టిన సమయం (24h Time · seconds supported)
+                        పుట్టిన సమయం (గంట : నిమిషం : సెకను · ఉదయం / సాయంత్రం)
                       </label>
-                      <input
-                        type="time"
-                        step={1}
+                      <BirthTimeInput
+                        withSeconds
+                        lang="te"
+                        hideLabel
                         value={birthInput.time.length === 5 ? `${birthInput.time}:00` : birthInput.time}
-                        onChange={(e) =>
-                          setBirthInput({ ...birthInput, time: e.target.value.length === 5 ? `${e.target.value}:00` : e.target.value })
-                        }
-                        className="w-full bg-[#090C18] border border-white/15 rounded-lg px-3 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
+                        onChange={(next) => setBirthInput({ ...birthInput, time: next.length === 5 ? `${next}:00` : next })}
+                        inputClassName="bg-[#090C18] border border-white/15 rounded-lg px-2 py-2 text-xs font-mono-tabular text-[#EDE8E0] focus:outline-none focus:border-[#C9A96E]"
                       />
                     </div>
                   </div>
@@ -1852,7 +1853,7 @@ export default function App() {
                       className="gold-btn cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      పూర్తి జాతకం చదవండి
+                      సులభ పఠనం
                     </button>
                     <button
                       onClick={() => setActiveTab('jathaka_deep')}
@@ -2180,7 +2181,7 @@ export default function App() {
             Jyotishyam · {lang === 'te' ? 'మీ వ్యక్తిగత జాతకం' : 'Your personal horoscope'}
           </span>
           <div className="flex flex-wrap items-center gap-4">
-            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'పూర్తి జాతకం' : 'Complete horoscope'}</button>
+            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'సులభ పఠనం' : 'Simple reading'}</button>
             <button onClick={() => setActiveTab('birth_details')}>{lang === 'te' ? 'జన్మ వివరాలు' : 'Birth details'}</button>
           </div>
         </div>
@@ -2207,7 +2208,7 @@ export default function App() {
                 </h2>
                 <p className="mt-1 text-xs text-[#EDE8E0]/55">
                   {lang === 'te'
-                    ? 'సాధారణ పఠనానికి పూర్తి జాతకం చాలు. అదనపు పరిశోధన, గణన వివరాలు ఇక్కడ మాత్రమే.'
+                    ? 'సులభ పఠనానికి ‘సులభ పఠనం’ చాలు. పూర్తి 46-పుటల పుస్తకం — సంపూర్ణ జాతక గ్రంథం — ఇక్కడ ఉంది.'
                     : 'The complete horoscope is the main reading. Optional research and calculation references are kept here.'}
                 </p>
               </div>

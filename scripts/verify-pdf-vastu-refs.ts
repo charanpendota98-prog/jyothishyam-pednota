@@ -345,11 +345,63 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 {
   const exporterSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf-8');
   check(!exporterSrc.includes('renderHeightMm = printableHeightMm'), 'PDF exporter: no page-shrink-to-fit branch remains');
-  check(exporterSrc.includes('continued'), 'PDF exporter: tall pages are sliced with continued footer labels');
+  check(
+    exporterSrc.includes('sheet ${sheetIndex + 1} of ${sheetTotal}'),
+    'PDF exporter: కోసిన షీటుపై "sheet k of N" స్పష్టమైన ముద్ర (మసక "continued" మాట కాదు)'
+  );
   check(exporterSrc.includes('maxSliceHeightPx'), 'PDF exporter: vertical slicing against A4 printable height');
   check(exporterSrc.includes('sliceCtx.drawImage'), 'PDF exporter: single true-height render sliced onto A4 sheets (clone layout, never live-DOM guesswork)');
   check(exporterSrc.includes('blank'), 'PDF exporter: blank continuation slices are skipped — no empty continued sheets');
   check(exporterSrc.includes('page ${logicalNum} / ${GRANTHA_PAGES.length}'), 'PDF exporter: footer prints the logical grantha page number on every sheet');
+}
+
+// జన్మ సమయ నమోదు — AM/PM స్పష్టంగా ఉండాలి. బ్రౌజర్ `type="time"` కొన్ని ఫోన్లలో
+// 24 గంటల గడియారంగా మాత్రమే కనిపిస్తుంది; "08:45" ఉదయమా సాయంత్రమా అనే గందరగోళం
+// ఉండకూడదు. అందుకే ఇంటి పుట, జన్మ వివరాల ఫారం రెండూ BirthTimeInput (12 గం. + AM/PM)
+// వాడాలి — ఎక్కడా మళ్లీ type="time" ఇన్‌పుట్ రాకూడదు.
+{
+  const timeInputSrc = readFileSync('src/components/BirthTimeInput.tsx', 'utf-8');
+  const homeSrc = readFileSync('src/components/HomeView.tsx', 'utf-8');
+  const appSrc = readFileSync('src/App.tsx', 'utf-8');
+  check(
+    timeInputSrc.includes("'AM', 'PM'") && timeInputSrc.includes('ఉదయం (AM)') && timeInputSrc.includes('సాయంత్రం (PM)'),
+    'జన్మ సమయం: AM/PM బటన్లు (ఉదయం / సాయంత్రం) + 12-గంటల గడియారం'
+  );
+  check(
+    timeInputSrc.includes('formatTime24') && timeInputSrc.includes('parseTime24'),
+    'జన్మ సమయం: 12 గం. ↔ 24 గం. మార్పిడి (లోపలికి ఎప్పుడూ HH:MM / HH:MM:SS)'
+  );
+  check(!homeSrc.includes('type="time"'), 'ఇంటి పుట: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  const birthSrc = readFileSync('src/components/ReaderBirthDetails.tsx', 'utf-8');
+  check(!appSrc.includes('type="time"'), 'జన్మ వివరాల ఫారం: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  check(!birthSrc.includes('type="time"'), 'జన్మ వివరాల దశ-1 ఫారం: పాత 24-గంటల time ఇన్‌పుట్ తొలగించబడింది');
+  check(
+    homeSrc.includes('<BirthTimeInput') && appSrc.includes('<BirthTimeInput') && birthSrc.includes('<BirthTimeInput'),
+    'ఇంటి పుట + ఫారం రెండూ BirthTimeInput వాడుతున్నాయి'
+  );
+}
+
+// పేర్ల గందరగోళం తొలగింపు: "పూర్తి జాతకం" అనే మాట రెండు వేర్వేరు పత్రాలకు వాడకూడదు.
+// 46-పుటల పుస్తకం = సంపూర్ణ జాతక గ్రంథం; చిన్న సారాంశం = సులభ పఠనం.
+{
+  const appSrc = readFileSync('src/App.tsx', 'utf-8');
+  const homeSrc = readFileSync('src/components/HomeView.tsx', 'utf-8');
+  const bookSrc = readFileSync('src/components/SampoornaJathakamView.tsx', 'utf-8');
+  const readerSrc = readFileSync('src/components/ReaderJathakamView.tsx', 'utf-8');
+  const all = [appSrc, homeSrc, bookSrc, readerSrc].join('\n');
+  check(!all.includes('పూర్తి జాతకం'), 'పేరు స్పష్టత: "పూర్తి జాతకం" అనే అస్పష్ట మాట ఎక్కడా లేదు');
+  check(
+    appSrc.includes('సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)') && homeSrc.includes('సంపూర్ణ జాతక గ్రంథం'),
+    '46-పుటల పుస్తకం పేరు: సంపూర్ణ జాతక గ్రంథం (46 పుటలు)'
+  );
+  check(
+    appSrc.includes('సులభ పఠనం (సంక్షిప్త జాతకం)') && readerSrc.includes('సులభ పఠనం'),
+    'చిన్న నివేదిక పేరు: సులభ పఠనం (సంక్షిప్త జాతకం)'
+  );
+  check(
+    bookSrc.includes('సంపూర్ణ జాతక గ్రంథం — పూర్తి PDF డౌన్‌లోడ్'),
+    'గ్రంథ పుట: డౌన్‌లోడ్ బటన్‌పై పుస్తకం పేరు + పుటల సంఖ్య స్పష్టం'
+  );
 }
 
 // విస్తృత పుటలు (38–44) నిజంగా రెండర్ అయ్యాయా — కంటెంట్ స్థాయిలో తనిఖీ.

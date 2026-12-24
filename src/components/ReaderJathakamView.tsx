@@ -1,3 +1,4 @@
+import BirthTimeInput from './BirthTimeInput';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Download, Loader2, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
 import { places, popularChips, placeLabel } from '../engine/placeOptions.ts';
@@ -81,7 +82,7 @@ export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, onU
     return <section id={`reader-section-${id}`} className="reader-section" aria-labelledby={`reader-heading-${id}`}><div className="reader-section-heading"><span>{String(READER_CHAPTERS.indexOf(meta) + 1).padStart(2, '0')}</span><h2 id={`reader-heading-${id}`}>{meta[lang]}</h2></div>{content}</section>;
   }
   return <div className={`reader-workspace ${fontSize === 'large' ? 'reader-large' : ''}`} lang={lang}>
-    <header className="reader-cover"><div><span className="reader-eyebrow">JYOTHISHYAM</span><h1>{t('Your complete horoscope', 'మీ పూర్తి జాతకం')}</h1><p>{t('One personal report. A clear reading, from birth details to periods.', 'జన్మ వివరాల నుంచి దశల వరకు—ఒకే క్రమంలో, సులభంగా చదివే వ్యక్తిగత జాతకం.')}</p><strong className="reader-native">{input.name}</strong></div><div className="reader-cover-actions"><button className="reader-button primary" onClick={() => void download()} disabled={!report || Boolean(exporting)}>{exporting ? <Loader2 className="animate-spin" /> : <Download />}{exporting ? `${exporting.page}/${exporting.total || '…'}` : t('Download complete PDF', 'పూర్తి జాతకం PDF')}</button><button className="reader-button accent" onClick={onEdit}><Pencil />{t('Edit birth details', '✏️ పుట్టిన వివరాలు మార్చుకోండి')}</button></div></header>
+    <header className="reader-cover"><div><span className="reader-eyebrow">JYOTHISHYAM</span><h1>{t('Simple reading · summary horoscope', 'సులభ పఠనం · సంక్షిప్త జాతకం')}</h1><p>{t('One personal report. A clear reading, from birth details to periods.', 'జన్మ వివరాల నుంచి దశల వరకు—ఒకే క్రమంలో, సులభంగా చదివే వ్యక్తిగత జాతకం.')}</p><strong className="reader-native">{input.name}</strong></div><div className="reader-cover-actions"><button className="reader-button primary" onClick={() => void download()} disabled={!report || Boolean(exporting)}>{exporting ? <Loader2 className="animate-spin" /> : <Download />}{exporting ? `${exporting.page}/${exporting.total || '…'}` : t('Download summary PDF', 'సంక్షిప్త నివేదిక PDF')}</button><button className="reader-button accent" onClick={onEdit}><Pencil />{t('Edit birth details', '✏️ పుట్టిన వివరాలు మార్చుకోండి')}</button></div></header>
     <div className="reader-toolbar"><div className="reader-language" aria-label={t('Report language', 'జాతకం భాష')}><button aria-pressed={lang === 'te'} onClick={() => onLang('te')}>తెలుగు</button><button aria-pressed={lang === 'en'} onClick={() => onLang('en')}>English</button></div><label>{t('Period analysis date · 12:00 UTC', 'దశల పరిశీలన తేదీ · 12:00 UTC')}<input type="date" aria-label={t('Period analysis date', 'దశల పరిశీలన తేదీ')} min="1800-01-01" max="2200-12-31" value={asOf} onChange={(e) => setAsOf(e.target.value)} /></label><label>{t('Text size', 'అక్షర పరిమాణం')}<select aria-label={t('Text size', 'అక్షర పరిమాణం')} value={fontSize} onChange={(e) => setFontSize(e.target.value)}><option value="normal">{t('Normal', 'సాధారణం')}</option><option value="large">{t('Large', 'పెద్దవి')}</option></select></label></div>
     <section className="reader-quick" aria-label={t('Update birth details', 'జన్మ వివరాలు మార్చుకోండి')}>
       <div className="reader-quick-bar">
@@ -126,7 +127,7 @@ export function ReaderJathakamView({ input, tradition, lang, onLang, onEdit, onU
             </label>
             <label className="birth-field">
               <span className="birth-label">{t('Birth time', 'పుట్టిన సమయం')} *</span>
-              <input className="birth-input" type="time" step="1" value={qTime} onChange={(e) => setQTime(e.target.value)} />
+              <BirthTimeInput withSeconds hideLabel lang={lang} value={qTime} onChange={setQTime} inputClassName="birth-input" />
             </label>
           </div>
           {qError && <p role="alert" className="birth-alert birth-alert--error">{qError}</p>}
