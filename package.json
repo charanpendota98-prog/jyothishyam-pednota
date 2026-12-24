@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "app": "node scripts/launch-local.mjs",
+    "app:rebuild": "node scripts/launch-local.mjs --rebuild",
     "start": "NODE_ENV=production node server.ts",
     "build": "vite build",
     "preview": "vite preview",

@@ -14,11 +14,61 @@ npm install
 npm run dev          # http://localhost:3000  (Express + Vite)
 ```
 
+## Run it locally like a desktop app (సొంత కంప్యూటర్‌లో సాఫ్ట్‌వేర్‌లా)
+
+Works on Windows, macOS and Linux — everything (charts, dashas, PDF export) runs on your own
+machine; no cloud account needed. AI interpretation is optional (see Configuration).
+
+**One-time setup**
+
+```bash
+git clone <repo-url> && cd jyothishyam-pednota
+npm install
+```
+
+**Then, every time — double-click**
+
+| OS | File to double-click |
+|---|---|
+| Windows | `Jyotishyam.bat` |
+| macOS | `Jyotishyam.command` (first time: right-click → Open) |
+| Linux | `jyotishyam.sh` |
+
+Or from a terminal:
+
+```bash
+npm run app              # builds if needed, starts the server, opens an app-style window
+npm run app -- --rebuild # force a fresh build first
+npm run app -- --no-open # server only (no browser window)
+PORT=8080 npm run app    # run on a different port
+```
+
+`npm run app` starts the production server (mode `NODE_ENV=production`, serving `dist/`),
+waits until it answers, then opens the app in a **chromeless app window** (Chrome/Edge/Brave
+`--app=` mode) so it looks like installed software rather than a browser tab. Closing the
+window and pressing `Ctrl + C` stops the server cleanly. If the default port is busy, the next
+free port (3001, 3002 …) is picked automatically.
+
+**Data location:** saved birth profiles live in `data/profiles.json` inside the project folder
+(override with `JYOTHISHYA_DATA_DIR=/path/to/folder`), and PDF downloads go to your normal
+Downloads folder — nothing leaves the machine.
+
+### Make it feel permanent
+
+- **Windows:** right-click `Jyotishyam.bat` → *Send to* → *Desktop (create shortcut)*, then
+  rename it "జ్యోతిష్యం" and change the icon.
+- **macOS:** drag `Jyotishyam.command` to the Dock.
+- **Linux:** create a `.desktop` launcher pointing at `jyotishyam.sh`.
+- Optional: the app ships a web manifest, so Chrome/Edge → ⋮ → *Install app* also works
+  once the server is running.
+
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server (`server.ts` + Vite) |
+| `npm run app` | **Local desktop app** — build if needed, production server, app-style window |
+| `npm run app:rebuild` | Same, forcing a fresh build |
 | `npm run build` | Production client build into `dist/` |
 | `npm start` | Production server (`NODE_ENV=production`) |
 | `npm run lint` | TypeScript type check (`tsc --noEmit`, strict) |
