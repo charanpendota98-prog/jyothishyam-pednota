@@ -32,6 +32,12 @@ export const PRINT_RENDER_SCALE = 3.2;
 /** వేగవంతమైన ప్రివ్యూ — ~208 DPI. */
 export const SCREEN_RENDER_SCALE = 2.2;
 
+/**
+ * ఒక పుట ఈ నిష్పత్తి వరకు పొడవైతే కోయము — కొద్దిగా కుదించి ఒకే A4 షీటులో
+ * ఇమిడ్చేస్తాము (పుస్తకంలో “sheet 1 of 2” అనే అసహజ విభజన రాకూడదు).
+ */
+export const SINGLE_SHEET_FIT_RATIO = 1.3;
+
 /** A4 ముద్రణ లేఅవుట్‌ను తెరపై అమలు చేసే క్లాస్ (index.css లో నియమాలు). */
 export const A4_EXPORT_CLASS = 'pdf-a4-export';
 
@@ -219,6 +225,40 @@ export function sanitizeCloneForHtml2Canvas(
  * `.classical-grantha-page` elements inside the provided container.
  * Works 100% reliably inside cross-origin sandboxed iframes where window.print() is blocked.
  */
+/**
+ * ముద్రణ అక్షరాలను ముందే లోడ్ చేయడం — ఇది లేకపోతే html2canvas క్యాన్వాస్
+ * తెలుగు అక్షరాలు లేని ఫాల్‌బ్యాక్ ఫాంట్‌తో గీస్తుంది; PDF లో అక్షరాలన్నీ
+ * ఖాళీ చతురస్రాలుగా (tofu) ముద్రణ అవుతాయి. మొదటి ప్రయత్నంలో ఇదే జరిగింది.
+ * ఇక్కడ వెబ్‌ఫాంట్లను (self-hosted @fontsource) బలవంతంగా లోడ్ చేసి,
+ * అన్నీ సిద్ధమైన తర్వాత మాత్రమే రెండరింగ్ మొదలుపెడతాము.
+ */
+export async function preloadGranthaPdfFonts(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return;
+  const families = [
+    "'Noto Sans Telugu'",
+    "'Noto Serif Telugu'",
+    "'Noto Sans Devanagari'",
+    "'Noto Sans Symbols 2'",
+    "'JetBrains Mono'",
+    "'Cormorant Garamond'",
+  ];
+  const weights = [400, 500, 600, 700];
+  // తెలుగు + దేవనాగరి + లాటిన్ + అంకెలు — అన్ని గ్లిఫ్ సమూహాలను నమూనాగా ఇస్తాము.
+  const sample = 'అ ఆ క్ష శ్రీ ౧౨౩ ॐ अ आ 123 ABC జాతకం';
+  try {
+    await Promise.all(
+      families.flatMap((family) =>
+        weights.map((weight) =>
+          document.fonts.load(`${weight} 16px ${family}`, sample).catch(() => undefined)
+        )
+      )
+    );
+    await document.fonts.ready;
+  } catch {
+    /* ఫాంట్ API దొరకని పరిసరాల్లో ఎగుమతి ఆగకూడదు — ఉన్న ఫాంట్‌తోనే కొనసాగుతుంది. */
+  }
+}
+
 export async function exportClassicalJathakaToPdf(
   containerEl: HTMLElement,
   personName: string,
@@ -248,6 +288,16 @@ export async function exportClassicalJathakaToPdf(
   }
 
   const totalPages = pages.length;
+
+  // అక్షరాలను ముందే సిద్ధం చేయి (తెలుగు tofu నివారణ).
+  onProgress?.({
+    isExporting: true,
+    currentPage: 0,
+    totalPages,
+    statusMessageTe: `ముద్రణ అక్షరాలు సిద్ధమవుతున్నాయి… (Preparing Telugu print fonts)`,
+  });
+  await preloadGranthaPdfFonts();
+
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -262,6 +312,12 @@ export async function exportClassicalJathakaToPdf(
     creator: 'Jyothishyam Pednota',
     keywords: `jathakam, horoscope, vedic astrology, ${personName}, ${birthDate}`,
   });
+
+  // ముద్రణ క్లాస్ కంటైనర్‌పై పెడతాము — `.pdf-a4-export .classical-grantha-page`
+  // నియమాలు (8.4pt పాఠ్యం, 6.7pt పట్టికలు, min-height:0) అప్పుడే అమలవుతాయి.
+  // (ఇంతకుముందు పుట మీదే పెట్టడంతో ఆ నియమాలు ఎప్పుడూ పట్టుకోలేదు — ప్రతి పుట
+  //  పూర్తి స్క్రీన్ పరిమాణంలో రెండు–మూడు A4 షీట్లుగా తెగిపోయేది.)
+  containerEl.classList.add(A4_EXPORT_CLASS);
 
   const physicalStartSheetByPageIndex = new Map<number, number>();
 
@@ -406,8 +462,10 @@ export async function exportClassicalJathakaToPdf(
         }
       };
 
-      if (fullHeightMm <= printableHeightMm * 1.02) {
-        // ఒకే A4 షీట్ — పూర్తి వెడల్పు (2% లోపల స్వల్ప సర్దుబాటు కనిపించదు).
+      // ఒక గ్రంథ-పుట = ఒక A4 షీట్ అనేది పుస్తక నియమం. పుట కొద్దిగా పొడవైతే
+      // (≤ 30%) కోయకుండా సూక్ష్మంగా కుదిస్తాము — పాఠ్యం తెగదు, షీట్లు పెరగవు.
+      // 30% కంటే ఎక్కువ పొడవైతే మాత్రమే క్రింద కోత విధానం అమలవుతుంది.
+      if (fullHeightMm <= printableHeightMm * SINGLE_SHEET_FIT_RATIO) {
         const scaleFix = fullHeightMm > printableHeightMm ? printableHeightMm / fullHeightMm : 1;
         const data = canvas.toDataURL('image/jpeg', jpegQuality);
         addSheetImage(data, fullHeightMm * scaleFix, 0, 1);
@@ -502,6 +560,8 @@ export async function exportClassicalJathakaToPdf(
       await new Promise((resolve) => setTimeout(resolve, 120));
     }
   }
+
+  containerEl.classList.remove(A4_EXPORT_CLASS);
 
   // ── PDF బుక్‌మార్క్‌లు (outline) ──────────────────────────────────────
   // గ్రంథ పుట చిట్టా (granthaPageMap) నుంచే — విషయ సూచికలోని నంబర్లే ఇక్కడా.

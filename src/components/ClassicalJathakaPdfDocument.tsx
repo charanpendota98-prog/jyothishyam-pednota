@@ -534,21 +534,31 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const mandiObj = advancedAppendices.upagrahas.find((u) => u.id === 'Mandi');
   const gulikaObj = advancedAppendices.upagrahas.find((u) => u.id === 'Gulika');
 
+  /**
+   * ప్రతి పుటపై ఒకే విధమైన “రన్నింగ్ హెడ్” — మూడు స్థాయిలు:
+   *   1. మాస్ట్‌హెడ్ (గ్రంథం పేరు · ప్రమాణం) + కుడివైపు పుట సంఖ్యా ఫలకం
+   *   2. అధ్యాయ శీర్షిక (ఈ పుట ఏమి చెబుతుంది)
+   *   3. జాతకుని గుర్తింపు వరుస
+   * ఫలకం `nowrap` — ఇది శీర్షిక మీదకి ఎప్పుడూ రాదు (పాత లేఅవుట్‌లో
+   * పొడవైన శీర్షిక మడతపడి “పుట 35 / 46” దాని మీద పడిపోయేది).
+   */
   const PageHeaderStrip: React.FC<{ pageNum: number; pageTitleTe: string }> = ({
     pageNum,
     pageTitleTe,
   }) => (
-    <div className="flex flex-wrap items-center justify-between border-b-2 border-[#7A1818] pb-1.5 mb-3 text-[10.5px] text-[#4A3B2C] gap-2">
-      <div className="font-bold text-[#7A1818]">
-        శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం (దృక్ సిద్ధాంత ప్రమాణం) — {pageTitleTe}
-      </div>
-      <div className="font-semibold">
-        జాతకులు: <strong className="text-[#181412]">{chart.input.name}</strong> ({chart.input.date} · {chart.input.time}) |{' '}
-        <span className="font-bold text-[#7A1818] bg-[#FBF0D9] px-1.5 py-0.5 border border-[#8B6914]">
+    <header className="grantha-runhead">
+      <div className="grantha-masthead">
+        <span className="grantha-masthead-title">శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం</span>
+        <span className="grantha-folio">
           పుట {pageNum} / {TOTAL_PAGES}
         </span>
       </div>
-    </div>
+      <h2 className="grantha-runtitle">{pageTitleTe}</h2>
+      <div className="grantha-runmeta">
+        జాతకులు: <strong>{chart.input.name}</strong> · {chart.input.date} · {chart.input.time}
+        <span className="grantha-runmeta-sep">·</span> దృక్ సిద్ధాంత ప్రమాణం · నిరయన లాహిరి
+      </div>
+    </header>
   );
 
   const saptaIds = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
@@ -556,7 +566,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const provenance = buildGranthaProvenance(chart);
 
   return (
-    <div className="classical-grantha-root space-y-8 text-[#181412] font-serif">
+    <div className="classical-grantha-root space-y-8 text-[#181412]" data-tiny-ok>
       {/* ===================================================================== */}
       {/* PAGE 1: MUKHAPATRAM, SWASTISRI PROCLAMATION, PANCHANGA, D1 & D9, SPHUTAS */}
       {/* ===================================================================== */}
@@ -595,8 +605,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3.5">
           <table className="w-full border-collapse border border-[#8B6914] text-[10.5px]">
             <thead>
-              <tr className="bg-[#7A1818] text-white">
-                <th colSpan={2} className="py-1 px-2.5 text-left font-bold">
+              <tr>
+                <th colSpan={2} className="bg-[#7A1818] text-white py-1 px-2.5 text-left font-bold">
                   1. జన్మ వివరములు & పంచాంగ అంగములు (Birth & Panchanga Details)
                 </th>
               </tr>
@@ -663,8 +673,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
           <table className="w-full border-collapse border border-[#8B6914] text-[10.5px]">
             <thead>
-              <tr className="bg-[#7A1818] text-white">
-                <th colSpan={2} className="py-1 px-2.5 text-left font-bold">
+              <tr>
+                <th colSpan={2} className="bg-[#7A1818] text-white py-1 px-2.5 text-left font-bold">
                   2. ముఖ్య జాతక సూచికలు (Horoscope Key Signatures)
                 </th>
               </tr>

@@ -76,13 +76,13 @@ export function ToolTile({
   active?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className="tool-tile" data-active={active || undefined}>
-      <span className="tool-tile-icon" aria-hidden="true">{icon}</span>
-      <span className="tool-tile-text">
-        <span className="tool-tile-label">{label}</span>
-        {description && <span className="tool-tile-desc">{description}</span>}
+    <button type="button" onClick={onClick} aria-pressed={active} className="ui-tile" data-active={active || undefined}>
+      <span className="ui-tile-icon" aria-hidden="true">{icon}</span>
+      <span className="ui-tile-text">
+        <span className="ui-tile-label">{label}</span>
+        {description && <span className="ui-tile-desc">{description}</span>}
       </span>
-      {badge && <span className="tool-tile-badge">{badge}</span>}
+      {badge && <span className="ui-tile-badge">{badge}</span>}
     </button>
   );
 }

@@ -137,7 +137,7 @@
 .ui-card-body { padding: var(--ui-4); min-width: 0; }
 
 /* ── సాధన చిన్న పలక (టైల్) ───────────────────────────────────── */
-.tool-tile {
+.ui-tile {
   display: flex;
   align-items: flex-start;
   gap: var(--ui-3);
@@ -151,13 +151,13 @@
   transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
 }
 
-.tool-tile:hover,
-.tool-tile[data-active] {
+.ui-tile:hover,
+.ui-tile[data-active] {
   border-color: var(--ui-line-strong);
   background: rgba(217, 185, 123, 0.08);
 }
 
-.tool-tile-icon {
+.ui-tile-icon {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -169,22 +169,22 @@
   color: var(--accent-gold-bright, #F1DCAE);
 }
 
-.tool-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
-.tool-tile-label {
+.ui-tile-label {
   font-size: 15px;
   line-height: 1.35;
   font-weight: 600;
   color: var(--ui-fg);
 }
 
-.tool-tile-desc {
+.ui-tile-desc {
   font-size: 13px;
   line-height: 1.5;
   color: var(--ui-fg-3);
 }
 
-.tool-tile-badge {
+.ui-tile-badge {
   margin-left: auto;
   align-self: center;
   font-family: var(--font-mono);
@@ -237,6 +237,11 @@
    మొదలైన గ్రాఫిక్ మైక్రో-లేబుళ్లు) మాత్రమే మినహాయింపు — ఆ విలువలు
    పక్కనే 13px+ పట్టికలో కూడా ఉంటాయి.
    ══════════════════════════════════════════════════════════════════ */
+/* ── ఇది తెర (screen) కోసం మాత్రమే ────────────────────────────────
+   ముద్రణ/PDF ఎగుమతిలో అక్షర స్థాయులు pt లో ఉంటాయి (index.css
+   `.pdf-a4-export` నియమాలు). ఇక్కడ 13px అమలు చేస్తే గ్రంథ పుట
+   పొడవుగా మారి ఒక పుట రెండు–మూడు A4 షీట్లుగా తెగిపోతుంది. */
+@media screen {
 [class~="text-[6.5px]"]:not([data-tiny-ok] *),
 [class~="text-[6.6px]"]:not([data-tiny-ok] *),
 [class~="text-[6.8px]"]:not([data-tiny-ok] *),
@@ -268,6 +273,8 @@
 
 /* Tailwind `text-xs` (12px) — యాప్‌లో 842 చోట్ల వాడబడింది; స్థిరంగా 13px */
 .text-xs:not([data-tiny-ok] *) { font-size: 13px; line-height: 1.5; }
+}
+
 
 /* ఫోన్/టాబ్లెట్ లేఅవుట్లో ప్రతి నొక్కు కనీసం 44px (డెస్క్ సాంద్రత తగ్గకుండా) */
 @media (max-width: 1024px), (pointer: coarse) {
@@ -309,4 +316,68 @@
   .kpi-band .kpi-chip { flex: 0 0 auto; padding: 5px 10px; }
   .kpi-band .kpi-chip .kpi-value { max-width: 46vw; }
   .kpi-band .kpi-chip .kpi-label { font-size: 13px; }
+}
+
+/* ── స్క్రీన్ వెడల్పు ఎప్పుడూ దాటకూడదు (ఫోన్) ─────────────────────────
+   పొడవైన తెలుగు ఆప్షన్‌లు ఉన్న <select>, పెద్ద పట్టికలు కంటైనర్‌ను
+   విస్తరించి మొత్తం పేజీని ప్రక్కకు జరిపేస్తాయి. ఇవి చెక్ పెడతాయి. */
+main select,
+[role="dialog"] select {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  main select,
+  [role="dialog"] select {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+main .overflow-x-auto,
+[role="dialog"] .overflow-x-auto {
+  max-width: 100%;
+  min-width: 0;
+}
+
+main table {
+  max-width: 100%;
+}
+
+main .min-w-0 table {
+  min-width: 0;
+}
+
+/* ── ముద్రణ పత్రం (గ్రంథం) — స్క్రీన్ కనిష్ఠ అక్షర నియమం వర్తించదు ────────
+   A4 పుట అనేది కాగితం ఫ్యాక్సిమిలీ: దాని అక్షర స్థాయులు pt లో, `index.css`
+   `.pdf-a4-export` నియమాలతో నిర్ణయమవుతాయి. 13px ఫ్లోర్ ఇక్కడ అమలు
+   చేస్తే పుట పొడవు రెట్టింపై ఒక పుట రెండు–మూడు షీట్లుగా తెగిపోతుంది.
+   (`data-tiny-ok` = డాక్యుమెంట్‌లో గ్రంథ మూలానికి ఇవ్వబడింది.) */
+
+/* ఇంట్రిన్సిక్ వెడల్పు వల్ల గ్రిడ్/ఫ్లెక్స్ పిల్లలు కంటైనర్‌ను పెంచకుండా
+   (పొడవైన పట్టికలు, select లు) — `min-width:auto` సమస్యకు ప్రామాణిక పరిష్కారం. */
+main .grid > *,
+main .flex > *,
+[role="dialog"] .grid > *,
+[role="dialog"] .flex > * {
+  min-width: 0;
+}
+
+/* ── గ్రంథ శీర్షికల సోపానం (ముద్రణ పరిమాణంలో) ────────────────────────
+   `text-xl`/`text-2xl` వంటివి స్క్రీన్ కోసం; A4 పుటపై అవి పెద్దగా మారి
+   రెండు వరుసలు ఒకదానిపై ఒకటి పడతాయి. ఇక్కడ pt లో స్థిరమైన సోపానం. */
+.classical-grantha-page h1 {
+  line-height: 1.24;
+  margin-bottom: 0.8mm;
+}
+.pdf-a4-export .classical-grantha-page h1 {
+  font-size: 13.6pt !important;
+  line-height: 1.24 !important;
+}
+.pdf-a4-export .classical-grantha-page h2 {
+  font-size: 10.6pt !important;
+  line-height: 1.28 !important;
+}
+.pdf-a4-export .classical-grantha-page h3 {
+  font-size: 8.8pt !important;
+  line-height: 1.3 !important;
 }
