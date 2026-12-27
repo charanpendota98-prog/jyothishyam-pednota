@@ -369,18 +369,6 @@ main .flex > *,
   line-height: 1.24;
   margin-bottom: 0.8mm;
 }
-.pdf-a4-export .classical-grantha-page h1 {
-  font-size: 13.6pt !important;
-  line-height: 1.24 !important;
-}
-.pdf-a4-export .classical-grantha-page h2 {
-  font-size: 10.6pt !important;
-  line-height: 1.28 !important;
-}
-.pdf-a4-export .classical-grantha-page h3 {
-  font-size: 8.8pt !important;
-  line-height: 1.3 !important;
-}
 
 /* ── ముద్రణ ఎగుమతిలో తెల్ల అక్షరాలు ────────────────────────────────
    `text-white` అనేది `var(--color-white)` ద్వారా వస్తుంది; html2canvas

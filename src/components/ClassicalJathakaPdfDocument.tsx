@@ -566,14 +566,6 @@ export const ClassicalJathakaPdfDocument: React.FC<
         జాతకులు: <strong>{chart.input.name}</strong> ({chart.input.date} · {chart.input.time})
         <span className="grantha-runmeta-sep">|</span>
         <span className="grantha-folio">పుట {pageNum} / {TOTAL_PAGES}</span>
-        {GRANTHA_PAGES[pageNum - 1] && (
-          <>
-            <span className="grantha-runmeta-sep">|</span>
-            <span className="grantha-runpart">
-              {GRANTHA_PAGES[pageNum - 1].partTe.split(' · ')[1] ?? GRANTHA_PAGES[pageNum - 1].partTe}
-            </span>
-          </>
-        )}
       </div>
     </header>
   );

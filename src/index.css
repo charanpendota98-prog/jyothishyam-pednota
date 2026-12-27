@@ -1179,14 +1179,14 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   box-shadow: none !important;
   font-family: 'Noto Sans Telugu', 'Noto Sans Devanagari', Georgia, serif !important;
   font-size: 10pt !important;
-  line-height: 1.36 !important;
+  line-height: 1.33 !important;
   color: #221A12 !important;
 }
 
 .pdf-a4-export .classical-grantha-page p,
 .pdf-a4-export .classical-grantha-page li {
   font-size: 10pt !important;
-  line-height: 1.36 !important;
+  line-height: 1.33 !important;
 }
 
 .pdf-a4-export .classical-grantha-page table {
@@ -1199,7 +1199,7 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
 .pdf-a4-export .classical-grantha-page td {
   font-size: 8.2pt !important;
   line-height: 1.42 !important;
-  padding: 0.9mm 1.1mm !important;
+  padding: 1.3mm 1.1mm !important;
 }
 
 /* Tailwind అక్షర సోపానాలు — px లో రాసినవి pt లో స్థిరంగా */
@@ -1230,17 +1230,17 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
 }
 
 .pdf-a4-export .classical-grantha-page h1 {
-  font-size: 30pt !important;
-  line-height: 1.24 !important;
+  font-size: 20pt !important;
+  line-height: 1.2 !important;
 }
 
 .pdf-a4-export .classical-grantha-page h2 {
-  font-size: 15pt !important;
+  font-size: 13.4pt !important;
   line-height: 1.3 !important;
 }
 
 .pdf-a4-export .classical-grantha-page h3 {
-  font-size: 11.6pt !important;
+  font-size: 10.8pt !important;
   line-height: 1.32 !important;
 }
 
