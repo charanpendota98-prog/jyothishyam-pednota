@@ -270,6 +270,33 @@ export async function preloadGranthaPdfFonts(): Promise<void> {
   }
 }
 
+/**
+ * పుస్తకంలోని బొమ్మలు (ఉదా. ముఖచిత్రంపై శ్రీ గణేశ చిత్రం) కెన్వాస్‌పై పడే ముందు
+ * బ్రౌజర్ మెమొరీలో పూర్తిగా డీకోడ్ అయ్యాయని నిర్ధారిస్తుంది. లేకపోతే html2canvas
+ * ఖాళీ బాక్స్ గీస్తుంది. 4 సెకన్ల లోపు రాకపోయినా ఎగుమతి ఆగదు.
+ */
+async function preloadImages(root: HTMLElement): Promise<void> {
+  const imgs = Array.from(root.querySelectorAll('img'));
+  if (imgs.length === 0) return;
+  await Promise.all(
+    imgs.map(async (img) => {
+      try {
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            setTimeout(done, 4000);
+          });
+        }
+        await img.decode?.().catch(() => undefined);
+      } catch {
+        /* బొమ్మ దొరకని పరిసరాల్లో ఎగుమతి ఆగకూడదు */
+      }
+    })
+  );
+}
+
 export async function exportClassicalJathakaToPdf(
   containerEl: HTMLElement,
   personName: string,
@@ -308,6 +335,8 @@ export async function exportClassicalJathakaToPdf(
     statusMessageTe: `ముద్రణ అక్షరాలు సిద్ధమవుతున్నాయి… (Preparing Telugu print fonts)`,
   });
   await preloadGranthaPdfFonts();
+  // ముఖచిత్రంపై శ్రీ గణేశ చిత్రం మొదలైన బొమ్మలు ముందే డీకోడ్ అవ్వాలి.
+  await preloadImages(containerEl);
 
   const pdf = new jsPDF({
     orientation: 'portrait',

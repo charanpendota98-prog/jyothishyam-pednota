@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED — ఈ ఫైలును చేతితో మార్చవద్దు.
  * మూలం: scripts/verify-astro.ts (npm run verify:astro)
- * ప్రమాణం: Swiss Ephemeris 2.10.03, SIDM_LAHIRI, whole-sign houses, FLG_SWIEPH; Rahu/Ketu are TRUE_NODE, RahuMean/KetuMean are MEAN_NODE (పంచాంగ సంప్రదాయం)
+ * ప్రమాణం: Swiss Ephemeris 2.10.03, SIDM_LAHIRI, whole-sign houses, FLG_SWIEPH; Rahu/Ketu are TRUE_NODE, RahuMean/KetuMean are MEAN
  * తయారీ: scripts/golden/make-ephemeris-golden.py (pyswisseph)
  */
 export interface EphemerisAccuracyRow {
@@ -14,12 +14,12 @@ export interface EphemerisAccuracyRow {
 }
 
 export const EPHEMERIS_ACCURACY = {
-  "source": "Swiss Ephemeris 2.10.03, SIDM_LAHIRI, whole-sign houses, FLG_SWIEPH; Rahu/Ketu are TRUE_NODE, RahuMean/KetuMean are MEAN_NODE (పంచాంగ సంప్రదాయం)",
-  "fixtureEpochs": 30,
+  "source": "Swiss Ephemeris 2.10.03, SIDM_LAHIRI, whole-sign houses, FLG_SWIEPH; Rahu/Ketu are TRUE_NODE, RahuMean/KetuMean are MEAN",
+  "fixtureEpochs": 31,
   "firstUtc": "1900-06-15T00:00:00",
   "lastUtc": "2030-12-31T23:59:00",
-  "measurements": 912,
-  "passed": 912,
+  "measurements": 934,
+  "passed": 934,
   "failed": 0,
   "rows": [
     {

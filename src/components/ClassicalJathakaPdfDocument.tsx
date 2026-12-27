@@ -789,6 +789,60 @@ export const ClassicalJathakaPdfDocument: React.FC<
   return maskBookSources(
     <div className="classical-grantha-root space-y-8 text-[#181412]" data-tiny-ok>
       {/* ===================================================================== */}
+      {/* COVER: శ్రీ గణేశ చిత్రం · గ్రంథ నామం · జాతక పరిచయం (LifeSign ముఖచిత్ర శైలి) */}
+      {/* ===================================================================== */}
+      <section
+        id={`grantha-p${pageNumberOf(61)}`}
+        className="classical-grantha-page bg-[#FFFDF6] border-[4px] border-double border-[#7A1818] p-6 shadow-xl print-avoid-break"
+      >
+        <PageHeaderStrip pageNum={pageNumberOf(61)} pageTitleTe="ముఖచిత్రం — శ్రీ గణేశ స్తుతి · గ్రంథ నామం · జాతక పరిచయం" />
+
+        <div className="text-center mt-1">
+          <div className="text-[11px] font-bold text-[#7A1818] tracking-[0.28em]">|| శ్రీ గణాధిపతయే నమః ||</div>
+          <img
+            src="/ganesha-vignette.jpg"
+            alt="శ్రీ గణేశ"
+            loading="eager"
+            className="mx-auto mt-2 mb-2 h-[86mm] w-auto object-contain"
+          />
+          <div className="text-[9.5px] italic text-[#5C3A21] leading-snug">
+            &ldquo;వక్రతుండ మహాకాయ సూర్యకోటి సమప్రభ | నిర్విఘ్నం కురు మే దేవ సర్వకార్యేషు సర్వదా ||&rdquo;
+          </div>
+          <h1 className="text-[21px] font-bold text-[#7A1818] mt-2 leading-tight">
+            శ్రీ సంపూర్ణ దృగ్గణిత జాతక మహాగ్రంథం
+          </h1>
+          <div className="text-[10.5px] text-[#4A3B2C] font-semibold mt-1">
+            {JATHAKAM_PDF_PAGES} పుటలు · {granthaPartsTe().length} భాగాలు · దృక్ సిద్ధాంత ప్రమాణం · చిత్రపక్ష (లహిరి) అయనాంశం{' '}
+            {chart.ayanamsaFormatted}
+          </div>
+        </div>
+
+        {/* జాతక పరిచయం — ఒక్క చూపులో */}
+        <div className="mt-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-3">
+          <div className="text-center text-[10px] font-bold text-[#7A1818] mb-1.5 tracking-wider">
+            జాతక పరిచయం (Horoscope Identity)
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+            <div><span className="text-[#5C3A21]">జాతకుడు:</span> <strong className="text-[#7A1818]">{chart.input.name}</strong></div>
+            <div><span className="text-[#5C3A21]">జన్మ తేదీ:</span> <strong>{chart.input.date}</strong></div>
+            <div><span className="text-[#5C3A21]">జన్మ సమయం:</span> <strong>{chart.input.time}</strong></div>
+            <div><span className="text-[#5C3A21]">స్థలం:</span> <strong>{placeNameTe(chart.input.city)}</strong></div>
+            <div><span className="text-[#5C3A21]">లగ్నం:</span> <strong>{TELUGU_RASIS[chart.ascendant.signIndex]?.nameTe ?? '—'}</strong></div>
+            <div><span className="text-[#5C3A21]">జన్మ నక్షత్రం:</span> <strong>{jathakam.janmaNakshatramTe ?? chart.panchanga?.nakshatra?.name ?? '—'}</strong></div>
+            <div><span className="text-[#5C3A21]">తిథి:</span> <strong>{chart.panchanga?.tithi?.name ?? '—'}</strong></div>
+            <div><span className="text-[#5C3A21]">వారం:</span> <strong>{chart.panchanga?.vara?.name ?? '—'}</strong></div>
+          </div>
+        </div>
+
+        <div className="mt-3 text-center text-[10px] italic text-[#5C3A21]">
+          <strong className="not-italic text-[#7A1818]">జననీ శ్లోకం: </strong>
+          &ldquo;జననీ జన్మభూమిశ్చ స్వర్గాదపి గరీయసి&rdquo; — తల్లి, జన్మభూమి స్వర్గం కన్నా గొప్పవి.
+        </div>
+
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
+
+      {/* ===================================================================== */}
       {/* PAGE 1: MUKHAPATRAM, SWASTISRI PROCLAMATION, PANCHANGA, D1 & D9, SPHUTAS */}
       {/* ===================================================================== */}
       <section id={`grantha-p${pageNumberOf(1)}`} className="classical-grantha-page bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl print-avoid-break">
@@ -797,23 +851,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
           pageTitleTe="ముఖపత్రం, పంచాంగం, రాశి-నవాంశ చక్రాలు & నిరయన గ్రహ స్ఫుటములు"
         />
 
-        {/* Sacred Mangala Shloka Header */}
-        <div className="text-center border-b-2 border-[#7A1818] pb-2.5 mb-3.5 bg-[#FBF6E9] p-2.5 border border-[#8B6914]">
-          <div className="text-[11px] font-bold text-[#7A1818] tracking-widest">
-            || శ్రీ గణాధిపతయే నమః · శ్రీ సరస్వత్యై నమః · శ్రీ గురుభ్యో నమః · శ్రీ వేంకటేశ్వరాయ నమః · అవిఘ్నమస్తు ||
+        {/* శ్రీ మంగళ శ్లోకం — సంక్షిప్తం (పూర్తి ముఖచిత్రం మొదటి పుటపై ఉంది) */}
+        <div className="text-center border-b-2 border-[#7A1818] pb-2 mb-3 bg-[#FBF6E9] p-2 border border-[#8B6914]">
+          <div className="text-[10.5px] font-bold text-[#7A1818] tracking-widest">
+            || శ్రీ గణాధిపతయే నమః · అవిఘ్నమస్తు ||
           </div>
-          <div className="text-[10.5px] text-[#5C3A21] italic mt-0.5">
+          <div className="text-[10px] text-[#5C3A21] italic mt-0.5">
             &ldquo;ఆదిత్యాయ చ సోమాయ మంగళాయ బుధాయ చ | గురు శుక్ర శనిభ్యశ్చ రాహవే కేతవే నమః ||&rdquo;
           </div>
-          <div className="text-[10.5px] text-[#5C3A21] italic mt-0.5">
-            <strong className="not-italic text-[#7A1818]">జననీ శ్లోకం: </strong>
-            &ldquo;జననీ జన్మభూమిశ్చ స్వర్గాదపి గరీయసి&rdquo; — తల్లి, జన్మభూమి స్వర్గం కన్నా గొప్పవి.
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#7A1818] mt-1 tracking-tight">
-            శ్రీ సంపూర్ణ దృగ్గణిత జాతక మహాగ్రంథం ({JATHAKAM_PDF_PAGES} పుటలు · దృక్ సిద్ధాంత ప్రమాణం)
-          </h1>
-          <div className="text-[10.5px] text-[#4A3B2C] font-semibold mt-0.5">
-            చిత్రపక్ష (లహిరి) అయనాంశం: {chart.ayanamsaFormatted} · కలియుగ శాలివాహన శక దృగ్గణిత పద్ధతి · జూలియన్ దినం: {chart.julianDay.toFixed(4)}
+          <div className="text-[10px] text-[#4A3B2C] font-semibold mt-0.5">
+            కలియుగ శాలివాహన శక దృగ్గణిత పద్ధతి · జూలియన్ దినం: {chart.julianDay.toFixed(4)}
           </div>
         </div>
 
