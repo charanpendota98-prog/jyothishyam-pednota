@@ -1248,3 +1248,9 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
 }
 
 .grantha-runmeta-sep { margin: 0 1.2mm; color: #A08A6A; }
+
+.grantha-runpart {
+  font-weight: 700;
+  color: #7A1818;
+  letter-spacing: 0.02em;
+}

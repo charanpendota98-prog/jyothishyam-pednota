@@ -555,6 +555,12 @@ export const ClassicalJathakaPdfDocument: React.FC<
       </div>
       <h2 className="grantha-runtitle">{pageTitleTe}</h2>
       <div className="grantha-runmeta">
+        {GRANTHA_PAGES[pageNum - 1] && (
+          <>
+            <span className="grantha-runpart">{GRANTHA_PAGES[pageNum - 1].partTe}</span>
+            <span className="grantha-runmeta-sep">·</span>
+          </>
+        )}
         జాతకులు: <strong>{chart.input.name}</strong> · {chart.input.date} · {chart.input.time}
         <span className="grantha-runmeta-sep">·</span> దృక్ సిద్ధాంత ప్రమాణం · నిరయన లాహిరి
       </div>
