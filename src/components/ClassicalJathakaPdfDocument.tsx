@@ -44,6 +44,7 @@ import type { AntardashaPhalaBook } from '../engine/antardashaPhalaBookEngine.ts
 import { computeGrahaSahayaka, AREAS } from '../engine/grahaSahayakaEngine.ts';
 import { computeBhavaGrahaVistara } from '../engine/bhavaGrahaVistaraEngine.ts';
 import { computePanchaPakshi } from '../engine/panchaPakshiEngine.ts';
+import { computeVargaVimshopaka, computeVargaBheda } from '../engine/vargaVimsopakaEngine.ts';
 import {
   MUHURTA_ACTIVITIES,
   searchFavorableMuhurtas,
@@ -75,6 +76,52 @@ interface ClassicalJathakaPdfDocumentProps {
 }
 
 /** ప్రతి పుట అడుగున పండిట్ ముద్ర — చిన్న ఫోటో · పేరు · ఫోన్ — ఒకే లైనులో. */
+/** నక్షత్ర దేవత / గ్రహ నామాలు — ఇంగ్లీష్ నుంచి తెలుగు (పాఠ్యం మొత్తం తెలుగులో ఉండాలి). */
+const NAKSHATRA_DEITY_TE: Record<string, string> = {
+  'Ashwini Kumaras': 'అశ్వినీ కుమారులు',
+  Yama: 'యముడు',
+  Agni: 'అగ్ని',
+  Brahma: 'బ్రహ్మ',
+  Prajapati: 'ప్రజాపతి',
+  Soma: 'సోముడు',
+  Rudra: 'రుద్రుడు',
+  Aditi: 'అదితి',
+  Brihaspati: 'బృహస్పతి',
+  Sarpa: 'సర్ప దేవతలు',
+  Nagas: 'నాగ దేవతలు',
+  Pitris: 'పితృ దేవతలు',
+  Bhaga: 'భగుడు',
+  Aryaman: 'అర్యముడు',
+  Savitar: 'సవితుడు',
+  Tvashtar: 'త్వష్ట',
+  Vishvakarma: 'విశ్వకర్మ',
+  Vayu: 'వాయువు',
+  'Indra-Agni': 'ఇంద్రాగ్నులు',
+  Indra: 'ఇంద్రుడు',
+  Mitra: 'మిత్రుడు',
+  Nirriti: 'నిరృతి',
+  'Apah (Cosmic Waters)': 'ఆపః దేవతలు (జలం)',
+  Vishvedevas: 'విశ్వేదేవతలు',
+  Vishnu: 'విష్ణువు',
+  'Eight Vasus': 'అష్ట వసువులు',
+  Varuna: 'వరుణుడు',
+  'Aja Ekapada': 'అజ ఏకపాదుడు',
+  'Ahir Budhnya': 'అహిర్బుధ్న్యుడు',
+  Pushan: 'పూషుడు',
+};
+
+const GRAHA_NAME_TE: Record<string, string> = {
+  Sun: 'సూర్యుడు',
+  Moon: 'చంద్రుడు',
+  Mars: 'కుజుడు',
+  Mercury: 'బుధుడు',
+  Jupiter: 'గురువు',
+  Venus: 'శుక్రుడు',
+  Saturn: 'శని',
+  Rahu: 'రాహువు',
+  Ketu: 'కేతువు',
+};
+
 const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ referrer }) => {
   if (!referrer) return null;
   return (
@@ -487,6 +534,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const samanvaya = React.useMemo(() => computeDashaGocharaSamanvaya(chart), [chart]);
   const shubhaKala = React.useMemo(() => computeShubhaKala(chart), [chart]);
   const panchaPakshi = React.useMemo(() => computePanchaPakshi(chart), [chart]);
+  /** వర్గబేద — దశావర్గ బల సమన్వయం (రిఫరెన్స్ PDF లోని “VargaBheda” కి సమానం). */
+  const vargaBheda = React.useMemo(() => computeVargaBheda(computeVargaVimshopaka(chart)), [chart]);
+  /** కళి దినం (కలి ఆహర్గణం) — కలియుగ ప్రారంభం (క్రీ.పూ. 3102 ఫిబ్రవరి 18, JD 588465.5) నుంచి గడిచిన రోజులు. */
+  const kaliDinam = Math.floor((chart.julianDay ?? 0) - 588465.5);
 
   /**
    * లక్ష్యాల వారీ శుభ కాలాలు — ఉద్యోగం · వివాహం · వ్యాపారం · గృహప్రవేశం.
@@ -637,6 +688,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <div className="text-[10.5px] text-[#5C3A21] italic mt-0.5">
             &ldquo;ఆదిత్యాయ చ సోమాయ మంగళాయ బుధాయ చ | గురు శుక్ర శనిభ్యశ్చ రాహవే కేతవే నమః ||&rdquo;
           </div>
+          <div className="text-[10.5px] text-[#5C3A21] italic mt-0.5">
+            <strong className="not-italic text-[#7A1818]">జననీ శ్లోకం: </strong>
+            &ldquo;జననీ జన్మభూమిశ్చ స్వర్గాదపి గరీయసి&rdquo; — తల్లి, జన్మభూమి స్వర్గం కన్నా గొప్పవి.
+          </div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#7A1818] mt-1 tracking-tight">
             శ్రీ సంపూర్ణ దృగ్గణిత జాతక మహాగ్రంథం ({JATHAKAM_PDF_PAGES} పుటలు · దృక్ సిద్ధాంత ప్రమాణం)
           </h1>
@@ -707,10 +762,18 @@ export const ClassicalJathakaPdfDocument: React.FC<
               </tr>
               <tr className="bg-[#F9F4E8]">
                 <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
-                  వాసరం (వారం), యోగం & కరణం
+                  వాసరం (వారం), నిత్య యోగం & కరణం
                 </td>
                 <td className="py-1 px-2">
                   {jathakam.vasaramTe} · {jathakam.yogamTe.split(' (')[0]} · {jathakam.karanamTe.split(' (')[0]}
+                </td>
+              </tr>
+              <tr className="bg-[#F9F4E8]">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                  కళి దినం (కలి ఆహర్గణం)
+                </td>
+                <td className="py-1 px-2 font-mono-tabular">
+                  {kaliDinam.toLocaleString('en-IN')} రోజులు (కలియుగాది క్రీ.పూ. 3102 ఫిబ్రవరి 18 నుంచి · JD {chart.julianDay.toFixed(2)})
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
@@ -791,6 +854,29 @@ export const ClassicalJathakaPdfDocument: React.FC<
               </tr>
             </tbody>
           </table>
+        </div>
+
+        {/* నక్షత్ర గుణాలు (Star Qualities) — రిఫరెన్స్ PDF లోని “Star Qualities” కి సమానం */}
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-3.5">
+          <div className="text-[10.5px] font-bold text-[#7A1818] mb-1">
+            నక్షత్ర గుణాలు (Star Qualities) — {jathakam.janmaNakshatramTe.split(' (')[0]} · {jathakam.janmaPadam}వ పాదం
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-0.5 text-[9.6px] leading-snug">
+            <div>
+              నక్షత్రాధిపతి:{' '}
+              <strong>{GRAHA_NAME_TE[String(chart.panchanga?.nakshatra?.lord ?? '')] ?? String(chart.panchanga?.nakshatra?.lord ?? '—')}</strong>
+            </div>
+            <div>
+              నక్షత్ర దేవత:{' '}
+              <strong>{NAKSHATRA_DEITY_TE[String(chart.panchanga?.nakshatra?.deity ?? '')] ?? String(chart.panchanga?.nakshatra?.deity ?? '—')}</strong>
+            </div>
+            <div>గణం: <strong>{jathakam.ganaTe.split(' (')[0]}</strong></div>
+            <div>యోని: <strong>{jathakam.yoniTe.split(' (')[0]}</strong></div>
+            <div>నాడి: <strong>{jathakam.nadiTe.split(' (')[0]}</strong></div>
+            <div>రజ్జువు: <strong>{jathakam.rajjuTe.split(' (')[0]}</strong></div>
+            <div>నామాక్షరం: <strong>{jathakam.namaAksharamTe}</strong></div>
+            <div>నక్షత్రం గడిచిన భాగం: <strong>{(chart.panchanga?.nakshatra?.percentElapsed ?? 0)}%</strong></div>
+          </div>
         </div>
 
         {/* Side-by-Side Classical South Indian Rasi (D1) & Navamsa (D9) Chakras with Mandi & Gulika */}
@@ -974,14 +1060,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id="grantha-p4" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip
           pageNum={4}
-          pageTitleTe="శ్రీపతి భావ చలిత పట్టిక, భావ చలిత కుండలి, 11 ఉపగ్రహ స్ఫుటములు & పంచధా మైత్రి"
+          pageTitleTe="భావ చక్రం & భావ పట్టిక (శ్రీపతి), 11 ఉపగ్రహ స్ఫుటములు & పంచధా మైత్రి"
         />
 
         {/* Top Split: Bhava Chalita Kundali + Sripati 12 Bhava Cusps Table */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mb-3.5 items-start">
           <div className="lg:col-span-5">
             <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
-              3. శ్రీపతి భావ చలిత కుండలి (Chalita Chakra)
+              3. భావ చక్రం — శ్రీపతి భావ చలిత కుండలి (Bhava Chart)
             </h3>
             <ClassicalBhavaChalitaBox
               chart={chart}
@@ -995,7 +1081,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
           <div className="lg:col-span-7">
             <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
-              4. శ్రీపతి ద్వాదశ భావ స్ఫుట పట్టిక (12 Bhava Arambha - Madhya - Antya Cusps)
+              4. భావ పట్టిక — ద్వాదశ భావ స్ఫుటాలు (Bhava Table · Arambha-Madhya-Antya)
             </h3>
             <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
               <thead>
@@ -3883,6 +3969,46 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ))}
           </tbody>
         </table>
+        {/* వర్గబేద — రిఫరెన్స్ PDF లోని “VargaBheda” కి సమానం */}
+        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="text-[10px] font-bold text-[#7A1818] mb-1">
+            వర్గబేద (VargaBheda) — దశావర్గ బల సమన్వయం
+          </div>
+          <table className="w-full border-collapse text-[8.6px]">
+            <thead>
+              <tr className="bg-[#7A1818] text-white">
+                <th className="border border-[#8B6914] py-0.5 px-1 text-left">గ్రహం</th>
+                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D1 రాశి</th>
+                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D9 రాశి</th>
+                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D10 రాశి</th>
+                <th className="border border-[#8B6914] py-0.5 px-1 text-left">వర్గబేద తీర్పు</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vargaBheda.map((r, i) => (
+                <tr key={r.bodyId} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                  <td className="border border-[#8B6914]/40 py-0.5 px-1 font-semibold">{r.nameTe}</td>
+                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d1RasiTe}</td>
+                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d9RasiTe}</td>
+                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d10RasiTe}</td>
+                  <td className="border border-[#8B6914]/40 py-0.5 px-1">
+                    <span className={r.hasBheda ? 'text-[#8B1A1A] font-bold' : 'text-[#144D3E] font-bold'}>
+                      {r.hasBheda ? 'భేదం ఉంది' : 'భేదం లేదు (స్థిరం)'}
+                    </span>
+                    <span className="text-[#5C3A21]"> · {r.bhedaTe}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="text-[8.2px] text-[#5C3A21] mt-1 text-justify">
+            <strong className="text-[#7A1818]">ఎలా చదవాలి: </strong>
+            ఒక గ్రహం D1 లో ఉన్న రాశి నుంచి D9/D10 లో వేరే రాశికి మారితే దానికి “భేదం” ఉందని;
+            అంటే ఆ గ్రహం ఇచ్చే ఫలం స్థిరంగా ఉండదు, పరిస్థితిని బట్టి మారుతుందని అర్థం. భేదం లేకపోతే
+            ఆ గ్రహ ఫలం స్థిరం, నమ్మదగినది. (పారాశర వర్గబేద పద్ధతి · D1 రాశి · D9 నవాంశ · D10 దశాంశ.)
+          </div>
+        </div>
+
         <ReferrerBrandFooter referrer={referrer} />
       </section>
 

@@ -1,0 +1,161 @@
+/**
+ * రిఫరెన్స్ PDF (`astro vision.pdf` — LifeSign Free Report) లోని శీర్షికలు vs మన గ్రంథం.
+ *
+ * ఈ ఫైల్ లోని శీర్షికలు ఆ PDF టెక్స్ట్ పొర నుంచి నేరుగా తీసుకున్నవి
+ * ("Top-level: X | Top-level n of 18", "Nested entry: X | Parent | Nested item n of 112").
+ * ప్రతి దానికి మన పుస్తకంలో ఏ పుట, ఏ మాట ఉందో ఇక్కడ నమోదు చేస్తాం.
+ *
+ * గమనిక: ఆ PDF లో 112 nested ఎంట్రీలు; 3 “no content target”, కొన్ని స్క్రీన్‌షాట్‌లు
+ * మధ్యలో కత్తిరించబడ్డాయి → 12 ఎంట్రీల శీర్షికలు టెక్స్ట్ పొరలో లేవు. అవి `captured: false`.
+ */
+
+export interface ReferenceHeadingRow {
+  /** రిఫరెన్స్ లో సంఖ్య (top-level 1–18 లేదా nested 1–112) */
+  n: number;
+  titleEn: string;
+  parent?: string;
+  /** మన పుస్తకంలో ఈ అంశం ఉందని నిర్ధారించే మాట (తెలుగు) */
+  marker?: string;
+  /** మన పుస్తకం పుట */
+  page?: number;
+  /** false = ఆ PDF టెక్స్ట్ పొరలో శీర్షిక దొరకలేదు (స్క్రీన్‌షాట్ మధ్యలో కత్తిరింపు) */
+  captured?: boolean;
+  /** బ్లాక్ స్థాయిలో సరిపోలింది (ఒకే మాట అనేక ఎంట్రీలకు) */
+  blockLevel?: boolean;
+}
+
+export const REFERENCE_TOP_LEVEL: ReferenceHeadingRow[] = [
+  { n: 1, titleEn: 'Introduction', marker: 'శ్రీ గణాధిపతయే నమః', page: 1 },
+  { n: 2, titleEn: 'Panchanga Predictions', marker: 'పంచాంగ అంగములు', page: 1 },
+  { n: 3, titleEn: 'First Page', marker: 'జన్మ వివరములు', page: 1 },
+  { n: 4, titleEn: 'Basic Calculations', marker: 'సాయన', page: 42 },
+  { n: 5, titleEn: 'Upagrahas', marker: 'ఉపగ్రహ', page: 43 },
+  { n: 6, titleEn: 'Jaimini System', marker: 'జైమిని', page: 9 },
+  { n: 7, titleEn: 'Shodasavarga', marker: 'షోడశవర్గ', page: 40 },
+  { n: 8, titleEn: 'Ashtaka Varga', marker: 'అష్టకవర్గ', page: 45 },
+  { n: 9, titleEn: 'Dasa Periods', marker: 'మహాదశా', page: 10 },
+  { n: 10, titleEn: 'Analysis', marker: 'భావాధిపతి', page: 15 },
+  { n: 11, titleEn: 'Yogas', marker: 'యోగ విచారం', page: 24 },
+  { n: 12, titleEn: 'General Predictions', marker: 'ద్వాదశ భావ ఫలితాలు', page: 14 },
+  { n: 13, titleEn: 'Dasa / Bhukti Predictions', marker: 'భుక్తి ఫలాలు', page: 28 },
+  { n: 14, titleEn: 'Graha Dosha and Remedies', marker: 'కుజ దోష', page: 20 },
+  { n: 15, titleEn: 'Remedies', marker: 'పరిహారం', page: 21 },
+  { n: 16, titleEn: 'Transit Forecast', marker: 'గోచార', page: 34 },
+  { n: 17, titleEn: 'Favourable Periods', marker: 'లక్ష్యాల వారీ శుభ కాలాలు', page: 32 },
+  { n: 18, titleEn: 'AshtakaVarga Predictions', marker: 'అష్టకవర్గ భావ ఫలాలు', page: 25 },
+];
+
+export const REFERENCE_NESTED: ReferenceHeadingRow[] = [
+  { n: 1, titleEn: 'Ganesha Introduction', parent: 'Introduction', marker: 'శ్రీ గణాధిపతయే నమః', page: 1 },
+  { n: 2, titleEn: 'Jananee Sloka Introduction', parent: 'Introduction', marker: 'జననీ శ్లోకం', page: 1 },
+  { n: 3, titleEn: 'Day of the week', parent: 'Panchanga Predictions', marker: 'వాసరం', page: 1 },
+  { n: 4, titleEn: 'Birth Star', parent: 'Panchanga Predictions', marker: 'జన్మ నక్షత్రం', page: 1 },
+  { n: 5, titleEn: 'Thidhi (Lunar Day)', parent: 'Panchanga Predictions', marker: 'తిథి', page: 1 },
+  { n: 6, titleEn: 'Karanam', parent: 'Panchanga Predictions', marker: 'కరణం', page: 1 },
+  { n: 7, titleEn: 'Nithya Yoga', parent: 'Panchanga Predictions', marker: 'నిత్య యోగం', page: 1 },
+  { n: 8, titleEn: 'Personal Data', parent: 'First Page', marker: 'జన్మ వివరములు', page: 1 },
+  { n: 9, titleEn: 'Sunrise, Kalidina', parent: 'First Page', marker: 'కళి దినం', page: 1 },
+  { n: 10, titleEn: 'Star Qualities', parent: 'First Page', marker: 'నక్షత్ర గుణాలు', page: 1 },
+  { n: 11, titleEn: 'Yogi, Karaka, Aruda', parent: 'First Page', marker: 'యోగి', page: 1 },
+  { n: 12, titleEn: 'Sayana Longitudes', parent: 'Basic Calculations', marker: 'సాయన', page: 42 },
+  { n: 13, titleEn: 'Nirayana Longitudes', parent: 'Basic Calculations', marker: 'నిరయన', page: 42 },
+  { n: 14, titleEn: 'Star Lord / Sub Lords', parent: 'Basic Calculations', marker: 'సబ్-లార్డ్', page: 26, blockLevel: true },
+  { n: 15, titleEn: 'Nirayana Longitudes (Summary)', parent: 'Basic Calculations', marker: 'నిరయన', page: 42 },
+  { n: 16, titleEn: 'Rasi and Navamsa Charts', parent: 'Basic Calculations', marker: 'నవాంశ', page: 1 },
+  { n: 17, titleEn: 'SpecialRasiChakra', parent: 'Basic Calculations', marker: 'ప్రత్యేక రాశి', page: 4 },
+  { n: 18, titleEn: 'Bhava Chart', parent: 'Basic Calculations', marker: 'భావ చక్రం', page: 4 },
+  { n: 19, titleEn: 'Bhava Table', parent: 'Basic Calculations', marker: 'భావ పట్టిక', page: 4 },
+  { n: 20, titleEn: 'SudarshanaChakra', parent: 'Basic Calculations', marker: 'సుదర్శన', page: 8 },
+  { n: 21, titleEn: 'Dhumadi Group', parent: 'Upagrahas', marker: 'ధూమాది', page: 43 },
+  { n: 22, titleEn: 'Gulikadi Group', parent: 'Upagrahas', marker: 'గుళికాది', page: 43 },
+  { n: 23, titleEn: 'Upagraha Longitudes', parent: 'Upagrahas', marker: 'ఉపగ్రహ', page: 43 },
+  { n: 24, titleEn: 'Star Lords / Sub Lords (Upagraha)', parent: 'Upagrahas', marker: 'ఉపగ్రహ', page: 43, blockLevel: true },
+  { n: 25, titleEn: 'Upagraha Rasi Chart', parent: 'Upagrahas', marker: 'రాశి చక్రం', page: 43 },
+  { n: 26, titleEn: 'Jaimini Karaka', parent: 'Jaimini System', marker: 'జైమిని కారక', page: 9 },
+  { n: 27, titleEn: 'Jaimini Pada', parent: 'Jaimini System', marker: 'ఆరూఢ', page: 9, blockLevel: true },
+  { n: 28, titleEn: 'Aruda Chakra', parent: 'Jaimini System', marker: 'ఆరూఢ', page: 9 },
+  { n: 29, titleEn: 'Shodasavarga Table', parent: 'Shodasavarga', marker: 'షోడశవర్గ పట్టిక', page: 40 },
+  { n: 30, titleEn: 'Lords Of Shodasavarga', parent: 'Shodasavarga', marker: 'వర్గ లగ్నాధిపతులు', page: 39 },
+  { n: 31, titleEn: 'VargaBheda', parent: 'Shodasavarga', marker: 'వర్గబేద', page: 40 },
+  { n: 32, titleEn: 'Shodasavarga Charts', parent: 'Shodasavarga', marker: 'షోడశవర్గ చక్రాలు', page: 38 },
+  { n: 33, titleEn: 'Rasi / Hora', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 38, blockLevel: true },
+  { n: 34, titleEn: 'Drekkana / Chathurtamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 38, blockLevel: true },
+  { n: 35, titleEn: 'Saptamsa / Navamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 38, blockLevel: true },
+  { n: 36, titleEn: 'Dasamsa / Dwadasamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 38, blockLevel: true },
+  { n: 37, titleEn: 'Shodasamsa / Vimsamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 38, blockLevel: true },
+  { n: 38, titleEn: 'Chathurvimsamsa / Bhamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 39, blockLevel: true },
+  { n: 39, titleEn: 'Trimsamsa / Khavedamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 39, blockLevel: true },
+  { n: 40, titleEn: 'Akshavedamsa / Shashtiamsa', parent: 'Shodasavarga Charts', marker: 'షోడశవర్గ చక్రాలు', page: 39, blockLevel: true },
+  { n: 41, titleEn: 'Prasthara Ashtaka Varga Table', parent: 'Ashtaka Varga', marker: 'ప్రస్థార అష్టకవర్గ', page: 45 },
+  { n: 42, titleEn: 'Ashtaka Varga Table', parent: 'Ashtaka Varga', marker: 'అష్టకవర్గ పట్టిక', page: 8 },
+  { n: 43, titleEn: 'Ashtaka Varga Chart', parent: 'Ashtaka Varga', marker: 'భిన్నాష్టకవర్గం', page: 8 },
+  { n: 44, titleEn: 'Trikona Reduction', parent: 'Ashtaka Varga', marker: 'త్రికోణ', page: 8 },
+  { n: 45, titleEn: 'Ekadipathya Reduction', parent: 'Ashtaka Varga', marker: 'ఏకాదిపత్య', page: 8 },
+  { n: 46, titleEn: 'Summary', parent: 'Dasa Periods', marker: 'మహాదశా', page: 10 },
+  { n: 47, titleEn: 'Dasa / Bhukti', parent: 'Dasa Periods', marker: 'భుక్తి', page: 10 },
+  { n: 48, titleEn: 'Paryanthar Dasa', parent: 'Dasa Periods', marker: 'ప్రత్యంతర', page: 32 },
+  { n: 49, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 50, titleEn: 'Lords of Houses / Positional Analysis', parent: 'Analysis', marker: 'భావాధిపతి', page: 15 },
+  { n: 51, titleEn: 'Planetary Conjunctions', parent: 'Positional Analysis', marker: 'యుతి', page: 15, blockLevel: true },
+  { n: 52, titleEn: 'Planet to Planet Aspects', parent: 'Positional Analysis', marker: 'దృష్టి', page: 15, blockLevel: true },
+  { n: 53, titleEn: 'Planet to House Aspects', parent: 'Positional Analysis', marker: 'దృక్ బలం', page: 41 },
+  { n: 54, titleEn: 'Benefic and Malefic Planets', parent: 'Positional Analysis', marker: 'శుభ', page: 15, blockLevel: true },
+  { n: 55, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 56, titleEn: 'Permanent Friendship Chart', parent: 'Planetary Friendship Charts', marker: 'స్థిర', page: 44 },
+  { n: 57, titleEn: 'Temporary Friendship Chart', parent: 'Planetary Friendship Charts', marker: 'తాత్కాలిక', page: 44 },
+  { n: 58, titleEn: 'Five-fold Friendship Chart', parent: 'Planetary Friendship Charts', marker: 'పంచధా', page: 44 },
+  { n: 59, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 60, titleEn: 'Aspect Strength Chart (Drikbala)', parent: 'Planetary Strengths', marker: 'దృక్ బలం', page: 41 },
+  { n: 61, titleEn: 'Shadbala Table', parent: 'Planetary Strengths', marker: 'షడ్బల', page: 7 },
+  { n: 62, titleEn: 'Shadbala Summary Table', parent: 'Planetary Strengths', marker: 'షడ్బల', page: 7 },
+  { n: 63, titleEn: 'Ishta Phala / Kashta Phala Table', parent: 'Planetary Strengths', marker: 'ఇష్ట', page: 7 },
+  { n: 64, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 65, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 66, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 67, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 68, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 69, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 70, titleEn: 'First House (Self)', parent: 'General Predictions', marker: 'ద్వాదశ భావ', page: 47, blockLevel: true },
+  { n: 71, titleEn: 'Second House (Wealth)', parent: 'General Predictions', marker: 'ధన / కుటుంబ భావం', page: 48, blockLevel: true },
+  { n: 72, titleEn: 'Third House (Siblings)', parent: 'General Predictions', marker: 'సహజ / పరాక్రమ భావం', page: 49, blockLevel: true },
+  { n: 73, titleEn: 'Fourth House (Home)', parent: 'General Predictions', marker: 'సుఖ / మాతృ భావం', page: 50, blockLevel: true },
+  { n: 74, titleEn: 'Fifth House (Children)', parent: 'General Predictions', marker: 'సుత / విద్యా భావం', page: 51, blockLevel: true },
+  { n: 75, titleEn: 'Sixth House (Enemies)', parent: 'General Predictions', marker: 'శత్రు / రోగ భావం', page: 52, blockLevel: true },
+  { n: 76, titleEn: 'Seventh House (Marriage)', parent: 'General Predictions', marker: 'కళత్ర / భాగ్య భావం', page: 53, blockLevel: true },
+  { n: 77, titleEn: 'Eighth House (Longevity)', parent: 'General Predictions', marker: 'ఆయుర్ / మారక భావం', page: 54, blockLevel: true },
+  { n: 78, titleEn: 'Ninth House (Fortune)', parent: 'General Predictions', marker: 'భాగ్య / ధర్మ భావం', page: 55, blockLevel: true },
+  { n: 79, titleEn: 'Tenth House (Profession)', parent: 'General Predictions', marker: 'కర్మ / వృత్తి భావం', page: 56, blockLevel: true },
+  { n: 80, titleEn: 'Eleventh House (Income)', parent: 'General Predictions', marker: 'లాభ భావం', page: 57, blockLevel: true },
+  { n: 81, titleEn: 'Twelfth House (Expenditure)', parent: 'General Predictions', marker: 'వ్యయ భావం', page: 58, blockLevel: true },
+  { n: 82, titleEn: 'Introduction', parent: 'Dasa / Bhukti Predictions', marker: 'భుక్తి ఫలాలు', page: 28 },
+  { n: 83, titleEn: 'Rahu Dasa', parent: 'Dasa / Bhukti Predictions', marker: 'రాహు', page: 29, blockLevel: true },
+  { n: 84, titleEn: 'Rahu Dasa — bhukti window', parent: 'Rahu Dasa', marker: 'రాహు', page: 29, blockLevel: true },
+  { n: 85, titleEn: 'Rahu Dasa — bhukti window', parent: 'Rahu Dasa', marker: 'రాహు', page: 29, blockLevel: true },
+  { n: 86, titleEn: 'Rahu Dasa — bhukti window', parent: 'Rahu Dasa', marker: 'రాహు', page: 29, blockLevel: true },
+  { n: 87, titleEn: 'Rahu Dasa — bhukti window', parent: 'Rahu Dasa', marker: 'రాహు', page: 29, blockLevel: true },
+  { n: 88, titleEn: 'Guru Dasa (Jupiter)', parent: 'Dasa / Bhukti Predictions', marker: 'గురు', page: 29, blockLevel: true },
+  { n: 89, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 29, blockLevel: true },
+  { n: 90, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 29, blockLevel: true },
+  { n: 91, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 92, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 93, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 94, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 95, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 96, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 97, titleEn: 'Guru Dasa — bhukti window', parent: 'Guru Dasa', marker: 'గురు', page: 30, blockLevel: true },
+  { n: 98, titleEn: 'Sani Dasa (Saturn)', parent: 'Dasa / Bhukti Predictions', marker: 'శని', page: 29, blockLevel: true },
+  { n: 99, titleEn: 'Sani Dasa — bhukti window', parent: 'Sani Dasa', marker: 'శని', page: 29, blockLevel: true },
+  { n: 100, titleEn: 'Budha Dasa (Mercury)', parent: 'Dasa / Bhukti Predictions', marker: 'బుధ', page: 28, blockLevel: true },
+  { n: 101, titleEn: 'Ketu Dasa', parent: 'Dasa / Bhukti Predictions', marker: 'కేతు', page: 28, blockLevel: true },
+  { n: 102, titleEn: 'Kuja Dosha', parent: 'Graha Dosha and Remedies', marker: 'కుజ దోష', page: 20 },
+  { n: 103, titleEn: 'Rahu and Ketu Doshas', parent: 'Graha Dosha and Remedies', marker: 'రాహు-కేతు', page: 20 },
+  { n: 104, titleEn: 'Star Remedies', parent: 'Remedies', marker: 'నక్షత్ర', page: 21, blockLevel: true },
+  { n: 105, titleEn: 'Dasa Remedies', parent: 'Remedies', marker: 'దశా', page: 21, blockLevel: true },
+  { n: 106, titleEn: 'Favourable Periods detail', parent: 'Favourable Periods', marker: 'లక్ష్యాల వారీ శుభ కాలాలు', page: 32 },
+  { n: 107, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 108, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 109, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 110, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 111, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+  { n: 112, titleEn: '(శీర్షిక టెక్స్ట్ పొరలో లేదు)', captured: false },
+];
