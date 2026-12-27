@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { GRANTHA_PAGE_COUNT } from '../engine/granthaPageMap.ts';
 import {
   Printer,
   Scale,
@@ -174,10 +175,24 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
     // Switch to the Classical Book view so selected pages are rendered in DOM
     setIsPrintBookMode(true);
 
-    // Wait a short moment for DOM layout to settle
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // పుటలన్నీ DOM లోకి వచ్చేవరకు నిదానంగా ఎదురుచూడు — ఎప్పుడూ 46 పుటలే ఎగుమతి కావాలి.
+    for (let i = 0; i < 40; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const mounted = pdfBookContainerRef.current?.querySelectorAll('.classical-grantha-page').length ?? 0;
+      if (mounted >= GRANTHA_PAGE_COUNT) break;
+    }
 
     if (!pdfBookContainerRef.current) return;
+    const mountedPages = pdfBookContainerRef.current.querySelectorAll('.classical-grantha-page').length;
+    if (mountedPages < GRANTHA_PAGE_COUNT) {
+      setPdfProgress({
+        isExporting: false,
+        currentPage: 0,
+        totalPages: GRANTHA_PAGE_COUNT,
+        statusMessageTe: `పుస్తక పుటలు సిద్ధం కాలేదు (${mountedPages}/${GRANTHA_PAGE_COUNT}). మళ్లీ ప్రయత్నించండి.`,
+      });
+      return;
+    }
     try {
       await exportClassicalJathakaToPdf(
         pdfBookContainerRef.current,
@@ -330,7 +345,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={handleDownloadRealPdfBook}
+              onClick={() => void handleConfirmPdfExport([])}
               disabled={pdfProgress?.isExporting}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A96E] text-[#090C18] text-xs font-bold hover:bg-[#d8b97e] transition-colors cursor-pointer shadow-lg disabled:opacity-60"
             >
@@ -339,7 +354,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              సంపూర్ణ జాతక గ్రంథం — పూర్తి PDF డౌన్‌లోడ్ ({JATHAKAM_PDF_PAGES} పుటలు, A4)
+              పూర్తి గ్రంథం PDF — {JATHAKAM_PDF_PAGES} పుటలు (ఒకే నొక్కుడు)
             </button>
             <button
               onClick={() => setIsPrintSettingsOpen(true)}

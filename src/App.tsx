@@ -1,5 +1,4 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
-import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import { HomeView } from './components/HomeView.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
@@ -326,7 +325,6 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isMobileBirthFormOpen, setIsMobileBirthFormOpen] = useState<boolean>(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [externalPdfTrigger, setExternalPdfTrigger] = useState<number>(0);
   // సులభ పఠనం → పూర్తి గ్రంథం (46 పుటలు) ఒకే నొక్కుడుతో
   const [granthaFullExport, setGranthaFullExport] = useState<number>(0);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
@@ -346,7 +344,7 @@ export default function App() {
   const handleTriggerFullPdfDownload = () => {
     setActiveTab('jathaka_book');
     setIsMobileMenuOpen(false);
-    setExternalPdfTrigger((prev) => prev + 1);
+    setGranthaFullExport((prev) => prev + 1);
   };
 
   useEffect(() => {
@@ -553,9 +551,9 @@ export default function App() {
     },
     {
       id: 'jathaka_book',
-      labelTe: 'సులభ పఠనం (సంక్షిప్త జాతకం)',
-      shortTe: 'సులభ పఠనం',
-      labelEn: 'Simple reading (summary)',
+      labelTe: 'సంపూర్ణ జాతకం (46 పుటల పూర్తి పుస్తకం)',
+      shortTe: 'సంపూర్ణ జాతకం',
+      labelEn: 'Complete horoscope (full book)',
       icon: <BookOpen className="w-5 h-5" />,
     },
     {
@@ -965,7 +963,22 @@ export default function App() {
             onNavigate={(id) => setActiveTab(id as ActiveWorkspaceTab)}
           />
         )}
-        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} onFullBookPdf={() => { setActiveTab('technical_book'); setGranthaFullExport((n) => n + 1); }} />}
+        {activeTab === 'jathaka_book' && (
+          <div className="pt-2">
+            <JathakamBookShell
+              titleTe="సంపూర్ణ జాతక గ్రంథం — పూర్తి పుస్తకం"
+              subtitleTe={`${chart.input.name || 'జాతకుడు'} · ${chart.input.date} ${chart.input.time} · 12 భాగాలు · ${JATHAKAM_SECTION_COUNT} అధ్యాయాలు ఇక్కడే. పైన ‘పూర్తి గ్రంథం PDF’ బటన్ నొక్కితే 46 పుటల పుస్తకం డౌన్‌లోడ్ అవుతుంది.`}
+            >
+              <SampoornaJathakamView
+                chart={chart}
+                selectedPlanetId={selectedPlanetId}
+                onSelectPlanet={(p) => setSelectedPlanetId(p.id)}
+                lang={lang}
+                externalFullExport={granthaFullExport}
+              />
+            </JathakamBookShell>
+          </div>
+        )}
         {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} savedProfiles={savedProfiles} onSave={handleSaveProfile} onDelete={handleDeleteProfile} onLoadProfile={(p) => setBirthInput(p)} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
         {activeTab === 'premium' && (
@@ -2204,7 +2217,7 @@ export default function App() {
             Jyotishyam · {lang === 'te' ? 'మీ వ్యక్తిగత జాతకం' : 'Your personal horoscope'}
           </span>
           <div className="flex flex-wrap items-center gap-4">
-            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'సులభ పఠనం' : 'Simple reading'}</button>
+            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'సంపూర్ణ జాతకం' : 'Complete horoscope'}</button>
             <button onClick={() => setActiveTab('birth_details')}>{lang === 'te' ? 'జన్మ వివరాలు' : 'Birth details'}</button>
           </div>
         </div>
@@ -2231,7 +2244,7 @@ export default function App() {
                 </h2>
                 <p className="mt-1 text-xs text-[#EDE8E0]/55">
                   {lang === 'te'
-                    ? 'సులభ పఠనానికి ‘సులభ పఠనం’ చాలు. పూర్తి 46-పుటల పుస్తకం — సంపూర్ణ జాతక గ్రంథం — ఇక్కడ ఉంది.'
+                    ? 'పూర్తి 46-పుటల పుస్తకం — సంపూర్ణ జాతక గ్రంథం — మొదటి ట్యాబ్‌లో ఉంది.'
                     : 'The complete horoscope is the main reading. Optional research and calculation references are kept here.'}
                 </p>
               </div>
