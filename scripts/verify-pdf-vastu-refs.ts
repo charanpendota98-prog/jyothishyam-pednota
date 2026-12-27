@@ -62,6 +62,7 @@ import { generateAstroVisionMasterReport } from '../src/engine/astroVisionAndTra
 import { generateSiddhantaAdvancedAppendices } from '../src/engine/siddhantaAdvancedAppendices.ts';
 import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChronicleEngine.ts';
 import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument.tsx';
+import { pageNumberOf } from '../src/engine/granthaOrder';
 import { GRANTHA_PAGES, GRANTHA_PAGE_COUNT } from '../src/engine/granthaPageMap.ts';
 import { PremiumConsultationDocument } from '../src/components/PremiumConsultationDocument.tsx';
 import { buildPremiumConsultation } from '../src/premium/consultationEngine.ts';
@@ -270,16 +271,20 @@ GRANTHA_PAGES.forEach((p, i) => {
 });
 check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT && JATHAKAM_PDF_PAGES >= 46, `The book is at least 46 pages (now ${JATHAKAM_PDF_PAGES}) — core + extended tables + 12 bhava expansion pages`);
 // 2026-12: మూల గ్రంథ జాబితా పుటలు (పాత 35, 37) తీసేశాం — అవి అంతర్గతం (గోప్యం).
-check(GRANTHA_PAGES[36].titleEn.includes('At a Glance'), 'Page 37 is the "16 key numbers at a glance" summary');
+const pageByKey = (key: number) => GRANTHA_PAGES.find((p) => p.num === pageNumberOf(key));
+check(
+  !!pageByKey(37)?.titleEn.includes('At a Glance'),
+  `పుట ${pageNumberOf(37)} — “16 ముఖ్య అంకెలు” సారాంశ పుట`
+);
 // కొత్త విస్తృత పుటలు (38–44) — AstroSuite LifeSign పోలిక తర్వాత చేర్చినవి.
-check(GRANTHA_PAGES[37].id === 'grantha-p38' && GRANTHA_PAGES[37].titleEn.includes('Shodasavarga Charts I'), 'Page 38 is Shodasavarga charts I');
-check(GRANTHA_PAGES[39].titleEn.includes('Shodasavarga Table'), 'Page 40 is the Shodasavarga matrix table');
-check(GRANTHA_PAGES[40].titleEn.includes('Drikbala'), 'Page 41 is Drikbala (planetary + bhava)');
-check(GRANTHA_PAGES[41].titleEn.includes('Sayana'), 'Page 42 is Sayana (tropical) longitudes');
-check(GRANTHA_PAGES[42].titleEn.includes('Upagraha'), 'Page 43 is the Upagraha groups page');
-check(GRANTHA_PAGES[43].titleEn.includes('Maitri'), 'Page 44 is the Maitri trio');
-check(GRANTHA_PAGES[44].titleEn.includes('Prasthara Ashtakavarga Table I'), 'Page 45 is Prasthara ashtakavarga I');
-check(GRANTHA_PAGES[45].titleEn.includes('Prasthara Ashtakavarga Table II'), 'Page 46 is Prasthara ashtakavarga II');
+check(!!pageByKey(38)?.titleEn.includes('Shodasavarga Charts I'), `పుట ${pageNumberOf(38)} — షోడశవర్గ చక్రాలు I`);
+check(!!pageByKey(40)?.titleEn.includes('Shodasavarga Table'), `పుట ${pageNumberOf(40)} — షోడశవర్గ పట్టిక`);
+check(!!pageByKey(41)?.titleEn.includes('Drikbala'), `పుట ${pageNumberOf(41)} — దృక్ బలం`);
+check(!!pageByKey(42)?.titleEn.includes('Sayana'), `పుట ${pageNumberOf(42)} — సాయన రేఖాంశాలు`);
+check(!!pageByKey(43)?.titleEn.includes('Upagraha'), `పుట ${pageNumberOf(43)} — ఉపగ్రహ గణాలు`);
+check(!!pageByKey(44)?.titleEn.includes('Maitri'), `పుట ${pageNumberOf(44)} — మైత్రి త్రయం`);
+check(!!pageByKey(45)?.titleEn.includes('Prasthara Ashtakavarga Table I'), `పుట ${pageNumberOf(45)} — ప్రస్థార అష్టకవర్గం I`);
+check(!!pageByKey(46)?.titleEn.includes('Prasthara Ashtakavarga Table II'), `పుట ${pageNumberOf(46)} — ప్రస్థార అష్టకవర్గం II`);
 
 const markup = renderToStaticMarkup(
   React.createElement(ClassicalJathakaPdfDocument, {
@@ -322,8 +327,8 @@ check(!markup.includes('NaN'), 'No NaN leak in the book');
 
 // పఠన మార్గదర్శిని (పుట 35): ప్రతి ప్రశ్నకు నిజమైన పుట సంఖ్య ఉండాలి — '—' ఉండకూడదు.
 {
-  const guideStart = markup.indexOf('id="grantha-p35"');
-  const guideSeg = markup.slice(guideStart, markup.indexOf('id="grantha-p36"', guideStart));
+  const guideStart = markup.indexOf(`id="grantha-p${pageNumberOf(35)}"`);
+  const guideSeg = markup.slice(guideStart, markup.indexOf(`id="grantha-p${pageNumberOf(35) + 1}"`, guideStart));
   check(guideSeg.includes('పఠన మార్గదర్శిని'), 'Page 35 is the reading guide (question → page)');
   check(!guideSeg.includes('>—<'), 'Reading guide: every question resolves to a real page number');
 }
@@ -341,14 +346,18 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
     check(n === i + 1, `Rendered book: section ${i + 1} is grantha-p${n} (DOM order dense)`);
     check(segment.includes(`పుట ${n} / ${JATHAKAM_PDF_PAGES}`), `Rendered book: page ${n} header prints its own number`);
   }
-  // TOC cross-reference: TOC is physically page 2 and points the 19-questions page to page 3.
-  const tocStart = markup.indexOf('id="grantha-p2"');
-  const tocEnd = markup.indexOf('id="grantha-p3"');
-  const tocSeg = markup.slice(tocStart, tocEnd);
-  check(tocSeg.includes('విషయ సూచిక (Table of Contents)'), 'TOC is physically page 2');
-  check(tocSeg.includes('href="#grantha-p3"') && tocSeg.includes('ఒక్క చూపులో సమాధానాలు'), 'TOC lists the 19-questions page with a live anchor to page 3');
-  const q3Seg = markup.slice(tocEnd, markup.indexOf('id="grantha-p4"'));
-  check(q3Seg.includes('ఒక్క చూపులో సమాధానాలు') && q3Seg.includes(`పుట 3 / ${JATHAKAM_PDF_PAGES}`), '19-questions page is physically page 3 and prints 3');
+  // విషయ సూచిక ఎక్కడ? (క్రమం మారినా ఇది తనంతట తాను సరిపోతుంది)
+  const tocNum = pageNumberOf(2);
+  const ansNum = pageNumberOf(3);
+  const tocStart = markup.indexOf(`id="grantha-p${tocNum}"`);
+  const tocSeg = markup.slice(tocStart, markup.indexOf(`id="grantha-p${tocNum + 1}"`));
+  check(tocSeg.includes('విషయ సూచిక (Table of Contents)'), `విషయ సూచిక పుట ${tocNum}లో ఉంది`);
+  check(
+    tocSeg.includes(`href="#grantha-p${ansNum}"`) && tocSeg.includes('ఒక్క చూపులో సమాధానాలు'),
+    `సూచికలో 19-ప్రశ్నల పుట ${ansNum}కు లింక్ ఉంది`
+  );
+  const ansSeg = markup.slice(markup.indexOf(`id="grantha-p${ansNum}"`), markup.indexOf(`id="grantha-p${ansNum + 1}"`));
+  check(ansSeg.includes('ఒక్క చూపులో సమాధానాలు') && ansSeg.includes(`పుట ${ansNum} / ${JATHAKAM_PDF_PAGES}`), `19-ప్రశ్నల పుట ${ansNum} — స్వంత నంబర్ ముద్రిస్తుంది`);
 }
 
 // PIN-TO-PIN: the PDF exporter must NEVER shrink a page to fit — tall pages are
@@ -418,22 +427,25 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 
 // విస్తృత పుటలు (38–44) నిజంగా రెండర్ అయ్యాయా — కంటెంట్ స్థాయిలో తనిఖీ.
 {
-  const seg = (from: string, to?: string) => {
-    const a = markup.indexOf(`id="${from}"`);
-    const b = to ? markup.indexOf(`id="${to}"`) : markup.length;
-    return markup.slice(a, b);
+  /** పుట కీ ఆధారంగా భాగం: seg(38) = ఆ పుట మాత్రమే; seg(38, 40) = 38 నుంచి 40 లోపు. */
+  const startOfKey = (key: number) => markup.indexOf(`id="grantha-p${pageNumberOf(key)}"`);
+  const seg = (fromKey: number, toKey?: number) => {
+    const a = startOfKey(fromKey);
+    if (toKey !== undefined) return markup.slice(a, startOfKey(toKey));
+    const nextId = markup.indexOf('id="grantha-p', a + 10);
+    return markup.slice(a, nextId < 0 ? markup.length : nextId);
   };
-  const varga = seg('grantha-p38', 'grantha-p40');
+  const varga = seg(38, 40);
   check((varga.match(/షోడశాంశ|వింశాంశ|త్రింశాంశ/g) ?? []).length >= 3, 'Page 38 renders the D16/D20/D24/D27/D30 chakra titles');
-  const matrix = seg('grantha-p40', 'grantha-p41');
+  const matrix = seg(40);
   check(matrix.includes('D60') && matrix.includes('D16') && matrix.includes('గ్రహం'), 'Page 40 lists all 16 varga columns for every body');
-  check(seg('grantha-p41', 'grantha-p42').includes('భావ దృక్ బలం'), 'Page 41 contains the bhava drikbala table');
-  check(seg('grantha-p42', 'grantha-p43').includes('సాయన'), 'Page 42 contains the sayana longitude table');
-  const upa = seg('grantha-p43', 'grantha-p44');
+  check(seg(41).includes('భావ దృక్ బలం'), 'Page 41 contains the bhava drikbala table');
+  check(seg(42).includes('సాయన'), 'Page 42 contains the sayana longitude table');
+  const upa = seg(43);
   check(upa.includes('ధూమాది') && upa.includes('గుళికాది'), 'Page 43 splits upagrahas into Dhumadi and Gulikadi groups');
-  const maitri = seg('grantha-p44', 'grantha-p45');
+  const maitri = seg(44);
   check(maitri.includes('పంచధా మైత్రి') && maitri.includes('తాత్కాలిక మైత్రి'), 'Page 44 renders all three friendship tables');
-  const prasthara = seg('grantha-p45');
+  const prasthara = seg(45) + seg(46);
   check(prasthara.includes('సాక్షి') && prasthara.includes('రాశి మొత్తం'), 'Pages 45-46 render the prasthara ashtakavarga grids (contributors x 12 signs)');
   check((prasthara.match(/మొత్తం \d+ బిందువులు/g) ?? []).length === 7, 'Prasthara pages cover all 7 bindu grahas');
 }

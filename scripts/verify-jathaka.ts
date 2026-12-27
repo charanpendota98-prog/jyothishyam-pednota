@@ -1540,7 +1540,7 @@ check(
       const flat = BOOK_HTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
       let cursor = 0;
       for (const pg of GRANTHA_PAGES) {
-        if (pg.num === 2) continue; // విషయ సూచిక పుట — శీర్షిక స్థానంలో జాబితా ఉంటుంది
+        if (pg.titleTe.includes('విషయ సూచిక')) continue; // సూచిక పుట — శీర్షిక స్థానంలో జాబితా ఉంటుంది
         const probe = pg.titleTe.slice(0, 12);
         const at = flat.indexOf(probe, cursor);
         if (at < 0) return false;

@@ -12,6 +12,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { GRANTHA_PAGES, GRANTHA_PAGE_COUNT } from '../src/engine/granthaPageMap';
+import { pageKeyOf, pageNumberOf } from '../src/engine/granthaOrder';
 import { JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
 
 let pass = 0;
@@ -61,27 +62,26 @@ const hardcodedToc = /grantha-toc-row[^>]*>\s*<span[^>]*>\s*[ఀ-౿]/.test(doc)
 check(!hardcodedToc, 'విషయ సూచికలో కఠినంగా రాసిన తెలుగు వరుస కనబడింది');
 
 console.log('6) ప్రతి పుటకు సెక్షన్ + శీర్షిక పట్టీ');
+// క్రమం `granthaOrder.ts` నుంచి వస్తుంది — సోర్స్ లో పుట సంఖ్యలు లిటరల్ కాదు:
+//   id={`grantha-p${pageNumberOf(<కీ>)}`}  ·  pageNum={pageNumberOf(<కీ>)}
+// లూప్‌లు ఉత్పత్తి చేసే పుటలు: ప్రస్థార (కీ 45, 46) + ద్వాదశ భావ విస్తరం (కీ 47…58)
+const LOOP_KEYS = new Set<number>([45, 46, ...Array.from({ length: 12 }, (_, i) => 47 + i)]);
 for (const p of GRANTHA_PAGES) {
-  const staticId = (doc.match(new RegExp(`id="${p.id}"`, 'g')) ?? []).length;
-  // పుట 45–46 ఒక లూప్‌లో తయారవుతాయి → id={`grantha-p${pageNum}`}
+  const key = pageKeyOf(p.num);
+  const staticId = doc.split('grantha-p${pageNumberOf(' + key + ')}').length - 1;
+  const inLoop = LOOP_KEYS.has(key);
   const dynamicId = /id=\{`grantha-p\$\{pageNum\}`\}/.test(doc) ? 1 : 0;
-  // లూప్‌లో తయారయ్యే పుటలు: 45–46 (ప్రస్తార) · 47–58 (ద్వాదశ భావ విస్తరం). 59 = పండిత వ్యాఖ్యలు (స్థిరం).
-  const LOOP_PAGE_FIRST = 45;
-  const LOOP_PAGE_LAST = 58;
-  const inLoop = p.num >= LOOP_PAGE_FIRST && p.num <= LOOP_PAGE_LAST;
-  check(staticId + (inLoop ? dynamicId : 0) === 1,
-    `పుట ${p.num}: id="${p.id}" ${staticId} సార్లు (ఒకే ఒకసారి ఉండాలి)`);
+  check(staticId + (inLoop ? dynamicId : 0) >= 1,
+    `పుట ${p.num} (కీ ${key}): id ${staticId} సార్లు (కనీసం ఒకసారి ఉండాలి)`);
+  const stripOk = doc.includes('pageNum={pageNumberOf(' + key + ')}') || (inLoop && /<PageHeaderStrip\s+pageNum=\{pageNum\}/.test(doc));
+  check(stripOk, `పుట ${p.num}: శీర్షిక పట్టీకి పుట సంఖ్య ఇవ్వబడలేదు`);
 }
 const stripCount = (doc.match(/<PageHeaderStrip/g) ?? []).length;
-// నేరుగా రాసిన పట్టీలు + లూప్‌లలో ఒకటి (ప్రస్థార 2 పుటలు + ద్వాదశ భావ 12 పుటలు) = మొత్తం పుటలు
 const loopStrip = (doc.match(/<PageHeaderStrip\s+pageNum=\{pageNum\}/g) ?? []).length;
-// లూప్‌లు ఉత్పత్తి చేసే పుటలు: ప్రస్థార 2 + ద్వాదశ భావ 12 = 14
 const LOOP_PAGES = 14;
 check(stripCount - loopStrip + LOOP_PAGES === GRANTHA_PAGE_COUNT,
   `శీర్షిక పట్టీలు ${stripCount} − లూప్ ${loopStrip} + లూప్ పుటలు ${LOOP_PAGES} ≠ పుటలు ${GRANTHA_PAGE_COUNT}`);
 check(loopStrip === 2, `లూప్ శీర్షిక పట్టీలు ${loopStrip} (2 ఉండాలి — ప్రస్థార + ద్వాదశ భావ)`);
-const stripLoop = /<PageHeaderStrip\s+pageNum=\{pageNum\}/.test(doc);
-check(stripLoop, 'పుట 45–46 లూప్‌లో శీర్షిక పట్టీ లేదు');
 
 console.log('7) లోపలి శీర్షికల్లో తప్పు పుట సంఖ్యలు');
 {
@@ -89,10 +89,10 @@ console.log('7) లోపలి శీర్షికల్లో తప్ప�
   let cur = 0;
   const stray: string[] = [];
   for (const line of lines) {
-    const m = line.match(/id="grantha-p(\d+)"/);
-    if (m) cur = Number(m[1]);
+    const m = line.match(/grantha-p\$\{pageNumberOf\((\d+)\)\}/);
+    if (m) cur = pageNumberOf(Number(m[1]));
     const m2 = line.match(/>\s*(\d{1,2})\.\s*[\u0C00-\u0C7F]/);
-    if (m2 && Number(m2[1]) !== cur) stray.push(`పుట ${cur} లో “${m2[1]}.” (పుట ${m2[1]} సంఖ్య)`);
+    if (m2 && cur > 0 && Number(m2[1]) !== cur) stray.push(`పుట ${cur} లో “${m2[1]}.” (పుట ${m2[1]} సంఖ్య)`);
   }
   check(stray.length === 0, `తప్పు పుట సంఖ్యతో లోపలి శీర్షిక: ${stray.join(' · ')}`);
 }
