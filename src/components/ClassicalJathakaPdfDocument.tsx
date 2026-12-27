@@ -2469,7 +2469,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         {/* Varsha Pravesha, Muntha & Varsheshwara Summary Box */}
         <div className="mb-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5 text-[10px]">
           <div className="font-bold text-[#7A1818] border-b border-[#8B6914]/40 pb-1 mb-1.5 flex items-center justify-between">
-            <span>31. వర్ష ప్రవేశ ముహూర్తం, ముంథా స్థితి & వర్షేశ్వర (Year Lord) నిర్ణయం</span>
+            <span>వర్ష ప్రవేశ ముహూర్తం, ముంథా స్థితి &amp; వర్షేశ్వర (Year Lord) నిర్ణయం</span>
             <span className="text-[#144D3E]">వయస్సు: {varshaphalaReport.runningYearOfLife}వ వర్షం · స్కోరు: {varshaphalaReport.annualOverallScorePct}%</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-1.5">

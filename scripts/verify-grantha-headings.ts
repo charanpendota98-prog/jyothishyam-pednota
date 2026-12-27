@@ -1,0 +1,89 @@
+/**
+ * verify-grantha-headings.ts — 46 పుటల శీర్షికల ఒప్పందం (heading contract)
+ * --------------------------------------------------------------------------
+ * "ఇచ్చిన PDF లాగానే శీర్షికలు వస్తాయా?" అనే ప్రశ్నకు ఆటోమేటిక్ సమాధానం:
+ *   1. పుట సంఖ్యలు 1…46 ఖాళీ లేకుండా, id = grantha-pN తో సరిపోతున్నాయా
+ *   2. శీర్షికలు 46, పునరావృతం లేకుండా, తెలుగు అక్షరాలతో
+ *   3. PDF బుక్‌మార్క్ శీర్షికలు ASCII మాత్రమే (jsPDF తెలుగు బుక్‌మార్క్ చేయదు)
+ *   4. భాగాలు (Parts) ఖాళీ కాకుండా, వరుసగా
+ *   5. విషయ సూచిక GRANTHA_PAGES నుంచే తయారవుతోందా (రెండో జాబితా లేదు)
+ *   6. ప్రతి పుటకు రెండు గ్రంథరూప శీర్షికలు: TOC లో titleTe + పుటలో PageHeaderStrip
+ * ఏదైనా తప్పితే ఇది ఎర్రగా విఫలమవుతుంది → `npm run verify` ఆగిపోతుంది.
+ */
+import { readFileSync } from 'node:fs';
+import { GRANTHA_PAGES, GRANTHA_PAGE_COUNT } from '../src/engine/granthaPageMap';
+import { JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
+
+let pass = 0;
+const bad: string[] = [];
+const check = (cond: boolean, msg: string, okMsg?: string) => {
+  if (cond) { pass++; if (okMsg) console.log(`  ✓ ${okMsg}`); }
+  else { bad.push(msg); console.log(`  ✗ ${msg}`); }
+};
+
+const TELUGU = /[\u0C00-\u0C7F]/;
+const ASCII_ONLY = /^[\x20-\x7E]+$/;
+
+console.log('1) పుట సంఖ్యలు & id');
+check(GRANTHA_PAGE_COUNT === 46, `పుటలు ${GRANTHA_PAGE_COUNT} (46 ఉండాలి)`);
+const numsOk = GRANTHA_PAGES.every((p, i) => p.num === i + 1);
+check(numsOk, 'పుట సంఖ్యలు 1…46 వరుసగా లేవు');
+const idsOk = GRANTHA_PAGES.every((p) => p.id === `grantha-p${p.num}`);
+check(idsOk, 'id గ్రంథ-పుట సంఖ్యతో సరిపోలడం లేదు (id = grantha-pN ఉండాలి)');
+check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT, `JATHAKAM_PDF_PAGES ${JATHAKAM_PDF_PAGES} ≠ ${GRANTHA_PAGE_COUNT}`);
+
+console.log('2) శీర్షికలు (తెలుగు)');
+const titles = GRANTHA_PAGES.map((p) => p.titleTe.trim());
+check(new Set(titles).size === 46, `శీర్షికలు పునరావృతమయ్యాయి (${new Set(titles).size}/46 ప్రత్యేకం)`);
+const nonTelugu = GRANTHA_PAGES.filter((p) => !TELUGU.test(p.titleTe));
+check(nonTelugu.length === 0, `తెలుగు లేని శీర్షికలు: ${nonTelugu.map((p) => p.num).join(', ')}`);
+const tooLong = GRANTHA_PAGES.filter((p) => p.titleTe.length > 120);
+check(tooLong.length === 0, `చాలా పొడవైన శీర్షికలు (TOC లో తెగే అవకాశం): ${tooLong.map((p) => p.num).join(', ')}`);
+
+console.log('3) PDF బుక్‌మార్క్ శీర్షికలు (ASCII)');
+const nonAscii = GRANTHA_PAGES.filter((p) => !ASCII_ONLY.test(p.titleEn));
+check(nonAscii.length === 0, `బుక్‌మార్క్‌లో తెలుగు/ప్రత్యేక అక్షరాలు: ${nonAscii.map((p) => p.num).join(', ')}`);
+const enNums = GRANTHA_PAGES.filter((p) => !p.titleEn.startsWith(`${p.num}.`));
+check(enNums.length === 0, `బుక్‌మార్క్ శీర్షికకు పుట సంఖ్య ఉపసర్గ లేదు: ${enNums.map((p) => p.num).join(', ')}`);
+
+console.log('4) భాగాలు (Parts)');
+const parts = GRANTHA_PAGES.map((p) => p.partTe.trim());
+check(parts.every((t) => t.length > 0 && TELUGU.test(t)), 'ఖాళీ భాగ శీర్షిక ఉంది');
+const partRuns = parts.filter((t, i) => i === 0 || parts[i - 1] !== t).length;
+check(partRuns === new Set(parts).size, `భాగాలు వరుసగా లేవు (${partRuns} మార్పులు, ${new Set(parts).size} ప్రత్యేక భాగాలు)`);
+
+console.log('5) విషయ సూచిక ఒకే మూలం');
+const doc = readFileSync('src/components/ClassicalJathakaPdfDocument.tsx', 'utf8');
+check(/granthaPartsTe\(\)\.map\(|GRANTHA_PAGES\.map\(/.test(doc), 'విషయ సూచిక GRANTHA_PAGES నుంచి తయారవడం లేదు');
+const hardcodedToc = /grantha-toc-row[^>]*>\s*<span[^>]*>\s*[ఀ-౿]/.test(doc);
+check(!hardcodedToc, 'విషయ సూచికలో కఠినంగా రాసిన తెలుగు వరుస కనబడింది');
+
+console.log('6) ప్రతి పుటకు సెక్షన్ + శీర్షిక పట్టీ');
+for (const p of GRANTHA_PAGES) {
+  const staticId = (doc.match(new RegExp(`id="${p.id}"`, 'g')) ?? []).length;
+  // పుట 45–46 ఒక లూప్‌లో తయారవుతాయి → id={`grantha-p${pageNum}`}
+  const dynamicId = /id=\{`grantha-p\$\{pageNum\}`\}/.test(doc) ? 1 : 0;
+  check(staticId + (p.num >= 45 ? dynamicId : 0) === 1,
+    `పుట ${p.num}: id="${p.id}" ${staticId} సార్లు (ఒకే ఒకసారి ఉండాలి)`);
+}
+const stripCount = (doc.match(/<PageHeaderStrip/g) ?? []).length;
+check(stripCount === 45, `PageHeaderStrip ${stripCount} (45 + పుట 45–46 లూప్ = 46 పుటలు కవర్ అవ్వాలి)`);
+const stripLoop = /<PageHeaderStrip\s+pageNum=\{pageNum\}/.test(doc);
+check(stripLoop, 'పుట 45–46 లూప్‌లో శీర్షిక పట్టీ లేదు');
+
+console.log('7) లోపలి శీర్షికల్లో తప్పు పుట సంఖ్యలు');
+{
+  const lines = doc.split('\n');
+  let cur = 0;
+  const stray: string[] = [];
+  for (const line of lines) {
+    const m = line.match(/id="grantha-p(\d+)"/);
+    if (m) cur = Number(m[1]);
+    const m2 = line.match(/>\s*(\d{1,2})\.\s*[\u0C00-\u0C7F]/);
+    if (m2 && Number(m2[1]) !== cur) stray.push(`పుట ${cur} లో “${m2[1]}.” (పుట ${m2[1]} సంఖ్య)`);
+  }
+  check(stray.length === 0, `తప్పు పుట సంఖ్యతో లోపలి శీర్షిక: ${stray.join(' · ')}`);
+}
+
+console.log(`\n${bad.length === 0 ? '✓' : '✗'} శీర్షికల ఒప్పందం: ${pass} పాస్ · ${bad.length} విఫలం`);
+if (bad.length) { console.log('\nవిఫలాలు:'); bad.forEach((b) => console.log(` • ${b}`)); process.exit(1); }
