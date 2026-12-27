@@ -498,6 +498,14 @@ export const GRANTHA_PAGES: readonly GranthaPageMeta[] = [
     partTe: 'దశమ భాగం · పండితుడి వ్యాఖ్యలు',
     partEn: 'Part X · Pandit Remarks',
   },
+  {
+    num: 60,
+    id: 'grantha-p60',
+    titleTe: 'పంచపక్షి — జన్మ పక్షి నిర్ణయం (నక్షత్రం · పక్షం · ఐదు పక్షుల పట్టిక)',
+    titleEn: '60. Pancha Pakshi - Birth Bird Determination',
+    partTe: 'ఏకాదశ భాగం · పంచపక్షి',
+    partEn: 'Part XI · Pancha Pakshi',
+  },
 ];
 
 export const GRANTHA_PAGE_COUNT = GRANTHA_PAGES.length;

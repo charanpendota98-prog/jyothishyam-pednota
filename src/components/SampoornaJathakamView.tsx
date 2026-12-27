@@ -160,6 +160,25 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   );
   const [panditRemarks, setPanditRemarks] = useState<string>("");
   const [isRemarksOpen, setIsRemarksOpen] = useState<boolean>(false);
+
+  /** పఠన స్థాయి (స్క్రీన్&nbsp;పై పుస్తక పుటలను పెద్దగా చూడటానికి) — PDF ఎగుమతిపై ఎటువంటి ప్రభావం లేదు. */
+  const READER_ZOOMS = [1, 1.25, 1.5, 2] as const;
+  const [readerZoom, setReaderZoom] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('jyotishyam:granthaZoom') ?? '0');
+      return READER_ZOOMS.includes(saved as 1 | 1.25 | 1.5 | 2) ? saved : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const setReaderZoomPersist = (value: number) => {
+    setReaderZoom(value);
+    try {
+      window.localStorage.setItem('jyotishyam:granthaZoom', String(value));
+    } catch {
+      /* నిల్వ సాధ్యం కాకపోయినా ఈ సెషన్‌లో పనిచేస్తుంది */
+    }
+  };
   useEffect(() => {
     try {
       setPanditRemarks(window.localStorage.getItem(remarksStorageKey) ?? "");
@@ -430,7 +449,54 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
         )}
 
-        <div ref={pdfBookContainerRef} className="classical-pdf-preview-wrapper">
+        <div className="no-print mb-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="text-[#C9A96E] font-bold">పఠన స్థాయి:</span>
+          <button
+            onClick={() => {
+              const i = READER_ZOOMS.indexOf(readerZoom as 1 | 1.25 | 1.5 | 2);
+              setReaderZoomPersist(READER_ZOOMS[Math.max(0, i - 1)]);
+            }}
+            className="min-w-[44px] min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/50 bg-[#090C18] text-[#C9A96E] font-bold cursor-pointer disabled:opacity-40"
+            disabled={readerZoom === READER_ZOOMS[0]}
+            aria-label="చిన్నగా చేయి"
+          >
+            A−
+          </button>
+          <span className="font-mono-tabular font-bold text-[#E8E2D0] min-w-[52px] text-center">
+            {Math.round(readerZoom * 100)}%
+          </span>
+          <button
+            onClick={() => {
+              const i = READER_ZOOMS.indexOf(readerZoom as 1 | 1.25 | 1.5 | 2);
+              setReaderZoomPersist(READER_ZOOMS[Math.min(READER_ZOOMS.length - 1, i + 1)]);
+            }}
+            className="min-w-[44px] min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/50 bg-[#090C18] text-[#C9A96E] font-bold cursor-pointer disabled:opacity-40"
+            disabled={readerZoom === READER_ZOOMS[READER_ZOOMS.length - 1]}
+            aria-label="పెద్దగా చేయి"
+          >
+            A+
+          </button>
+          {readerZoom !== 1 && (
+            <button
+              onClick={() => setReaderZoomPersist(1)}
+              className="min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/30 text-[#9AA0B5] cursor-pointer"
+            >
+              సాధారణం (100%)
+            </button>
+          )}
+          <span className="text-[#9AA0B5] hidden sm:inline">
+            · డౌన్‌లోడ్ PDF ఎప్పుడూ 1:1 (A4) · ఇది కేవలం స్క్రీన్‌పై చదవడానికి
+          </span>
+        </div>
+
+        <div
+          ref={pdfBookContainerRef}
+          className="classical-pdf-preview-wrapper"
+          style={{
+            zoom: isPrintBookMode || pdfProgress?.isExporting ? undefined : readerZoom,
+            overflowX: 'auto',
+          }}
+        >
           <ClassicalJathakaPdfDocument
             chart={chart}
             jathakam={jathakam}

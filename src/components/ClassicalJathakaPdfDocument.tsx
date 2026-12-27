@@ -43,6 +43,7 @@ import { computeAntardashaPhalaBook } from '../engine/antardashaPhalaBookEngine.
 import type { AntardashaPhalaBook } from '../engine/antardashaPhalaBookEngine.ts';
 import { computeGrahaSahayaka, AREAS } from '../engine/grahaSahayakaEngine.ts';
 import { computeBhavaGrahaVistara } from '../engine/bhavaGrahaVistaraEngine.ts';
+import { computePanchaPakshi } from '../engine/panchaPakshiEngine.ts';
 import {
   MUHURTA_ACTIVITIES,
   searchFavorableMuhurtas,
@@ -485,6 +486,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const avastha = React.useMemo(() => computeGrahaAvastha(chart), [chart]);
   const samanvaya = React.useMemo(() => computeDashaGocharaSamanvaya(chart), [chart]);
   const shubhaKala = React.useMemo(() => computeShubhaKala(chart), [chart]);
+  const panchaPakshi = React.useMemo(() => computePanchaPakshi(chart), [chart]);
 
   /**
    * లక్ష్యాల వారీ శుభ కాలాలు — ఉద్యోగం · వివాహం · వ్యాపారం · గృహప్రవేశం.
@@ -4326,6 +4328,91 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="mt-2 text-[8.4px] text-[#5C3A21]">
               సంతకం: ______________________
             </div>
+          </div>
+        </div>
+
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
+      {/* ── పుట 60: పంచపక్షి (జన్మ పక్షి నిర్ణయం) ── */}
+      <section
+        id="grantha-p60"
+        className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl"
+      >
+        <PageHeaderStrip pageNum={60} pageTitleTe="పంచపక్షి — జన్మ పక్షి నిర్ణయం (నక్షత్రం · పక్షం)" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఈ పుట ఏమి ఇస్తుంది: </strong>
+          పంచపక్షి శాస్త్రం ప్రకారం ప్రతి మనిషికి జన్మ నక్షత్రం + జన్మ పక్షం ఆధారంగా ఒక పక్షి
+          (గద్ధ · గూబ · కాకి · కోడి · నెమలి) నిర్ణయమవుతుంది. ఈ పుటలో ఈ జాతకుని పక్షి, మరియు
+          ఐదు పక్షుల నక్షత్ర పట్టిక (శుక్ల · కృష్ణ పక్షాలు) ఇస్తున్నాం.
+        </div>
+
+        <div className="border-2 border-[#7A1818] bg-[#FFFDF6] p-2.5 mb-2.5">
+          <div className="text-[11px] font-bold text-[#7A1818] mb-1">
+            జన్మ పక్షి: {panchaPakshi.bird.nameTe} ({panchaPakshi.bird.nameEn}) · {panchaPakshi.pakshaTe}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9px]">
+            <div>నక్షత్రం: <strong>{panchaPakshi.nakshatraNumber}. {panchaPakshi.nakshatraNameTe}</strong></div>
+            <div>పక్షం: <strong>{panchaPakshi.pakshaTe} ({panchaPakshi.pakshaEn})</strong></div>
+            <div>తిథి సంఖ్య: <strong>{panchaPakshi.tithiNumber}</strong> ({panchaPakshi.pakshaTe})</div>
+            <div>భూతం: <strong>{panchaPakshi.bird.elementTe}</strong></div>
+          </div>
+          <p className="text-[9.4px] leading-relaxed mt-1.5 text-justify">
+            <strong className="text-[#7A1818]">స్వభావం: </strong>{panchaPakshi.bird.natureTe}. తమిళ సంప్రదాయంలో
+            పేరు: {panchaPakshi.bird.tamilTe}.
+            అదే నక్షత్రం శుక్లపక్షంలో <strong>{panchaPakshi.shuklaBirdTe}</strong>,
+            కృష్ణపక్షంలో <strong>{panchaPakshi.krishnaBirdTe}</strong> అవుతుంది — ఈ జాతకం
+            <strong> {panchaPakshi.pakshaTe}</strong> కాబట్టి <strong>{panchaPakshi.bird.nameTe}</strong>.
+          </p>
+        </div>
+
+        <div className="text-[9px] font-bold text-[#7A1818] mb-1">ఐదు పక్షుల నక్షత్ర విభజన (పంచపక్షి శాస్త్రం)</div>
+        <table className="w-full border-collapse border border-[#8B6914] text-[8.6px] mb-2.5">
+          <thead>
+            <tr className="bg-[#7A1818] text-white">
+              <th className="border border-[#8B6914] py-0.5 px-1 text-left">పక్షి</th>
+              <th className="border border-[#8B6914] py-0.5 px-1 text-left">భూతం</th>
+              <th className="border border-[#8B6914] py-0.5 px-1 text-left">శుక్లపక్షం — నక్షత్రాలు</th>
+              <th className="border border-[#8B6914] py-0.5 px-1 text-left">కృష్ణపక్షం — నక్షత్రాలు</th>
+            </tr>
+          </thead>
+          <tbody>
+            {panchaPakshi.table.map((row, i) => (
+              <tr
+                key={row.bird.id}
+                className={
+                  row.bird.id === panchaPakshi.bird.id
+                    ? 'bg-[#FBF0D9] font-bold'
+                    : i % 2 === 0
+                      ? 'bg-[#FFFEFA]'
+                      : 'bg-[#F9F4E8]'
+                }
+              >
+                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.bird.nameTe}</td>
+                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.bird.elementTe}</td>
+                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.shuklaRangeTe}</td>
+                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.krishnaRangeTe}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[8.8px] leading-relaxed">
+          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+            <div className="font-bold text-[#7A1818] mb-1">పద్ధతి (ప్రమాణం)</div>
+            <p className="text-justify">{panchaPakshi.methodTe}</p>
+            <p className="text-justify mt-1">
+              పక్ష నిర్ణయం: జన్మ సమయంలో చంద్రుడు సూర్యుని నుంచి 0°–180° దూరంలో ఉంటే శుక్లపక్షం,
+              180°–360° ఉంటే కృష్ణపక్షం. ఇది ఈ జాతక చక్రంలోని స్పష్ట గ్రహ స్థానాల నుంచే లెక్కించబడింది.
+            </p>
+          </div>
+          <div className="border border-[#8B6914] bg-[#FFFDF6] p-2">
+            <div className="font-bold text-[#7A1818] mb-1">జాగ్రత్త (నిజాయితీ)</div>
+            <p className="text-justify">{panchaPakshi.cautionTe}</p>
+            <p className="text-justify mt-1">
+              <strong>ఇంకా చేర్చనిది: </strong>పక్షి యామ క్రియలు (తినడం · నడవడం · పరుగు · నిద్ర · మరణం),
+              రోజు/రాత్రి 5 యామాల సమయ విభజన — ఇవి ప్రత్యేక యామ పట్టికతో తర్వాతి కూర్పులో.
+            </p>
           </div>
         </div>
 
