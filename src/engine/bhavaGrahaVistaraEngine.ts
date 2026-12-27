@@ -661,7 +661,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       remedyTe: present
         ? 'కుజునికి మంగళవారం నిమ్మ/ఎరుపు వస్తు దానం; హనుమత్ ఆరాధన; వివాహానికి ముందు కుజ శాంతి.'
         : 'పరిహారం అవసరం లేదు.',
-      timingTe: present ? dashaPeriodsFor('Mars', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      timingTe: present ? dashaPeriodsFor('Mars', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'బృహత్ పరాశర హోరా · ముహూర్త చింతామణి',
     });
   }
@@ -687,8 +687,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       evidenceTe: `రాహువు ${rH}వ, కేతువు ${kH}వ భావంలో. ${allOneSide ? 'ఏడు గ్రహాలూ రాహు-కేతు మధ్య ఒకే చాపంలో ఉన్నాయి.' : 'కనీసం ఒక గ్రహం రాహు-కేతు చాపం వెలుపల ఉంది — దోషం ఏర్పడదు.'}`,
       bhangaTe: allOneSide ? 'రాహు-కేతు మధ్య గ్రహాలు ఒకే వైపు ఉండటం వల్ల జీవితం ఒకే దిశలో తీవ్రంగా నడుస్తుంది — ఇది దోషమే కాదు, ఏకాగ్రత కూడా.' : 'భంగం అవసరం లేదు.',
       effectTe: allOneSide ? 'ఆలస్యమైన ఆరంభాలు, తర్వాత ఆకస్మిక ఎదుగుదల; ఒక రంగంలో మాత్రమే జీవితం కేంద్రీకరణ.' : 'ప్రభావం లేదు.',
-      remedyTe: allOneSide ? 'నాగ ప్రతిష్ఠ / సర్ప శాంతి; శనివారం నాగుల చిత్ర పూజ.' : '—',
-      timingTe: allOneSide ? dashaPeriodsFor('Rahu', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: allOneSide ? 'నాగ ప్రతిష్ఠ / సర్ప శాంతి; శనివారం నాగుల చిత్ర పూజ.' : 'పరిహారం అవసరం లేదు — దోషం లేదు.',
+      timingTe: allOneSide ? dashaPeriodsFor('Rahu', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'కాళ సర్ప యోగ శాస్త్రం',
     });
   }
@@ -712,8 +712,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       evidenceTe: `చంద్రుని నుంచి 2వ (${h2}) మరియు 12వ (${h12}) భావాల్లో ${rel.length} గ్రహాలు; కేంద్రాల్లో ${kendra.length}.`,
       bhangaTe: present ? 'గురువు/శుక్ర దృష్టి లేదా చంద్రుని కేంద్ర స్థితి ఉంటే భంగం — ఈ కుండలిలో అటువంటి ఆధారం లేదు.' : 'దోషం లేదు.',
       effectTe: present ? 'మానసిక ఒంటరితనం, ఆర్థిక హెచ్చుతగ్గులు; స్వయం కృషి తప్పనిసరి.' : 'ప్రభావం లేదు.',
-      remedyTe: present ? 'సోమవారం శివ ఆరాధన, పాలు/వెండి దానం, చంద్రునికి సంబంధించిన ముత్యం ధారణ (రత్న నిపుణుడి సలహాతో).' : '—',
-      timingTe: present ? dashaPeriodsFor('Moon', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: present ? 'సోమవారం శివ ఆరాధన, పాలు/వెండి దానం, చంద్రునికి సంబంధించిన ముత్యం ధారణ (రత్న నిపుణుడి సలహాతో).' : 'పరిహారం అవసరం లేదు — దోషం లేదు.',
+      timingTe: present ? dashaPeriodsFor('Moon', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'బృహత్ పరాశర హోరా',
     });
   }
@@ -735,8 +735,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       effectTe: active
         ? 'జన్మతః నెమ్మది పెరుగుదల, బాధ్యత భారం ముందుగానే; 30 ఏళ్ల తర్వాత స్థిరత్వం. ఇది గోచార సాడే సాతి కాదు — ఆ కాలం గోచార అధ్యాయంలో విడిగా ఉంది.'
         : 'జన్మ చక్రంలో శని చంద్రునికి 12/1/2 స్థానాల్లో లేడు.',
-      remedyTe: active ? 'శనివారం నువ్వుల నూనె దీపం, శని స్తోత్రం, శ్రమ దానం.' : '—',
-      timingTe: active ? dashaPeriodsFor('Saturn', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: active ? 'శనివారం నువ్వుల నూనె దీపం, శని స్తోత్రం, శ్రమ దానం.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: active ? dashaPeriodsFor('Saturn', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'జన్మ చక్ర గ్రహ స్థితి (గోచారం వేరు)',
     });
   }
@@ -755,8 +755,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       evidenceTe: `సూర్యునికి 8° లోపు: ${combust.length ? combust.map((p) => PLANET_TE[p.id]).join(', ') : 'ఏ గ్రహమూ లేదు'}.`,
       bhangaTe: combust.some((p) => p.isRetrograde) ? 'వక్రీ గ్రహం అస్తంగత దోషాన్ని తగ్గిస్తుంది.' : '—',
       effectTe: combust.length ? 'ఆ గ్రహాల ఫలం ఆత్మ/అధికారం కిందికి వస్తుంది; వ్యక్తిగత ప్రకాశం తగ్గుతుంది.' : 'ప్రభావం లేదు.',
-      remedyTe: combust.length ? 'సూర్య నమస్కారాలు, ఆదిత్య హృదయం; ఆ గ్రహానికి సంబంధించిన దానం.' : '—',
-      timingTe: combust.length ? dashaPeriodsFor('Sun', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: combust.length ? 'సూర్య నమస్కారాలు, ఆదిత్య హృదయం; ఆ గ్రహానికి సంబంధించిన దానం.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: combust.length ? dashaPeriodsFor('Sun', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'బృహత్ పరాశర హోరా (అస్తంగత నిర్ణయం)',
     });
   }
@@ -771,8 +771,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       evidenceTe: `గురువు ${jupiter.house}వ భావం, రాహువు ${rahu.house}వ భావం — ${same ? 'ఒకే భావం' : 'వేర్వేరు'}.`,
       bhangaTe: same ? 'గురువు బలం (షడ్బలం) దోష తీవ్రతను తగ్గిస్తుంది.' : '—',
       effectTe: same ? 'గురు/ధర్మ విషయాల్లో అపార్థాలు, భ్రమ; గురు ఆశీర్వాదం తప్పనిసరి.' : 'ప్రభావం లేదు.',
-      remedyTe: same ? 'గురువారం పసుపు దానం, గురు ఆరాధన; రాహు శాంతి.' : '—',
-      timingTe: same ? dashaPeriodsFor('Jupiter', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: same ? 'గురువారం పసుపు దానం, గురు ఆరాధన; రాహు శాంతి.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: same ? dashaPeriodsFor('Jupiter', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'సంప్రదాయ దోష పరిశీలన',
     });
   }

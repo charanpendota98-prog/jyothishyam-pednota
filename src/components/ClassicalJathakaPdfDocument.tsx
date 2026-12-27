@@ -3656,24 +3656,36 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tr>
           </thead>
           <tbody className="divide-y divide-[#8B6914]/40">
-            {avastha.rows.map((r, idx) => (
+            {avastha.rows.map((r, idx) => {
+              // ఛాయా గ్రహాలకు (రాహు · కేతు) బాలాది/దీప్తాది/జాగ్రదాది అవస్థలు వర్తించవు —
+              // నాలుగు “—” లు ముద్రించడం కంటే ఒకే మాట రాయడం పండితులకు స్పష్టం.
+              const noAvastha = r.baladiTe === '—' || r.jagradadiTe === '—';
+              return (
               <tr key={r.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
                 <td className="py-[3px] px-1 align-top font-bold text-[#7A1818]">{r.nameTe}</td>
                 <td className="py-[3px] px-1 align-top">
                   {r.rasiTe} {r.degreeInSign.toFixed(2)}°
                 </td>
-                <td className="py-[3px] px-1 align-top">{r.baladiTe}</td>
-                <td className="py-[3px] px-1 align-top">{r.deeptadiTe}</td>
-                <td className="py-[3px] px-1 align-top">{r.jagradadiTe}</td>
-                <td className="py-[3px] px-1 align-top">
-                  {r.combustionDeg !== null ? (
-                    <span className="text-[#7A1818] font-semibold">అస్తంగత ({r.combustionDeg.toFixed(1)}°)</span>
-                  ) : r.warResult ? (
-                    <span className="text-[#7A1818] font-semibold">{r.warResult === 'won' ? 'యుద్ధ విజేత' : 'యుద్ధ ఓటమి'}</span>
-                  ) : (
-                    '—'
-                  )}
-                </td>
+                {noAvastha ? (
+                  <td colSpan={4} className="py-[3px] px-1 align-top text-[#5C3A21] italic">
+                    వర్తించదు — ఛాయా గ్రహానికి బాలాది/దీప్తాది/జాగ్రదాది అవస్థలు లేవు; స్థాన బలమే ప్రధానం
+                  </td>
+                ) : (
+                  <>
+                    <td className="py-[3px] px-1 align-top">{r.baladiTe}</td>
+                    <td className="py-[3px] px-1 align-top">{r.deeptadiTe}</td>
+                    <td className="py-[3px] px-1 align-top">{r.jagradadiTe}</td>
+                    <td className="py-[3px] px-1 align-top">
+                      {r.combustionDeg !== null ? (
+                        <span className="text-[#7A1818] font-semibold">అస్తంగత ({r.combustionDeg.toFixed(1)}°)</span>
+                      ) : r.warResult ? (
+                        <span className="text-[#7A1818] font-semibold">{r.warResult === 'won' ? 'యుద్ధ విజేత' : 'యుద్ధ ఓటమి'}</span>
+                      ) : (
+                        'బాధ లేదు'
+                      )}
+                    </td>
+                  </>
+                )}
                 <td className="py-[3px] px-1 align-top">
                   <div className="font-semibold">{r.compactTe}</div>
                   <div className="text-[6.8px] text-[#4A3B2C] leading-snug">
@@ -3685,7 +3697,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
 

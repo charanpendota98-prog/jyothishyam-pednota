@@ -48,7 +48,9 @@
     "verify:shodhana": "tsx scripts/verify-ashtakavarga-shodhana.ts",
     "verify:vision": "tsx scripts/verify-vision-coverage.ts",
     "verify:book-parity": "tsx scripts/verify-book-parity.ts",
-    "verify:ref-headings": "tsx scripts/verify-reference-headings.ts"
+    "verify:ref-headings": "tsx scripts/verify-reference-headings.ts",
+    "verify:grantha-consistency": "tsx scripts/verify-grantha-consistency.ts",
+    "audit:grantha": "tsx scripts/audit-grantha-deep.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
