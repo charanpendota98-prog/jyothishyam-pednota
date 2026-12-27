@@ -327,6 +327,8 @@ export default function App() {
   const [isMobileBirthFormOpen, setIsMobileBirthFormOpen] = useState<boolean>(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [externalPdfTrigger, setExternalPdfTrigger] = useState<number>(0);
+  // సులభ పఠనం → పూర్తి గ్రంథం (46 పుటలు) ఒకే నొక్కుడుతో
+  const [granthaFullExport, setGranthaFullExport] = useState<number>(0);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
   const [isToolDirectoryOpen, setIsToolDirectoryOpen] = useState<boolean>(false);
   const [toolQuery, setToolQuery] = useState('');
@@ -963,7 +965,7 @@ export default function App() {
             onNavigate={(id) => setActiveTab(id as ActiveWorkspaceTab)}
           />
         )}
-        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
+        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} onFullBookPdf={() => { setActiveTab('technical_book'); setGranthaFullExport((n) => n + 1); }} />}
         {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} savedProfiles={savedProfiles} onSave={handleSaveProfile} onDelete={handleDeleteProfile} onLoadProfile={(p) => setBirthInput(p)} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
         {activeTab === 'premium' && (
@@ -1987,6 +1989,7 @@ export default function App() {
                 selectedPlanetId={selectedPlanetId}
                 onSelectPlanet={(p) => setSelectedPlanetId(p.id)}
                 lang={lang}
+                externalFullExport={granthaFullExport}
               />
             </JathakamBookShell>
           </div>

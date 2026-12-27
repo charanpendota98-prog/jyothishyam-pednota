@@ -76,6 +76,8 @@ interface SampoornaJathakamProps {
   selectedPlanetId: string | null;
   onSelectPlanet: (planet: PlanetPosition) => void;
   externalPdfTrigger?: number;
+  /** సులభ పఠనం నుంచి ఒకే నొక్కుడుతో పూర్తి గ్రంథం డౌన్‌లోడ్ (46 పుటలు) */
+  externalFullExport?: number;
 }
 
 const VARGA_TABS: { code: VargaDivision; labelTe: string; subtitleTe: string }[] = [
@@ -97,6 +99,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   selectedPlanetId,
   onSelectPlanet,
   externalPdfTrigger = 0,
+  externalFullExport = 0,
 }) => {
   const jathakam = useMemo(() => generateTeluguSampoornaJathakam(chart), [chart]);
   const provenance = useMemo(() => buildGranthaProvenance(chart), [chart]);
@@ -232,6 +235,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       setIsPrintSettingsOpen(true);
     }
   }, [externalPdfTrigger]);
+
+  // సులభ పఠనం → "పూర్తి గ్రంథం PDF": సెట్టింగ్స్ అడగకుండా నేరుగా 46 పుటలన్నీ ఎగుమతి.
+  useEffect(() => {
+    if (externalFullExport > 0) {
+      void handleConfirmPdfExport([]);
+    }
+  }, [externalFullExport]);
 
   const chapters = JATHAKAM_CHAPTERS;
 
