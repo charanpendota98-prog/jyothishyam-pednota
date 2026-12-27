@@ -9,6 +9,7 @@ import {
   TELUGU_PLANETS,
   TELUGU_RASIS,
 } from './teluguJathakam.ts';
+import { computeShodhana } from './ashtakavargaShodhana.ts';
 import { placeNameTe } from './placeNamesTe.ts';
 import {
   TITHI_NAMES_TE,
@@ -185,18 +186,7 @@ const OWN_SIGNS: Record<string, number[]> = {
   Ketu: [7],
 };
 
-// Parashari Rasi Gunakara (Multipliers for Rasi Pinda)
-const RASI_GUNAKARA = [7, 10, 8, 4, 10, 5, 7, 8, 9, 5, 11, 12];
-// Parashari Graha Gunakara (Multipliers for Graha Pinda)
-const GRAHA_GUNAKARA: Record<string, number> = {
-  Sun: 5,
-  Moon: 5,
-  Mars: 8,
-  Mercury: 5,
-  Jupiter: 10,
-  Venus: 7,
-  Saturn: 5,
-};
+// గుణకారాలు ఇప్పుడు ఒకే చోట: src/engine/ashtakavargaShodhana.ts (RASI_GUNAKARA · GRAHA_GUNAKARA)
 
 const BHAVA_NAMES_TE = [
   '1. తను / లగ్న భావం (దేహం, కీర్తి)',
@@ -706,77 +696,37 @@ export function generateSiddhantaAdvancedAppendices(
   // ==========================================================================
   // 5. BHINNASHTAKAVARGA 7×12 MATRIX + TRIKONA & EKADHIPATYA SHODHANA PINDA
   // ==========================================================================
+  // ఏకాదిపత్యానికి "ఆక్రమితం" అంటే ఆ రాశిలో ఏదైనా గ్రహం (రాహు/కేతు కలుపుకుని) లేదా లగ్నం ఉండటం.
+  const occupiedBySign: boolean[] = Array.from({ length: 12 }, (_, sign) =>
+    chart.planets.some((p) => p.signIndex === sign) || chart.ascendant?.signIndex === sign,
+  );
+
   const ashtakavargaShodhana: AshtakavargaShodhanaRow[] = sevenIds.map((pid) => {
     const raw = chart.ashtakavarga.bhinnashtakavarga[pid] ?? [
       4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
     ];
     const totalRawBindus = raw.reduce((a, b) => a + b, 0);
 
-    // Step 1: Trikona Shodhana (Fire: 0,4,8; Earth: 1,5,9; Air: 2,6,10; Water: 3,7,11)
-    const afterTrikona = [...raw];
-    for (let t = 0; t < 4; t++) {
-      const i1 = t;
-      const i2 = t + 4;
-      const i3 = t + 8;
-      const minVal = Math.min(afterTrikona[i1], afterTrikona[i2], afterTrikona[i3]);
-      afterTrikona[i1] = Math.max(0, afterTrikona[i1] - minVal);
-      afterTrikona[i2] = Math.max(0, afterTrikona[i2] - minVal);
-      afterTrikona[i3] = Math.max(0, afterTrikona[i3] - minVal);
-    }
-
-    // Step 2: Ekadhipatya Shodhana (Dual-lordship pairs: Mars 0&7, Venus 1&6, Mercury 2&5, Jupiter 8&11, Saturn 9&10)
-    const afterEkadhipatya = [...afterTrikona];
-    const dualPairs: [number, number][] = [
-      [0, 7],
-      [1, 6],
-      [2, 5],
-      [8, 11],
-      [9, 10],
-    ];
-    dualPairs.forEach(([sA, sB]) => {
-      const occA = chart.planets.some((p) => p.signIndex === sA);
-      const occB = chart.planets.some((p) => p.signIndex === sB);
-      if (!occA && !occB) {
-        const minAB = Math.min(afterEkadhipatya[sA], afterEkadhipatya[sB]);
-        afterEkadhipatya[sA] = Math.max(0, afterEkadhipatya[sA] - minAB);
-        afterEkadhipatya[sB] = Math.max(0, afterEkadhipatya[sB] - minAB);
-      }
-    });
-
-    // Step 3: Rasi Pinda & Graha Pinda -> Shodhya Pinda
-    let rasiPinda = 0;
-    for (let s = 0; s < 12; s++) {
-      rasiPinda += afterEkadhipatya[s] * RASI_GUNAKARA[s];
-    }
-    if (rasiPinda === 0) {
-      // Fallback if all triads were equal
-      rasiPinda = raw.reduce((acc, v, s) => acc + Math.max(1, v - 3) * RASI_GUNAKARA[s], 0);
-    }
-
-    let grahaPinda = 0;
-    sevenIds.forEach((otherPid) => {
-      const otherPl = chart.planets.find((p) => p.id === otherPid);
-      if (otherPl) {
-        const binduAtPlanet = Math.max(1, afterEkadhipatya[otherPl.signIndex] || 1);
-        grahaPinda += binduAtPlanet * (GRAHA_GUNAKARA[otherPid] ?? 5);
-      }
-    });
-
-    const shodhyaPinda = rasiPinda + grahaPinda;
+    // త్రికోణ → ఏకాదిపత్య శోధన → రాశి/గ్రహ/శోధ్య పిండం (BPHS 67–69).
+    // నియమాలు, ఉదాహరణలు: src/engine/ashtakavargaShodhana.ts
+    const result = computeShodhana(raw, occupiedBySign, chart.planets);
+    const rasiPinda = result.rasiPinda;
+    const grahaPinda = result.grahaPinda;
+    const shodhyaPinda = result.shodhyaPinda;
     const sadhanaVerdictTe =
       shodhyaPinda >= 140
-        ? 'ఉత్కృష్ట శోధ్య పిండ బలం — గోచారంలో మరియు దశలో విశేష ఫలసిద్ధి.'
+        ? 'ఉత్కృష్ట శోధ్య పిండ బలం — గోచారంలో మరియు దశలో విశేష ఫలసిద్ధి (సూచనాత్మకం).'
         : shodhyaPinda >= 95
-          ? 'శుభ శోధ్య పిండం — స్థిరమైన కర్మ ఫలితాలు & పురోగతి.'
-          : 'మిశ్రమ శోధ్య పిండం — గోచార గురు/శని అనుకూలతతో ఫలితాలు.';
+          ? 'శుభ శోధ్య పిండం — స్థిరమైన కర్మ ఫలితాలు & పురోగతి (సూచనాత్మకం).'
+          : 'మిశ్రమ శోధ్య పిండం — గోచార గురు/శని అనుకూలతతో ఫలితాలు (సూచనాత్మకం).';
 
     return {
       planetId: pid,
       planetNameTe: TELUGU_PLANETS[pid]?.nameTe ?? pid,
       bavBySign: raw,
       totalRawBindus,
-      afterTrikonaShodhana: afterTrikona,
-      afterEkadhipatyaShodhana: afterEkadhipatya,
+      afterTrikonaShodhana: result.afterTrikona,
+      afterEkadhipatyaShodhana: result.afterEkadhipatya,
       rasiPinda,
       grahaPinda,
       shodhyaPinda,

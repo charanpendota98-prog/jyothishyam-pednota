@@ -45,7 +45,7 @@
 | 38 | Ashtaka Varga Table | పుట 8 | ✅ |
 | 39 | Ashtaka Varga Chart | పుట 8 | ✅ |
 | 40 | Trikona Reduction | పుట 8 (శోధ్య పిండ) | ✅ |
-| 41 | Ekadipathya Reduction | — | ❌ |
+| 41 | Ekadipathya Reduction | పుట 7 (BPHS 68 నియమాలతో, 2026-12-22 నుంచి) | ✅ |
 | 42 | Dasa Periods Summary | పుట 10 (81 మాతృక) | ✅ |
 | 43 | Dasa / Bhukti | పుట 10 | ✅ |
 | 44 | Paryanthar Dasa (ప్రత్యంతర) | పుట 32 | ✅ |

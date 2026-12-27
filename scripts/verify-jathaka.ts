@@ -1833,14 +1833,15 @@ check(
   );
 }
 
-// ---- PDF ఎగుమతి: ముద్రణ నాణ్యత (300 DPI), పూర్తి పుటలు, సరైన బుక్‌మార్క్‌లు ----
+// ---- PDF ఎగుమతి: ముద్రణ నాణ్యత (రిఫరెన్స్ PDF తో సమానం ≈ 200 DPI), పూర్తి పుటలు, సరైన బుక్‌మార్క్‌లు ----
 {
   const expSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf8');
   const modalSrc = readFileSync('src/components/PrintSettingsModal.tsx', 'utf8');
 
   check(
-    'PDF ముద్రణ రిజల్యూషన్ ≥ 300 DPI (A4 లో 198mm వెడల్పుకు 2400+ px)',
-    renderDpi(PRINT_RENDER_SCALE) >= 300,
+    // reference PDF: A4 పుట 1654×2339 px ⇒ ≈ 200 DPI. అంతే సరిపోతుంది; ఎక్కువ DPI = ఫైల్ పరిమాణం మాత్రమే పెరుగుతుంది.
+    'PDF ముద్రణ రిజల్యూషన్ ≥ 195 DPI (రిఫరెన్స్ PDF తో సమానం ≈ 200 DPI)',
+    renderDpi(PRINT_RENDER_SCALE) >= 195,
     `${renderDpi(PRINT_RENDER_SCALE)} DPI · scale ${PRINT_RENDER_SCALE}`
   );
   check(
