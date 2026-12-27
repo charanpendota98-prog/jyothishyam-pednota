@@ -4649,6 +4649,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         </div>
 
+        {/* ── గ్రంథాంత నిజాయితీ ప్రకటన (ప్రతి ముద్రణలోనూ ఉండాలి; పుట సంఖ్య పెరగకూడదు) ── */}
+        <div className="mt-2 border-t-2 border-double border-[#7A1818] pt-1 text-center text-[8.2px] leading-snug text-[#5C3A21]">
+          <strong className="text-[#7A1818]">నిజాయితీ ప్రకటన: </strong>
+          ఇది సాంప్రదాయ జ్యోతిష్య పరిశీలన — శాస్త్రీయంగా నిరూపిత భవిష్యవాణి కాదు, ఫలితాలకు హామీ లేదు.
+          వైద్య, న్యాయ, ఆర్థిక నిర్ణయాలకు నిపుణుల సలహా తప్పనిసరి; జాతకం మార్గదర్శనం మాత్రమే.
+        </div>
+
         <ReferrerBrandFooter referrer={referrer} />
       </section>
     </div>

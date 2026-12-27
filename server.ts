@@ -2,6 +2,7 @@
 import 'dotenv/config';
 import { reviewSafetyText } from './src/agents/careSkills.ts';
 import express from 'express';
+import compression from 'compression';
 import type { NextFunction, Request, Response } from 'express';
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -168,6 +169,23 @@ export const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(securityHeaders);
+/**
+ * gzip/brotli-ish text compression. The Telugu book JS bundle is ~1.5 MB raw but
+ * ~410 kB gzipped — on 3G/4G in India that is the difference between 1 s and 4 s.
+ * JSON API responses benefit too. Already-compressed types (woff2, jpg, png) are
+ * skipped by the library's default filter.
+ */
+app.use(
+  compression({
+    threshold: 1024,
+    // SSE/streaming endpoints must not be buffered.
+    filter: (req, res) => {
+      const type = String(res.getHeader('Content-Type') ?? '');
+      if (type.includes('text/event-stream')) return false;
+      return compression.filter(req, res);
+    },
+  })
+);
 
 /**
  * ప్రైవేట్ యాక్సెస్ గేట్ (ఐచ్ఛికం) — `JYOTHISHYA_AUTH="user:password"` ఇచ్చినప్పుడు
@@ -1407,9 +1425,26 @@ export async function startServer() {
       );
       process.exit(1);
     }
-    app.use(express.static(distPath));
+    // Vite emits content-hashed filenames → safe to cache for a year, immutable.
+    // Everything else (index.html, manifest, icons) must revalidate so a deploy
+    // is visible immediately.
+    app.use(
+      express.static(distPath, {
+        index: false,
+        etag: true,
+        lastModified: true,
+        setHeaders: (res, filePath) => {
+          if (/[\\/]assets[\\/]/.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          }
+        },
+      })
+    );
     // SPA fallback for page routes; /api and /v1 already answered 404 above.
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
