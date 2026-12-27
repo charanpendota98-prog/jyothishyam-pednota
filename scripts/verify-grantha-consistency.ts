@@ -17,6 +17,7 @@ import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChron
 import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
 import { GRANTHA_PAGES, pageNumOf } from '../src/engine/granthaPageMap';
 import { TELUGU_RASIS } from '../src/engine/rasiNames';
+import { toDisplayDate } from '../src/engine/dateFormat';
 
 const CASES: Array<{ label: string; input: BirthInput }> = [
   { label: 'చరణ్ · సిద్దిపేట 09:10', input: { name: 'Charan', date: '1998-08-06', time: '09:10:00', city: 'సిద్దిపేట', country: 'India', lat: 18.1019, lng: 78.8521, timezone: 'Asia/Kolkata', tzOffsetHours: 5.5, ayanamsa: 'lahiri', houseSystem: 'whole_sign' } },
@@ -116,8 +117,10 @@ for (const { label, input } of CASES) {
   if (dashaLordsMissing === 0) ok();
   else bad(label, `దశాధిపతుల పేర్లు పుస్తకంలో లేవు: ${dashaLordsMissing}`);
 
-  // 6) ప్రతి దశకు తేదీ పుస్తకంలో నిజంగా ముద్రితం
-  const missingDasaDates = chain.flatMap((c) => [c.startDate, c.endDate]).filter((d) => !all.includes(d));
+  // 6) ప్రతి దశకు తేదీ పుస్తకంలో నిజంగా ముద్రితం — ఇప్పుడు రోజు-నెల-సంవత్సరం రూపంలో
+  const missingDasaDates = chain
+    .flatMap((c) => [c.startDate, c.endDate])
+    .filter((d) => !all.includes(toDisplayDate(d)));
   if (missingDasaDates.length === 0) ok();
   else bad(label, `ముద్రితం కాని దశా తేదీలు: ${[...new Set(missingDasaDates)].slice(0, 4).join(', ')}`);
 

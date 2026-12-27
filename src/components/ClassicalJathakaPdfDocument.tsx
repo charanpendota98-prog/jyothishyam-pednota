@@ -24,6 +24,7 @@ import {
 import { maskSourceNamesTe } from '../engine/sourceDisclosure.ts';
 import { pageNumberOf } from '../engine/granthaOrder.ts';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
+import { formatDatesTe, toDisplayDate } from '../engine/dateFormat.ts';
 import { computeYogaVichara } from '../engine/yogaVicharaEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
 import {
@@ -517,7 +518,9 @@ const BhuktiPhalaPage: React.FC<{
  * JSX చెట్టులో string పిల్లలు మాత్రమే మారుతాయి — className/అంకెలు మారవు.
  */
 function maskDeep(node: React.ReactNode): React.ReactNode {
-  if (typeof node === 'string') return maskSourceNamesTe(node);
+  // పుస్తకంలో ప్రతి స్ట్రింగ్ ఇక్కడి నుంచే వెళ్తుంది → తేదీలు మొత్తం DD-MM-YYYY రూపంలో
+  // ముద్రితమవుతాయి (లోపల లెక్కలకు ISO రూపమే ఉంటుంది).
+  if (typeof node === 'string') return formatDatesTe(maskSourceNamesTe(node));
   if (Array.isArray(node)) {
     // ముసుగు వేసిన తర్వాత కొత్త array అవుతుంది — React కీ హెచ్చరిక రాకుండా కీ ఇస్తాం.
     return node.map((child, i) => {
@@ -558,7 +561,7 @@ function maskDeep(node: React.ReactNode): React.ReactNode {
  * ఉదా. `rows={[{ noteTe: 'మూలం: …' }]}` — ఇది children కాదు, prop; అందుకే విడిగా.
  */
 function maskValueDeep(value: unknown, depth = 0): unknown {
-  if (typeof value === 'string') return maskSourceNamesTe(value);
+  if (typeof value === 'string') return formatDatesTe(maskSourceNamesTe(value));
   if (depth > 6 || value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) {
     let changed = false;
@@ -785,7 +788,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <span className="grantha-headline-chapter">{pageTitleTe}</span>
       </div>
       <div className="grantha-runmeta">
-        జాతకులు: <strong>{chart.input.name}</strong> ({chart.input.date} · {chart.input.time})
+        జాతకులు: <strong>{chart.input.name}</strong> ({toDisplayDate(chart.input.date)} · {chart.input.time})
         <span className="grantha-runmeta-sep">|</span>
         <span className="grantha-folio">పుట {pageNum} / {TOTAL_PAGES}</span>
       </div>
