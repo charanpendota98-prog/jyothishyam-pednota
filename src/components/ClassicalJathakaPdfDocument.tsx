@@ -123,21 +123,39 @@ const GRAHA_NAME_TE: Record<string, string> = {
   Ketu: 'కేతువు',
 };
 
+/**
+ * ప్రతి పుట అడుగున **ఒకే లైను** బ్రాండ్ ముద్ర:
+ * [ఫోటో] పేరు · హోదా · ఊరు · ఫోన్ — ఎడమవైపు గ్రంథం పేరు.
+ * పేరు పొడవుగా ఉన్నా లేఅవుట్ చెడకూడదు (ellipsis + title). పండిట్ లేకపోతే యాప్ లైను.
+ */
 const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ referrer }) => {
-  if (!referrer) return null;
+  if (!referrer) {
+    return (
+      <div
+        className="referrer-brand-footer mt-2 pt-1 border-t border-[#8B6914]/50 flex items-center justify-center gap-2 text-[8.4px] text-[#5C3A21]"
+        data-app-footer="1"
+      >
+        <span className="font-semibold tracking-wide">జ్యోతిష్యం · దృగ్గణిత తెలుగు జాతక గ్రంథం</span>
+        <span className="opacity-70">శుభం భవతు</span>
+      </div>
+    );
+  }
   return (
     <div
       className="referrer-brand-footer mt-2 pt-1 border-t border-[#8B6914]/50 flex items-center justify-center gap-1.5 text-[8.6px] text-[#5C3A21]"
       data-referrer-footer="1"
+      title={referrerFooterLine(referrer)}
     >
       {referrer.photoDataUrl ? (
         <img
           src={referrer.photoDataUrl}
           alt={referrer.name}
-          className="w-[14px] h-[14px] rounded-full object-cover border border-[#8B6914]"
+          className="w-[15px] h-[15px] rounded-full object-cover border border-[#8B6914] shrink-0"
         />
       ) : null}
-      <span className="font-semibold">{referrerFooterLine(referrer)}</span>
+      <span className="font-semibold whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+        {referrerFooterLine(referrer)}
+      </span>
     </div>
   );
 };
@@ -155,15 +173,23 @@ const ReferrerIntroBlock: React.FC<{ referrer?: ReferrerBrand | null }> = ({ ref
           <img
             src={referrer.photoDataUrl}
             alt={referrer.name}
-            className="w-[104px] h-[104px] object-cover border-2 border-double border-[#8B6914] shadow-md shrink-0"
+            className="w-[112px] h-[112px] object-cover border-2 border-double border-[#8B6914] shadow-md shrink-0"
           />
-        ) : null}
+        ) : (
+          <div className="w-[112px] h-[112px] border-2 border-dashed border-[#8B6914]/60 shrink-0 flex items-center justify-center text-[9px] text-[#8B6914] text-center leading-tight">
+            ఫోటో<br />జోడించండి
+          </div>
+        )}
         <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-bold text-[#7A1818] leading-tight">
+          <div className="text-[14px] font-bold text-[#7A1818] leading-tight">
             {referrer.titleTe ? `${referrer.titleTe} ` : ''}{referrer.name}
           </div>
-          <div className="text-[10px] text-[#4A3B2C] font-semibold mt-0.5">
-            ఫోన్: {referrer.phone}{referrer.placeTe ? ` · ${referrer.placeTe}` : ''}
+          {referrer.placeTe ? (
+            <div className="text-[9.6px] text-[#4A3B2C] mt-0.5">📍 {referrer.placeTe}</div>
+          ) : null}
+          <div className="mt-1 inline-flex items-center gap-1.5 border border-[#7A1818]/40 bg-[#FFFDF6] px-2 py-[3px]">
+            <span className="text-[9px] text-[#7A1818] font-semibold">సంప్రదింపు ఫోన్</span>
+            <span className="text-[11px] font-bold text-[#181412] tracking-wide">{referrer.phone}</span>
           </div>
           {referrer.storyTe ? (
             <p className="text-[9.4px] text-[#181412] leading-relaxed text-justify mt-1.5 whitespace-pre-line">
@@ -4585,6 +4611,33 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="mt-2 text-[8.4px] text-[#5C3A21]">
               సంతకం: ______________________
             </div>
+          </div>
+        </div>
+
+        {/* పండితుడి ముద్ర & సంతకం — ఫోటో · పేరు · ఫోన్ · తేదీ (ఒకే బ్లాక్) */}
+        <div className="mt-2 border-2 border-[#7A1818] bg-[#FFFDF6] p-2 flex items-end justify-between gap-2" data-pandit-signature="1">
+          <div className="flex items-center gap-2 min-w-0">
+            {referrer?.photoDataUrl ? (
+              <img
+                src={referrer.photoDataUrl}
+                alt={referrer?.name ?? 'పండితుడు'}
+                className="w-[34px] h-[34px] rounded-full object-cover border border-[#8B6914] shrink-0"
+              />
+            ) : (
+              <div className="w-[34px] h-[34px] rounded-full border border-dashed border-[#8B6914]/70 shrink-0" />
+            )}
+            <div className="min-w-0 text-[8.6px] leading-tight text-[#4A3B2C]">
+              <div className="font-bold text-[#7A1818] truncate">
+                {referrer ? `${referrer.titleTe ? `${referrer.titleTe} ` : ''}${referrer.name}` : 'పండితుడి పేరు'}
+              </div>
+              <div className="truncate">
+                {referrer ? `ఫోన్: ${referrer.phone}${referrer.placeTe ? ` · ${referrer.placeTe}` : ''}` : 'ఫోన్: ______________'}
+              </div>
+            </div>
+          </div>
+          <div className="text-[8.4px] text-[#5C3A21] text-right shrink-0">
+            <div className="mb-3">సంతకం / ముద్ర</div>
+            <div>తేదీ: ______-______-__________</div>
           </div>
         </div>
 

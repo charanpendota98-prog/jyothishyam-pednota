@@ -954,8 +954,16 @@ export default function App() {
       </div>
       )}
 
+      {/* కీబోర్డ్/స్క్రీన్ రీడర్ వాడేవారికి — నేరుగా ప్రధాన భాగానికి దూకే లింక్ */}
+      <a
+        href="#main-workspace"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[#C9A96E] focus:text-[#05060E] focus:font-bold focus:text-sm"
+      >
+        ప్రధాన విషయానికి దూకండి
+      </a>
+
       {/* Main Workspace Container */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+      <main id="main-workspace" tabIndex={-1} className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
         <WorkspaceBoundary>
         <Suspense fallback={<ViewLoadingFallback />}>
         {activeTab === 'home' && (
