@@ -1859,7 +1859,7 @@ check(
     'quality 0.96 · SLOW'
   );
   check(
-    'PDF ఎగుమతి — తెరపైనే A4 ముద్రణ కొలతలు (194mm + pt ఫాంట్లు), లేకపోతే అచ్చులో పాఠ్యం 5.8pt కి పడిపోతుంది',
+    'PDF ఎగుమతి — తెరపైనే A4 ముద్రణ కొలతలు (194mm + pt ఫాంట్లు, 9–10pt శరీరం)',
     (() => {
       const css = readFileSync('src/index.css', 'utf8');
       const block = css.slice(css.indexOf('.pdf-a4-export .classical-grantha-page'));
@@ -1867,7 +1867,7 @@ check(
         expSrc.includes('A4_EXPORT_CLASS') &&
         expSrc.includes("pageEl.style.width = '194mm'") &&
         /width:\s*194mm/.test(block) &&
-        /font-size:\s*7\.9pt/.test(block)
+        /font-size:\s*(9|9\.[0-9]|10|10\.[0-9])pt/.test(block)
       );
     })(),
     'pdf-a4-export మోడ్'
