@@ -77,7 +77,7 @@ interface SampoornaJathakamProps {
   selectedPlanetId: string | null;
   onSelectPlanet: (planet: PlanetPosition) => void;
   externalPdfTrigger?: number;
-  /** సులభ పఠనం నుంచి ఒకే నొక్కుడుతో పూర్తి గ్రంథం డౌన్‌లోడ్ (46 పుటలు) */
+  /** సులభ పఠనం నుంచి ఒకే నొక్కుడుతో పూర్తి గ్రంథం డౌన్‌లోడ్ (పుటల సంఖ్య JATHAKAM_PDF_PAGES నుంచే) */
   externalFullExport?: number;
 }
 

@@ -160,5 +160,29 @@ for (const { label, input } of CASES) {
   void byId;
 }
 
+// 12) మూలంలోని కఠిన-కోడెడ్ పుట సంఖ్యలు (ఉదా. పాత “46 పుటలు”) తిరిగి రాకూడదు
+{
+  const fsMod = await import('node:fs');
+  const path = await import('node:path');
+  const walk = (dir: string): string[] =>
+    fsMod.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) return walk(f);
+      return /\.(ts|tsx)$/.test(e.name) ? [f] : [];
+    });
+  const offenders: string[] = [];
+  for (const file of walk('src')) {
+    const lines = fsMod.readFileSync(file, 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // వ్యాఖ్యలు మినహా
+      for (const m of line.matchAll(/(\d{2,3})\s*(పుటలు|pages)/g)) {
+        if (Number(m[1]) !== JATHAKAM_PDF_PAGES) offenders.push(`${path.basename(file)}:${i + 1} “${m[0]}”`);
+      }
+    });
+  }
+  if (offenders.length === 0) ok();
+  else bad('అన్ని జాతకాలు', `కఠిన-కోడెడ్ పుట సంఖ్యలు: ${offenders.slice(0, 5).join(' · ')}`);
+}
+
 console.log(`\n${fail === 0 ? '✓' : '✗'} గ్రంథ అంతర్-స్థిరత: ${pass} పాస్ · ${fail} విఫలం (${CASES.length} జాతకాలు)`);
 if (fail > 0) process.exit(1);

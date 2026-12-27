@@ -326,9 +326,9 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isMobileBirthFormOpen, setIsMobileBirthFormOpen] = useState<boolean>(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  // సులభ పఠనం → పూర్తి గ్రంథం (46 పుటలు) ఒకే నొక్కుడుతో
+  // సులభ పఠనం → పూర్తి గ్రంథం (పుటల సంఖ్య JATHAKAM_PDF_PAGES నుంచే) ఒకే నొక్కుడుతో
   const [granthaFullExport, setGranthaFullExport] = useState<number>(0);
-  // డీప్-లింక్: `?pdf=1` తెరిచినప్పుడు నేరుగా సంపూర్ణ జాతకం తెరిచి, 46 పుటల PDF ఎగుమతి మొదలుపెడుతుంది
+  // డీప్-లింక్: `?pdf=1` తెరిచినప్పుడు నేరుగా సంపూర్ణ జాతకం తెరిచి, పూర్తి గ్రంథ PDF ఎగుమతి మొదలుపెడుతుంది
   // (పంచుకోగల లింక్ + ఆటోమేటిక్ తనిఖీ కోసం; సాధారణ వినియోగంలో ఏమీ మారదు).
   const autoPdfStarted = useRef(false);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);

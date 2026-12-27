@@ -554,7 +554,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       {
         headingTe: '3. బలం (షడ్బలం)',
         bodyTe: row
-          ? `మొత్తం ${row.totalVirupas.toFixed(2)} విరూపాలు (${row.totalRupas.toFixed(2)} రూపాలు; అవసరం ${(row.requiredVirupas / 60).toFixed(2)} రూపాలు) — నిష్పత్తి ${row.ratioPercent.toFixed(1)}%, ర్యాంక్ ${rank}/7. బలమైన అంశం ${strongest.name} ${strongest.v.toFixed(2)}, బలహీన అంశం ${weakest.name} ${weakest.v.toFixed(2)}. ఇష్ట ఫలం ${ishta.toFixed(1)}, కష్ట ఫలం ${kashta.toFixed(1)}${id === 'Sun' || id === 'Moon' ? ' (వీరికి చేష్టా బలం 0 కాబట్టి ఇష్ట-కష్ట సూత్రం సున్నా వైపు ఉంటుంది — ఫలం కాల/పక్ష బలాల నుంచే తీర్చాలి)' : ''}.`
+          ? `మొత్తం ${row.totalVirupas.toFixed(2)} విరూపాలు (${row.totalRupas.toFixed(2)} రూపాలు; అవసరం ${(row.requiredVirupas / 60).toFixed(2)} రూపాలు) — అవసర బల నిష్పత్తి ${row.ratioPercent.toFixed(1)}%, ర్యాంక్ ${rank}/7. బలమైన అంశం ${strongest.name} ${strongest.v.toFixed(2)}, బలహీన అంశం ${weakest.name} ${weakest.v.toFixed(2)}. ఇష్ట ఫలం ${ishta.toFixed(1)}, కష్ట ఫలం ${kashta.toFixed(1)}${id === 'Sun' || id === 'Moon' ? ' (వీరికి చేష్టా బలం 0 కాబట్టి ఇష్ట-కష్ట సూత్రం సున్నా వైపు ఉంటుంది — ఫలం కాల/పక్ష బలాల నుంచే తీర్చాలి)' : ''}.`
           : 'ఛాయా గ్రహం — షడ్బలం లెక్కించబడదు; దాని ఫలం రాహు/కేతు స్థానం, దృష్టి, దశా ద్వారా మాత్రమే తీర్చబడుతుంది.',
       },
       {
@@ -804,8 +804,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     doshas,
     lagnaTe: TELUGU_RASIS[lagnaSign].nameTe,
     lagnaTypeTe: TELUGU_RASIS[lagnaSign].swabhavamTe,
-    strongBhavaTe: `${strongBhava?.house}వ భావం — ${strongBhava?.titleTe} (${strongBhava?.scorePct}%, SAV ${strongBhava?.sav})`,
-    weakBhavaTe: `${weakBhava?.house}వ భావం — ${weakBhava?.titleTe} (${weakBhava?.scorePct}%, SAV ${weakBhava?.sav})`,
+    strongBhavaTe: `${strongBhava?.house}వ భావం — ${strongBhava?.titleTe} (${strongBhava?.scorePct}%, సర్వాష్టక ${strongBhava?.sav} బిందువులు)`,
+    weakBhavaTe: `${weakBhava?.house}వ భావం — ${weakBhava?.titleTe} (${weakBhava?.scorePct}%, సర్వాష్టక ${weakBhava?.sav} బిందువులు)`,
     strongestGrahaTe: `${strongestGraha?.nameTe} (${strongestGraha?.scorePct}%, ${strongestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
     weakestGrahaTe: `${weakestGraha?.nameTe} (${weakestGraha?.scorePct}%, ${weakestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
     synthesisTe:
@@ -814,7 +814,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       `బలమైన గ్రహం ${strongestGraha?.nameTe}, బలహీన గ్రహం ${weakestGraha?.nameTe}. ` +
       `పరిహారం మొదట ${weakestGraha?.nameTe} కి, తర్వాత ${weakBhava?.house}వ భావానికి.`,
     methodNoteTe:
-      'భావ స్కోరు = SAV బిందువుల వాటా (సగటు 28.08 తో పోల్చి) + అధిపతి షడ్బల నిష్పత్తి + గౌరవం + శుభ/పాప దృష్టి − పాప దృష్టి. ' +
+      'భావ స్కోరు = సర్వాష్టకవర్గ బిందువుల వాటా (సగటు 28.08 తో పోల్చి) + అధిపతి షడ్బల నిష్పత్తి + గౌరవం + శుభ/పాప దృష్టి − పాప దృష్టి. ' +
       'ఏ సంఖ్యా చేతితో నమోదు చేయలేదు — ఇంజిన్ లెక్క నుంచే.',
   };
 }

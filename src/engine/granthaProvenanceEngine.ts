@@ -265,7 +265,7 @@ export function buildGranthaProvenance(chart: CompleteChartResult): GranthaProve
   const savMin = sav.indexOf(Math.min(...sav));
   rows.push({
     id: 'sav',
-    subjectTe: 'సర్వాష్టకవర్గం (SAV)',
+    subjectTe: 'సర్వాష్టకవర్గం (సర్వ అష్టకవర్గ బిందువులు)',
     valueTe: `మొత్తం ${chart.ashtakavarga.totalBindus} బిందువులు · అధికం ${savMax + 1}వ రాశి (${sav[savMax]}) · అల్పం ${savMin + 1}వ రాశి (${sav[savMin]})`,
     derivationTe:
       `ఏడు గ్రహాల భిన్నాష్టకవర్గ పట్టికలను రాశుల వారీగా కలిపి: ${sav.join(' + ')} = ` +

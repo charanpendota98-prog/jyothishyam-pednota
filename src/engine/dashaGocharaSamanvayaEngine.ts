@@ -214,7 +214,7 @@ export function computeDashaGocharaSamanvaya(
         adShadbala ? `, షడ్బల నిష్పత్తి ${adShadbala.ratio.toFixed(2)}` : ''
       }`
     );
-    bits.push(`శని రాశికి SAV ${savBindus} బిందువులు`);
+    bits.push(`శని రాశికి సర్వాష్టక ${savBindus} బిందువులు`);
     if (ingress.length) bits.push(`ఈ నెల రాశి మార్పు: ${ingress.join(', ')}`);
 
     months.push({

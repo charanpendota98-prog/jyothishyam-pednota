@@ -735,7 +735,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         })(),
         pageNum: pageOf('దోష సూక్ష్మ'),
       },
-      { qTe: 'ఏ భావం బలంగా, ఏది బలహీనంగా ఉంది?', aTe: `బలమైన భావం ${avPhala.strongestHouse} (SAV ${avPhala.rows[avPhala.strongestHouse - 1]?.bindus ?? 0}), బలహీనం ${avPhala.weakestHouse} (SAV ${avPhala.rows[avPhala.weakestHouse - 1]?.bindus ?? 0}).`, pageNum: pageOf('అష్టకవర్గ భావ') },
+      { qTe: 'ఏ భావం బలంగా, ఏది బలహీనంగా ఉంది?', aTe: `బలమైన భావం ${avPhala.strongestHouse} (సర్వాష్టక ${avPhala.rows[avPhala.strongestHouse - 1]?.bindus ?? 0} బిందువులు), బలహీనం ${avPhala.weakestHouse} (సర్వాష్టక ${avPhala.rows[avPhala.weakestHouse - 1]?.bindus ?? 0} బిందువులు).`, pageNum: pageOf('అష్టకవర్గ భావ') },
       { qTe: 'నా జాతకానుసారం మంచి తేదీలు ఏవి?', aTe: shubhaKala.windows.flatMap((w) => w.dates).length ? `ఉదా. ${shubhaKala.windows.flatMap((w) => w.dates).sort((a, b) => b.favourableCount - a.favourableCount)[0]?.dateISO} — కార్యం వారీగా పూర్తి జాబితా పక్క పుటలో.` : 'తగిన తేదీలు దొరకలేదు.', pageNum: pageOf('శుభ ముహూర్తాలు') },
       { qTe: 'నాకు ఇష్ట దిక్కు ఏది?', aTe: `${shubhaKala.directions[0]?.directionTe} (${shubhaKala.directions[0]?.lordTe}); వృత్తికి ${shubhaKala.directions[1]?.directionTe}.`, pageNum: pageOf('శుభ ముహూర్తాలు') },
       { qTe: 'సాడే సాతి ఉందా?', aTe: gochara.sadeSati.active ? `ఉంది — ${gochara.sadeSati.phaseTe}. ${gochara.sadeSati.noteTe}` : `లేదు. ${gochara.sadeSati.noteTe}`, pageNum: pageOf('గోచార ఫలం') },
@@ -829,8 +829,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div><span className="text-[#5C3A21]">స్థలం:</span> <strong>{placeNameTe(chart.input.city)}</strong></div>
             <div><span className="text-[#5C3A21]">లగ్నం:</span> <strong>{TELUGU_RASIS[chart.ascendant.signIndex]?.nameTe ?? '—'}</strong></div>
             <div><span className="text-[#5C3A21]">జన్మ నక్షత్రం:</span> <strong>{jathakam.janmaNakshatramTe ?? chart.panchanga?.nakshatra?.name ?? '—'}</strong></div>
-            <div><span className="text-[#5C3A21]">తిథి:</span> <strong>{chart.panchanga?.tithi?.name ?? '—'}</strong></div>
-            <div><span className="text-[#5C3A21]">వారం:</span> <strong>{chart.panchanga?.vara?.name ?? '—'}</strong></div>
+            <div><span className="text-[#5C3A21]">తిథి:</span> <strong>{jathakam.tithiTe.split(' (')[0]}</strong></div>
+            <div><span className="text-[#5C3A21]">వారం:</span> <strong>{jathakam.vasaramTe}</strong></div>
           </div>
         </div>
 
@@ -1166,13 +1166,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ['జన్మ సమయం', `${chart.input.time}`, `ఇష్టఘడియలు ${jathakam.udayadiIshtaGhatikaluTe}`],
             ['జన్మ స్థలం', placeNameTe(chart.input.city), `${chart.input.lat.toFixed(2)}°N · ${chart.input.lng.toFixed(2)}°E`],
             ['లగ్నం', TELUGU_RASIS[chart.ascendant.signIndex]?.nameTe ?? '—', `${(chart.ascendant.activeLon ?? 0).toFixed(2)}°`],
-            ['తిథి', `${chart.panchanga?.tithi?.name ?? '—'}`, `${chart.panchanga?.tithi?.paksha === 'Shukla Paksha (Waxing)' ? 'శుక్లపక్షం' : 'కృష్ణపక్షం'} · ${(chart.panchanga?.tithi?.percentElapsed ?? 0)}%`],
-            ['వారం', `${chart.panchanga?.vara?.name ?? '—'}`, `${chart.panchanga?.vara?.sanskrit ?? ''}`],
-            ['నక్షత్రం', `${chart.panchanga?.nakshatra?.name ?? '—'}`, `పాదం ${chart.panchanga?.nakshatra?.pada ?? '—'} · ${(chart.panchanga?.nakshatra?.percentElapsed ?? 0)}%`],
+            ['తిథి', `${jathakam.tithiTe.split(' (')[0]}`, `${jathakam.pakshamTe.split(' (')[0]} · ${(chart.panchanga?.tithi?.percentElapsed ?? 0)}%`],
+            ['వారం', `${jathakam.vasaramTe}`, ''],
+            ['నక్షత్రం', `${jathakam.janmaNakshatramTe}`, `పాదం ${chart.panchanga?.nakshatra?.pada ?? '—'} · ${(chart.panchanga?.nakshatra?.percentElapsed ?? 0)}%`],
             ['నక్షత్రాధిపతి', GRAHA_NAME_TE[String(chart.panchanga?.nakshatra?.lord ?? '')] ?? String(chart.panchanga?.nakshatra?.lord ?? '—'), ''],
             ['నక్షత్ర దేవత', NAKSHATRA_DEITY_TE[String(chart.panchanga?.nakshatra?.deity ?? '')] ?? String(chart.panchanga?.nakshatra?.deity ?? '—'), ''],
-            ['యోగం', `${chart.panchanga?.yoga?.name ?? '—'}`, `${chart.panchanga?.yoga?.number ?? ''}`],
-            ['కరణం', `${chart.panchanga?.karana?.name ?? '—'}`, ''],
+            ['యోగం', `${jathakam.yogamTe.split(' (')[0]}`, ''],
+            ['కరణం', `${jathakam.karanamTe.split(' (')[0]}`, ''],
             ['సూర్యోదయం', `${chart.panchanga?.sunTimes?.sunriseLocal ?? '—'}`, `దినమానం ${(chart.panchanga?.sunTimes?.dayDurationHours ?? 0).toFixed(2)} గం.`],
             ['సూర్యాస్తమయం', `${chart.panchanga?.sunTimes?.sunsetLocal ?? '—'}`, `అభిజిత్ ${chart.panchanga?.muhurtas?.abhijitMuhurta ?? '—'}`],
             ['జూలియన్ దినం', `${(chart.julianDay ?? 0).toFixed(4)}`, 'JD'],
@@ -2418,7 +2418,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">దిగ్బలం</th>
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">కాల బలం</th>
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">చేష్టా బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">మొత్తం రూపాలు</th>
+                <th className="py-1 px-1.5 text-right border border-[#8B6914]">మొత్తం రూపాలు · అవసర బలం %</th>
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">ఉచ్చ బలం</th>
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">ఇష్ట ఫలం (/60)</th>
                 <th className="py-1 px-1.5 text-right border border-[#8B6914]">కష్ట ఫలం (/60)</th>
@@ -2467,6 +2467,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
               })}
             </tbody>
           </table>
+          <p className="mt-1 text-[8.5px] leading-snug text-[#5C3A21]">
+            ※ కుండలీకరణ శాతం = ఆ గ్రహానికి శాస్త్రం విధించిన <strong>అవసర బలానికి</strong> ఉన్న నిష్పత్తి
+            (ఉదా. 8.45 రూపాలు ÷ అవసరం 5.50 రూపాలు = 154%). 100%కి మించడం అంటే అవసరం కంటే ఎక్కువ బలం ఉందని —
+            లోపం కాదు; 100% కంటే తక్కువ ఉంటే ఆ గ్రహం బలహీనుడు.
+          </p>
         </div>
 
         {/* Table 4B: Dwadasha Bhava Bala (12 Houses Strength & Kartari Table) */}
@@ -2622,7 +2627,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               ))}
               <tr className="bg-[#FBF0D9] font-bold">
                 <td className="py-1.5 px-1.5 border border-[#8B6914] text-[#7A1818]">
-                  సర్వాష్టకవర్గ (SAV)
+                  సర్వాష్టకవర్గం (సర్వ అష్టకవర్గ బిందువులు)
                 </td>
                 {advancedAppendices.sarvashtakavargaBySign.map((sv, sIdx) => (
                   <td
@@ -2780,7 +2785,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
                 <span className="text-[10px] font-bold text-[#7A1818]">{bh.house}. {bh.titleTe}</span>
                 <span className="text-[8.4px]">
-                  {bh.rasiTe} · SAV <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
+                  {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
@@ -3340,7 +3345,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
                 <span className="text-[10px] font-bold text-[#7A1818]">{bh.house}. {bh.titleTe}</span>
                 <span className="text-[8.4px]">
-                  {bh.rasiTe} · SAV <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
+                  {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
@@ -3475,7 +3480,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <th className="py-0.5 px-1 text-left w-[7%]">ప్రత్యంతర</th>
               <th className="py-0.5 px-1 text-left w-[19%]">రాశి మార్పులు (గోచారం)</th>
               <th className="py-0.5 px-1 text-left w-[11%]">శని · గురు · రాహు<br />జన్మ రాశి నుంచి</th>
-              <th className="py-0.5 px-1 text-right w-[5%]">SAV</th>
+              <th className="py-0.5 px-1 text-right w-[5%]">సర్వాష్టక</th>
               <th className="py-0.5 px-1 text-right w-[6%]">స్కోరు</th>
               <th className="py-0.5 px-1 text-left w-[34%]">తీర్మానం (గణన నుంచే)</th>
             </tr>
