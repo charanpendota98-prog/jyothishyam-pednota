@@ -52,6 +52,7 @@
     "verify:grantha-consistency": "tsx scripts/verify-grantha-consistency.ts",
     "verify:book-hygiene": "tsx scripts/verify-book-hygiene.ts",
     "verify:production": "tsx scripts/verify-production.ts",
+    "verify:multi-chart": "tsx scripts/verify-multi-chart.ts",
     "audit:grantha": "tsx scripts/audit-grantha-deep.ts",
     "verify:skill-matrix": "tsx scripts/audit-skills-matrix.ts"
   },

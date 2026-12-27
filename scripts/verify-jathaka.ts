@@ -2818,17 +2818,28 @@ console.log(`\n— ముద్రణా గ్రంథం (PDF ${JATHAKAM_PDF_
     `${g.startLord} తో మొదలు · గరిష్ఠ భేదం ${worstDays.toFixed(2)} రోజులు · గ్రహ తప్పులు ${lordErr}`
   );
 
+  // జన్మకు ముందే ముగిసిన భుక్తులు ఇప్పుడు చేర్చబడవు — కాబట్టి స్వతంత్ర గణన (గోల్డెన్)
+  // లోని 9 భుక్తుల్లో, జన్మ తర్వాత ముగిసినవాటిని మాత్రమే పేరుతో జత చేసి పోలుస్తాం.
   const first = (CHARAN_REF.dashas as unknown as { antardashas: { lord: string; startDate: string; endDate: string }[] }[])[0];
+  const goldenByLord = new Map(g.firstAntardashas.map((a) => [a.lord, a]));
+  const expected = g.firstAntardashas.filter((a) => a.end >= CHARAN_REF.input.date);
   let antarWorst = 0;
   let antarLordErr = 0;
-  for (let i = 0; i < g.firstAntardashas.length && i < first.antardashas.length; i++) {
-    if (first.antardashas[i].lord !== g.firstAntardashas[i].lord) antarLordErr += 1;
-    antarWorst = Math.max(antarWorst, days(first.antardashas[i].endDate, g.firstAntardashas[i].end));
+  for (const a of first.antardashas) {
+    const gold = goldenByLord.get(a.lord);
+    if (!gold) {
+      antarLordErr += 1;
+      continue;
+    }
+    antarWorst = Math.max(antarWorst, days(a.endDate, gold.end));
   }
+  const prunedOk =
+    first.antardashas.every((a) => a.endDate >= CHARAN_REF.input.date) &&
+    first.antardashas.length === expected.length;
   check(
-    'వింశోత్తరీ అంతర్దశ — మొదటి మహాదశలో తొమ్మిది అంతర్దశలు స్వతంత్ర గణనతో ≤ 1 రోజు',
-    antarLordErr === 0 && antarWorst <= 1,
-    `గరిష్ఠ భేదం ${antarWorst.toFixed(2)} రోజులు · గ్రహ తప్పులు ${antarLordErr}`
+    'వింశోత్తరీ అంతర్దశ — జన్మ తర్వాతి భుక్తులు మాత్రమే, స్వతంత్ర గణనతో ≤ 1 రోజు',
+    antarLordErr === 0 && antarWorst <= 1 && prunedOk,
+    `గరిష్ఠ భేదం ${antarWorst.toFixed(2)} రోజులు · గ్రహ తప్పులు ${antarLordErr} · భుక్తులు ${first.antardashas.length}/${expected.length}`
   );
 }
 

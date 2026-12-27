@@ -96,6 +96,7 @@ const RoyalWhatsAppSummaryModal = lazy(() =>
   import('./components/RoyalWhatsAppSummaryModal.tsx').then((m) => ({ default: m.RoyalWhatsAppSummaryModal }))
 );
 import BirthTimeInput from './components/BirthTimeInput';
+import { describeChartErrorTe } from './engine/chartErrorTe.ts';
 
 const SampoornaJathakamView = lazy(() =>
   import('./components/SampoornaJathakamView.tsx').then((m) => ({ default: m.SampoornaJathakamView }))
@@ -1394,7 +1395,7 @@ export default function App() {
                   </div>
                   {chartCalculation.error && (
                     <p role="alert" className="text-xs text-amber-300 bg-amber-950/30 border border-amber-400/30 rounded-lg px-3 py-2">
-                      జనన సమయాన్ని లెక్కించలేకపోయాం: {chartCalculation.error}. సరైన UTC offset ఎంచుకోండి లేదా స్థానిక సమయాన్ని సరిచేయండి.
+                      జనన సమయాన్ని లెక్కించలేకపోయాం. {describeChartErrorTe(chartCalculation.error)}
                     </p>
                   )}
 

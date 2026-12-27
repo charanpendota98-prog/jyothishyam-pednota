@@ -451,7 +451,9 @@ const BhuktiPhalaPage: React.FC<{
   id: string;
   header: React.ReactNode;
   referrer?: ReferrerBrand | null;
-}> = ({ adBook, part, id, header, referrer = null }) => (
+  /** జన్మ తేదీ — దీనికి ముందు ముగిసిన భుక్తులు † తో గుర్తించబడతాయి (అస్పష్టత నివారణ). */
+  birthDate?: string;
+}> = ({ adBook, part, id, header, referrer = null, birthDate = '' }) => (
   <section id={id} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
     {header}
     <div className="mb-1.5 text-[9px] text-[#5C3A21] leading-snug">
@@ -480,7 +482,11 @@ const BhuktiPhalaPage: React.FC<{
             {sec.rows.map((r, i) => (
               <tr key={`${r.bhuktiLord}-${i}`} className={r.isRunning ? 'bg-[#FDF0D5]' : i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#FAF6EC]'}>
                 <td className="py-[2px] px-1 align-top">
-                  <div className="font-semibold text-[#7A1818]">{r.bhuktiLordTe.split(' ')[0]}{r.isRunning ? ' ★' : ''}</div>
+                  <div className="font-semibold text-[#7A1818]">
+                    {r.bhuktiLordTe.split(' ')[0]}
+                    {r.isRunning ? ' ★' : ''}
+                    {birthDate && r.endLocal.slice(0, 10) < birthDate ? ' †' : ''}
+                  </div>
                   <div className="text-[7.1px]">{r.relationTe} · {r.dignityTe.split('(')[0]}</div>
                 </td>
                 <td className="py-[2px] px-1 align-top font-mono-tabular text-[7.4px]">{r.startLocal}<br />{r.endLocal}</td>
@@ -497,7 +503,11 @@ const BhuktiPhalaPage: React.FC<{
         </table>
       </div>
     ))}
-    <div className="text-[8px] text-[#5C3A21] text-right">★ = ప్రస్తుతం నడుస్తున్న భుక్తి · మొత్తం 81 భుక్తులు · {adBook.currentPathTe}</div>
+    <div className="text-[8px] text-[#5C3A21] text-right">
+      ★ = ప్రస్తుతం నడుస్తున్న భుక్తి · † = జన్మకు ముందే ముగిసిన భుక్తి (మహాదశ మొత్తం
+      9 భుక్తుల పూర్తి చక్రం చూపబడుతోంది; ఈ జాతకంలో ఆ భాగం గతించింది) · మొత్తం 81 భుక్తులు ·{' '}
+      {adBook.currentPathTe}
+    </div>
     <ReferrerBrandFooter referrer={referrer} />
       </section>
 );
@@ -1691,7 +1701,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* 3x3 Grid of All 9 Mahadashas and their 9 Bhuktis */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {jathakam.sampoornaDashaKalachakram.map((md) => (
+          {jathakam.sampoornaDashaKalachakram.map((md, mdIdx) => {
+            // జన్మలో నడుస్తున్న మొదటి మహాదశ మొత్తం 20 సం. ఉన్నా, ఈ జాతకంలో మిగిలినది
+            // తక్కువ — శీర్షికలో రెండూ చెప్పాలి, లేకుంటే పొందిక లేని సంఖ్యలు కనిపిస్తాయి.
+            const mdStartMs = new Date(`${md.startDate}T00:00:00Z`).getTime();
+            const mdEndMs = new Date(`${md.endDate}T00:00:00Z`).getTime();
+            const spanYears = Number.isFinite(mdStartMs + mdEndMs)
+              ? (mdEndMs - mdStartMs) / 86400000 / 365.25
+              : md.years;
+            const isPartialMaha = spanYears < md.years - 0.6;
+            return (
             <div
               key={md.lordId}
               className={`border ${
@@ -1706,7 +1725,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 }`}
               >
                 <span>
-                  {md.lordTe.split(' ')[0]} మహాదశ ({md.years} సం.)
+                  {md.lordTe.split(' ')[0]} మహాదశ ({md.years} సం.
+                  {isPartialMaha ? ` — జన్మ నుంచి మిగిలినది ${spanYears.toFixed(1)} సం.` : ''})
                 </span>
                 <span className="font-mono-tabular text-[9px]">
                   {md.startDate} → {md.endDate}
@@ -1746,7 +1766,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </tbody>
               </table>
             </div>
-          ))}
+            );
+          })}
         </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>
@@ -3456,7 +3477,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         );
       })}
 
-      <BhuktiPhalaPage part={0} adBook={adBook} referrer={referrer} id={`grantha-p${pageNumberOf(27)}`}
+      <BhuktiPhalaPage part={0} adBook={adBook} referrer={referrer} birthDate={chart.input.date} id={`grantha-p${pageNumberOf(27)}`}
         header={<PageHeaderStrip pageNum={pageNumberOf(27)} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (1/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
 
       {/* ===================================================================== */}
@@ -3628,9 +3649,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>
-      <BhuktiPhalaPage part={1} adBook={adBook} referrer={referrer} id={`grantha-p${pageNumberOf(28)}`}
+      <BhuktiPhalaPage part={1} adBook={adBook} referrer={referrer} birthDate={chart.input.date} id={`grantha-p${pageNumberOf(28)}`}
         header={<PageHeaderStrip pageNum={pageNumberOf(28)} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (2/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
-      <BhuktiPhalaPage part={2} adBook={adBook} referrer={referrer} id={`grantha-p${pageNumberOf(29)}`}
+      <BhuktiPhalaPage part={2} adBook={adBook} referrer={referrer} birthDate={chart.input.date} id={`grantha-p${pageNumberOf(29)}`}
         header={<PageHeaderStrip pageNum={pageNumberOf(29)} pageTitleTe="వింశోత్తరి భుక్తి ఫలాలు (3/3) — 81 అంతర్దశలకు విడివిడి ఫలితం" />} />
 
       {/* ===================================================================== */}
