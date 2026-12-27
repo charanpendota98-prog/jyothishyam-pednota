@@ -490,6 +490,14 @@ export const GRANTHA_PAGES: readonly GranthaPageMeta[] = [
     partTe: 'నవమ భాగం · ద్వాదశ భావ విస్తరం',
     partEn: 'Part IX · Twelve Bhava Expansion',
   },
+  {
+    num: 59,
+    id: 'grantha-p59',
+    titleTe: 'పండితుడి వ్యాఖ్యలు · సిఫారసులు · తదుపరి చర్యలు (గ్రంథకర్త స్వహస్త లేఖ)',
+    titleEn: '59. Pandit Remarks - Handwritten-style Notes Page',
+    partTe: 'దశమ భాగం · పండితుడి వ్యాఖ్యలు',
+    partEn: 'Part X · Pandit Remarks',
+  },
 ];
 
 export const GRANTHA_PAGE_COUNT = GRANTHA_PAGES.length;

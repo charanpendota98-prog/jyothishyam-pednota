@@ -65,7 +65,11 @@ for (const p of GRANTHA_PAGES) {
   const staticId = (doc.match(new RegExp(`id="${p.id}"`, 'g')) ?? []).length;
   // పుట 45–46 ఒక లూప్‌లో తయారవుతాయి → id={`grantha-p${pageNum}`}
   const dynamicId = /id=\{`grantha-p\$\{pageNum\}`\}/.test(doc) ? 1 : 0;
-  check(staticId + (p.num >= 45 ? dynamicId : 0) === 1,
+  // లూప్‌లో తయారయ్యే పుటలు: 45–46 (ప్రస్తార) · 47–58 (ద్వాదశ భావ విస్తరం). 59 = పండిత వ్యాఖ్యలు (స్థిరం).
+  const LOOP_PAGE_FIRST = 45;
+  const LOOP_PAGE_LAST = 58;
+  const inLoop = p.num >= LOOP_PAGE_FIRST && p.num <= LOOP_PAGE_LAST;
+  check(staticId + (inLoop ? dynamicId : 0) === 1,
     `పుట ${p.num}: id="${p.id}" ${staticId} సార్లు (ఒకే ఒకసారి ఉండాలి)`);
 }
 const stripCount = (doc.match(/<PageHeaderStrip/g) ?? []).length;

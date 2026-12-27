@@ -152,6 +152,29 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const [activeChapter, setActiveChapter] = useState<JathakamChapter>('all');
   const [selectedVarga, setSelectedVarga] = useState<VargaDivision>('D10');
   const [isPrintBookMode, setIsPrintBookMode] = useState<boolean>(false);
+
+  /** పండితుడి వ్యాఖ్యలు — జాతకానికి జోడించి localStorage లో నిల్వ (పుట 59 లో ముద్రణ). */
+  const remarksStorageKey = React.useMemo(
+    () => `jyotishyam:panditRemarks:${chart.input.name}|${chart.input.date}|${chart.input.time}`,
+    [chart.input.name, chart.input.date, chart.input.time]
+  );
+  const [panditRemarks, setPanditRemarks] = useState<string>("");
+  const [isRemarksOpen, setIsRemarksOpen] = useState<boolean>(false);
+  useEffect(() => {
+    try {
+      setPanditRemarks(window.localStorage.getItem(remarksStorageKey) ?? "");
+    } catch {
+      setPanditRemarks("");
+    }
+  }, [remarksStorageKey]);
+  const handleRemarksChange = (value: string) => {
+    setPanditRemarks(value);
+    try {
+      window.localStorage.setItem(remarksStorageKey, value);
+    } catch {
+      /* నిల్వ సాధ్యం కాకపోయినా టైప్ చేసినది పుస్తకంలో కనిపిస్తుంది */
+    }
+  };
   const [remedySubFilter, setRemedySubFilter] = useState<
     'all' | 'mantra_dana' | 'ratna_rudraksha' | 'pancha_upaya'
   >('all');
@@ -380,6 +403,33 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
         </div>
 
+        {isRemarksOpen && (
+          <div className="no-print mb-4 border border-[#C9A96E]/50 bg-[#10152A] rounded-xl p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-xs font-bold text-[#C9A96E]">
+                పండితుడి వ్యాఖ్యలు — పుస్తకం చివరి పుటలో ({JATHAKAM_PDF_PAGES}వ పుట) ముద్రణ అవుతాయి
+              </div>
+              <button
+                onClick={() => setIsRemarksOpen(false)}
+                className="text-[11px] px-2 py-1 rounded border border-[#C9A96E]/40 text-[#C9A96E] cursor-pointer"
+              >
+                మూసివేయి
+              </button>
+            </div>
+            <textarea
+              value={panditRemarks}
+              onChange={(e) => handleRemarksChange(e.target.value)}
+              rows={6}
+              placeholder="ఉదా: ఈ జాతకునికి 2027 శని గోచారం కీలకం. శనివారం పెద్దలతో నిర్ణయాలు తీసుకోవద్దు. 2027 మార్చిలో గృహప్రవేశం మంచిది…"
+              className="w-full bg-[#090C18] text-[#E8E2D0] text-[13px] leading-relaxed rounded-lg border border-[#C9A96E]/30 p-2.5 focus:outline-none focus:border-[#C9A96E]"
+              aria-label="పండితుడి వ్యాఖ్యలు"
+            />
+            <div className="text-[11px] text-[#9AA0B5] mt-1.5">
+              టైప్ చేసిన వెంటనే ఈ బ్రౌజర్‌లో ఈ జాతకానికి నిల్వ అవుతుంది · PDF డౌన్‌లోడ్‌లో కనిపిస్తుంది.
+            </div>
+          </div>
+        )}
+
         <div ref={pdfBookContainerRef} className="classical-pdf-preview-wrapper">
           <ClassicalJathakaPdfDocument
             chart={chart}
@@ -390,6 +440,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             advancedAppendices={siddhantaAppendices}
             lifeChronicle={lifeChronicle}
             referrer={referrerBrand}
+            panditRemarks={panditRemarks}
           />
         </div>
       </div>
@@ -446,6 +497,15 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                 <Download className="w-4 h-4 shrink-0" />
               )}
               PDF డౌన్‌లోడ్ — పూర్తి పుస్తకం ({JATHAKAM_PDF_PAGES} పుటలు · ఒకే నొక్కుడు)
+            </button>
+
+            <button
+              onClick={() => setIsRemarksOpen((v) => !v)}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer bg-[#090C18] text-[#C9A96E] border-[#C9A96E]/50 hover:bg-[#141932]"
+              title="పండితుడి వ్యాఖ్యలు — పుస్తకం చివరి పుటలో ముద్రణ అవుతాయి"
+            >
+              <FileText className="w-4 h-4 shrink-0" />
+              పండితుడి వ్యాఖ్యలు {panditRemarks.trim() ? '✓' : ''}
             </button>
 
             <button

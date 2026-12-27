@@ -33,12 +33,12 @@ const COVERED: { n: number; lifeSign: string; marker: string; page: number }[] =
   { n: 16, lifeSign: 'Dasa / Bhukti Predictions', marker: 'భుక్తి', page: 28 },
   { n: 17, lifeSign: 'Graha Dosha and Remedies', marker: 'దోష', page: 19 },
   { n: 18, lifeSign: 'Transit / Favourable Periods / AshtakaVarga Predictions', marker: 'గోచార', page: 33 },
+  { n: 18, lifeSign: 'Favourable Periods — లక్ష్యాల వారీ శుభ కాలాలు', marker: 'లక్ష్యాల వారీ శుభ కాలాలు', page: 32 },
+  { n: 19, lifeSign: 'Add/View Remarks — పండితుడి వ్యాఖ్యలు', marker: 'పండితుడి వ్యాఖ్యలు', page: 59 },
 ];
 
 /** ఇంకా మిగిలినవి — విఫలం కావు, కానీ "అన్నీ పూర్తి" అని చెప్పే ముందు ఇవి తెలియాలి */
 const PENDING: { item: string; why: string }[] = [
-  { item: 'లక్ష్యాల వారీ శుభ కాలాలు (ఉద్యోగం/వివాహం/వ్యాపారం/గృహం)', why: 'ఇప్పుడు సాధారణ ముహూర్త పట్టిక (పుట 32)' },
-  { item: 'పండితుడి వ్యాఖ్యలు (Remarks) పుస్తకంలో ముద్రించడం', why: 'UI + నిల్వ కావాలి' },
   { item: 'పంచపక్షి (PanchaPakshi)', why: 'కొత్త ఇంజిన్ కావాలి' },
 ];
 

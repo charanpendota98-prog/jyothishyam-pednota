@@ -43,6 +43,11 @@ import { computeAntardashaPhalaBook } from '../engine/antardashaPhalaBookEngine.
 import type { AntardashaPhalaBook } from '../engine/antardashaPhalaBookEngine.ts';
 import { computeGrahaSahayaka, AREAS } from '../engine/grahaSahayakaEngine.ts';
 import { computeBhavaGrahaVistara } from '../engine/bhavaGrahaVistaraEngine.ts';
+import {
+  MUHURTA_ACTIVITIES,
+  searchFavorableMuhurtas,
+  type MuhurtaActivityId,
+} from '../engine/muhurtaEngine.ts';
 import { computeGocharaReport } from '../engine/gocharaVedhaEngine.ts';
 import { computeGrahaAvastha } from '../engine/grahaAvasthaEngine.ts';
 import { computeDashaGocharaSamanvaya } from '../engine/dashaGocharaSamanvayaEngine.ts';
@@ -64,6 +69,8 @@ interface ClassicalJathakaPdfDocumentProps {
   lifeChronicle: SampoornaLifeChronicleReport;
   /** రిఫరర్ / పండిట్ ముద్ర — ఉంటే ప్రతి పుట అడుగున & మొదటి పుటలో ముద్రించబడుతుంది. */
   referrer?: ReferrerBrand | null;
+  /** పండితుడు టైప్ చేసిన వ్యాఖ్యలు — చివరి పుటలో ముద్రించబడతాయి (యూజర్ ఇంటర్ఫేస్ నుంచి). */
+  panditRemarks?: string;
 }
 
 /** ప్రతి పుట అడుగున పండిట్ ముద్ర — చిన్న ఫోటో · పేరు · ఫోన్ — ఒకే లైనులో. */
@@ -458,6 +465,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   upayaReport,
   lifeChronicle,
   referrer = null,
+  panditRemarks = '',
 }) => {
   const TOTAL_PAGES = JATHAKAM_PDF_PAGES;
   const currentYear = new Date().getFullYear();
@@ -477,6 +485,40 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const avastha = React.useMemo(() => computeGrahaAvastha(chart), [chart]);
   const samanvaya = React.useMemo(() => computeDashaGocharaSamanvaya(chart), [chart]);
   const shubhaKala = React.useMemo(() => computeShubhaKala(chart), [chart]);
+
+  /**
+   * లక్ష్యాల వారీ శుభ కాలాలు — ఉద్యోగం · వివాహం · వ్యాపారం · గృహప్రవేశం.
+   * ముహూర్త చింతామణి నియమాలతో `searchFavorableMuhurtas` రాబోయే 60 రోజులను స్కాన్ చేసి,
+   * ప్రతి లక్ష్యానికి అత్యుత్తమ 3 తేదీలను ఇస్తుంది (కల్పిత తేదీలు లేవు).
+   */
+  const goalMuhurtas = React.useMemo(() => {
+    const goals: { id: MuhurtaActivityId; titleTe: string }[] = [
+      { id: 'udyogam', titleTe: 'ఉద్యోగం / వృత్తి ప్రారంభం' },
+      { id: 'vivaha', titleTe: 'వివాహం / నిశ్చయం' },
+      { id: 'vyaparam', titleTe: 'వ్యాపారం ప్రారంభం' },
+      { id: 'grihapravesham', titleTe: 'గృహప్రవేశం' },
+    ];
+    const startIso = new Date().toISOString().slice(0, 10);
+    return goals.map((g) => {
+      let top: ReturnType<typeof searchFavorableMuhurtas> = [];
+      try {
+        const list = searchFavorableMuhurtas(
+          g.id,
+          startIso,
+          60,
+          chart.input.lat,
+          chart.input.lng,
+          chart.input.tzOffsetHours,
+          chart,
+          { minScore: 60 }
+        );
+        top = [...list].sort((a, b) => b.shubhaScore - a.shubhaScore).slice(0, 3);
+      } catch {
+        top = [];
+      }
+      return { ...g, top, config: MUHURTA_ACTIVITIES[g.id] };
+    });
+  }, [chart]);
   const granthaPrayoga = React.useMemo(() => buildGranthaPrayoga(chart), [chart]);
 
   const granthaSampradayaNote = React.useMemo(() => granthaSampradayaNoteTe(chart), [chart]);
@@ -3318,6 +3360,53 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ఏ తేదీనైనా నిశ్చయించుకున్నాక, ఆ రోజు రాహుకాలం మరియు భద్ర వదిలి ముహూర్తం పెట్టుకోవడం ఆచారం.
           </div>
         </div>
+        {/* లక్ష్యాల వారీ శుభ కాలాలు — LifeSign "Favourable Periods" కి సమానం */}
+        <div className="mt-2.5">
+          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
+            లక్ష్యాల వారీ శుభ కాలాలు — ఉద్యోగం · వివాహం · వ్యాపారం · గృహం (రాబోయే 60 రోజులు)
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {goalMuhurtas.map((g) => (
+              <div key={g.id} className="border border-[#8B6914] bg-[#FBF6E9] p-1.5 text-[8.8px] leading-snug">
+                <div className="font-bold text-[#7A1818]">{g.titleTe}</div>
+                <div className="text-[8px] text-[#5C3A21] mb-1">
+                  ప్రధాన గ్రహాలు: {g.config.primaryGrahamsTe}
+                </div>
+                {g.top.length === 0 ? (
+                  <div className="text-[#8B1A1A]">ఈ 60 రోజుల్లో 60% కన్నా మంచి ముహూర్తం లేదు — తర్వాత కాలంలో చూడాలి.</div>
+                ) : (
+                  <table className="w-full border-collapse text-[8.2px]">
+                    <thead>
+                      <tr className="bg-[#7A1818] text-white">
+                        <th className="py-0.5 px-1 text-left border border-[#8B6914]">తేదీ</th>
+                        <th className="py-0.5 px-1 text-left border border-[#8B6914]">వారం · తిథి · నక్షత్రం</th>
+                        <th className="py-0.5 px-1 text-right border border-[#8B6914]">స్కోరు · తరగతి</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {g.top.map((m, i) => (
+                        <tr key={m.date} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                          <td className="py-0.5 px-1 border border-[#8B6914]/40 font-mono-tabular font-bold">{m.date}</td>
+                          <td className="py-0.5 px-1 border border-[#8B6914]/40">
+                            {m.dayNameTe} · {m.tithiNameTe} · {m.nakshatraNameTe}
+                          </td>
+                          <td className="py-0.5 px-1 border border-[#8B6914]/40 text-right font-mono-tabular text-[#144D3E]">
+                            {m.shubhaScore}% · {m.gradeTe.split(' ')[0]}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="text-[8.2px] text-[#5C3A21] mt-1 text-justify">
+            <strong className="text-[#7A1818]">పద్ధతి: </strong>
+            ముహూర్త చింతామణి & కాలామృతం నియమాల ప్రకారం తిథి · వారం · నక్షత్రం · తారాబలం · చంద్రబలం ·
+            లగ్నం — అన్నీ కలిపి 100 పాయింట్ల స్కోరు; 60% పైన ఉన్న తేదీలలో అత్యుత్తమ 3 చూపించాం.
+          </div>
+        </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>
 
@@ -4183,6 +4272,65 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </section>
         );
       })}
+      {/* ── పుట 59: పండితుడి వ్యాఖ్యలు & సిఫారసులు (LifeSign Add/View Remarks) ── */}
+      <section
+        id="grantha-p59"
+        className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl"
+      >
+        <PageHeaderStrip pageNum={59} pageTitleTe="పండితుడి వ్యాఖ్యలు · సిఫారసులు · తదుపరి చర్యలు" />
+
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఈ పుట ఎవరికి: </strong>
+          గ్రంథాన్ని అందించే పండితుడు ఈ పుటలో తన స్వంత మాటల్లో — ఈ జాతకుని విషయంలో
+          ఏ అంశాన్ని ఎప్పుడు గమనించాలి, ఏ పరిహారం చేయించాలి, ఏ తేదీలు ముఖ్యం — అని రాసుకోవచ్చు.
+          ఇది గణన కాదు; పండితుడి అనుభవం. (యాప్‌లో టైప్ చేసిన వ్యాఖ్యలు ఇక్కడ ముద్రణ అవుతాయి.)
+        </div>
+
+        {panditRemarks.trim() ? (
+          <div className="border-2 border-[#7A1818] bg-[#FFFDF6] p-3 mb-3">
+            <div className="text-[10px] font-bold text-[#7A1818] mb-1.5">పండితుడి వ్యాఖ్యలు</div>
+            {panditRemarks
+              .split(/\n+/)
+              .filter((line) => line.trim())
+              .map((line, i) => (
+                <p key={i} className="text-[10px] leading-[1.5] text-justify mb-1.5 text-[#241C14]">
+                  {line.trim()}
+                </p>
+              ))}
+          </div>
+        ) : (
+          <div className="border border-[#8B6914]/60 bg-[#FFFDF6] p-3 mb-3">
+            <div className="text-[9px] text-[#5C3A21] mb-2">రాయడానికి చోటు (చేత్తో రాసుకోవచ్చు):</div>
+            {Array.from({ length: 18 }, (_, i) => (
+              <div key={i} className="border-b border-[#8B6914]/35 h-[7.2mm]" />
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[9px]">
+          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+            <div className="font-bold text-[#7A1818] mb-1">గమనించవలసిన 3 అంశాలు</div>
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="border-b border-[#8B6914]/35 h-[6mm]" />
+            ))}
+          </div>
+          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+            <div className="font-bold text-[#7A1818] mb-1">చేయించవలసిన పరిహారాలు</div>
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="border-b border-[#8B6914]/35 h-[6mm]" />
+            ))}
+          </div>
+          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+            <div className="font-bold text-[#7A1818] mb-1">తదుపరి సంప్రదింపు తేదీ</div>
+            <div className="border-b border-[#8B6914]/35 h-[6mm]" />
+            <div className="mt-2 text-[8.4px] text-[#5C3A21]">
+              సంతకం: ______________________
+            </div>
+          </div>
+        </div>
+
+        <ReferrerBrandFooter referrer={referrer} />
+      </section>
     </div>
   );
 };
