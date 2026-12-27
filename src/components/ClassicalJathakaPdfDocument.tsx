@@ -556,28 +556,27 @@ export const ClassicalJathakaPdfDocument: React.FC<
     pageTitleTe,
   }) => (
     <header className="grantha-runhead">
-      <div className="grantha-masthead">
-        <span className="grantha-masthead-title">శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం</span>
+      {/* ముద్రిత గ్రంథం శీర్షిక — రెండు వరుసలు: గ్రంథం పేరు — ఈ పుట విషయం */}
+      <div className="grantha-headline">
+        <span className="grantha-headline-book">శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం</span>
+        <span className="grantha-headline-book-sub"> (దృక్ సిద్ధాంత ప్రమాణం) — </span>
+        <span className="grantha-headline-chapter">{pageTitleTe}</span>
+      </div>
+      <div className="grantha-runmeta">
+        <span>
+          జాతకులు: <strong>{chart.input.name}</strong> ({chart.input.date} · {chart.input.time})
+          {GRANTHA_PAGES[pageNum - 1] && (
+            <>
+              <span className="grantha-runmeta-sep">|</span>
+              <span className="grantha-runpart">
+                {GRANTHA_PAGES[pageNum - 1].partTe.split(' · ')[1] ?? GRANTHA_PAGES[pageNum - 1].partTe}
+              </span>
+            </>
+          )}
+        </span>
         <span className="grantha-folio">
           పుట {pageNum} / {TOTAL_PAGES}
         </span>
-      </div>
-      <h2 className="grantha-runtitle">{pageTitleTe}</h2>
-      <div className="grantha-runmeta">
-        {GRANTHA_PAGES[pageNum - 1] && (
-          <>
-            <span className="grantha-runpart">
-              భాగం {granthaPartsTe().findIndex((pt) => pt.partTe === GRANTHA_PAGES[pageNum - 1].partTe) + 1}
-              {' / '}
-              {granthaPartsTe().length}
-              {' · '}
-              {GRANTHA_PAGES[pageNum - 1].partTe.split(' · ')[1] ?? GRANTHA_PAGES[pageNum - 1].partTe}
-            </span>
-            <span className="grantha-runmeta-sep">·</span>
-          </>
-        )}
-        జాతకులు: <strong>{chart.input.name}</strong> · {chart.input.date} · {chart.input.time}
-        <span className="grantha-runmeta-sep">·</span> దృక్ సిద్ధాంత ప్రమాణం · నిరయన లాహిరి
       </div>
     </header>
   );

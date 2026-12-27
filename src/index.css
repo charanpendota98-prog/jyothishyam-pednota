@@ -524,7 +524,7 @@
 
 .pdf-a4-export .classical-grantha-page th,
 .pdf-a4-export .classical-grantha-page td {
-  padding: 0.55mm 0.85mm !important;
+  padding: 0.7mm 1mm !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[7\.4px\],
@@ -535,19 +535,19 @@
 .pdf-a4-export .classical-grantha-page .text-\[8\.4px\],
 .pdf-a4-export .classical-grantha-page .text-\[8\.5px\],
 .pdf-a4-export .classical-grantha-page .text-\[8\.6px\] {
-  font-size: 6.4pt !important;
+  font-size: 7.3pt !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[9px\],
 .pdf-a4-export .classical-grantha-page .text-\[9\.5px\],
 .pdf-a4-export .classical-grantha-page .text-\[10px\],
 .pdf-a4-export .classical-grantha-page .text-\[10\.5px\] {
-  font-size: 7.6pt !important;
+  font-size: 8.3pt !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[11px\],
 .pdf-a4-export .classical-grantha-page .text-\[12px\] {
-  font-size: 8.4pt !important;
+  font-size: 9.2pt !important;
 }
 
 .classical-pdf-page {
@@ -616,11 +616,12 @@
   max-width: 194mm !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 4.4mm 4.5mm 3.6mm !important;
+  padding: 4.6mm 4.9mm 3.8mm !important;
   border-width: 1.2pt !important;
   box-shadow: none !important;
-  font-size: 7.9pt !important;
-  line-height: 1.55 !important;
+  /* రిఫరెన్స్ గ్రంథం (యూజర్ PDF) సాంద్రత — పెద్ద, పుస్తక శైలి అక్షరాలు */
+  font-size: 9.2pt !important;
+  line-height: 1.5 !important;
 }
 
 .pdf-a4-export .classical-grantha-page table {
@@ -638,7 +639,7 @@
 
 .pdf-a4-export .classical-grantha-page th,
 .pdf-a4-export .classical-grantha-page td {
-  padding: 0.55mm 0.85mm !important;
+  padding: 0.7mm 1mm !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[7\.4px\],
@@ -649,19 +650,19 @@
 .pdf-a4-export .classical-grantha-page .text-\[8\.4px\],
 .pdf-a4-export .classical-grantha-page .text-\[8\.5px\],
 .pdf-a4-export .classical-grantha-page .text-\[8\.6px\] {
-  font-size: 6.4pt !important;
+  font-size: 7.3pt !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[9px\],
 .pdf-a4-export .classical-grantha-page .text-\[9\.5px\],
 .pdf-a4-export .classical-grantha-page .text-\[10px\],
 .pdf-a4-export .classical-grantha-page .text-\[10\.5px\] {
-  font-size: 7.6pt !important;
+  font-size: 8.3pt !important;
 }
 
 .pdf-a4-export .classical-grantha-page .text-\[11px\],
 .pdf-a4-export .classical-grantha-page .text-\[12px\] {
-  font-size: 8.4pt !important;
+  font-size: 9.2pt !important;
 }
 
 .classical-pdf-page {
@@ -1166,64 +1167,50 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
 
 /* ── రన్నింగ్ హెడ్: మాస్ట్‌హెడ్ · అధ్యాయ శీర్షిక · జాతకుని వరుస ───────── */
 .grantha-runhead {
-  border-bottom: 1.4pt double #7A1818;
-  padding-bottom: 1.6mm;
-  margin-bottom: 2.6mm;
+  border-bottom: 1.1pt solid #7A1818;
+  padding-bottom: 1.1mm;
+  margin-bottom: 2.2mm;
 }
-.grantha-masthead {
+/* శీర్షిక — గ్రంథం పేరు, ఆ పైన ఈ పుట విషయం (ఒకే వాక్యంగా మడతపడుతుంది) */
+.grantha-headline {
+  font-family: 'Noto Sans Telugu', 'Noto Sans Devanagari', Georgia, serif;
+  font-size: 7.4pt;
+  line-height: 1.55;
+  color: #3A0C0C;
+  letter-spacing: 0.005em;
+}
+.grantha-headline-book { font-weight: 700; }
+.grantha-headline-book-sub { font-weight: 600; color: #5C3A21; }
+.grantha-headline-chapter { font-weight: 700; color: #7A1818; }
+/* మెటా వరుస — జాతకులు | భాగం … కుడివైపు పుట ఫలకం */
+.grantha-runmeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2mm;
-  flex-wrap: nowrap;
+  margin-top: 0.5mm;
+  font-size: 6.8pt;
+  line-height: 1.55;
+  color: #6B5540;
 }
-.grantha-masthead-title {
-  font-family: 'Noto Serif Telugu', 'Cormorant Garamond', Georgia, serif;
-  font-size: 7.4pt;
+.grantha-runmeta-sep { margin: 0 1.4mm; color: #A08A6A; }
+.grantha-runpart {
   font-weight: 700;
-  letter-spacing: 0.02em;
   color: #7A1818;
-  white-space: nowrap;
-  line-height: 1.7;
-}
-.grantha-masthead-sub {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 6pt;
-  letter-spacing: 0.06em;
-  color: #8A6B3A;
-  white-space: nowrap;
-  line-height: 1.7;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.02em;
 }
 .grantha-folio {
   flex: 0 0 auto;
-  /* తెలుగు “పుట” అక్షరాలు ఉన్నందున మొదట తెలుగు ఫాంట్, తర్వాత మోనో */
   font-family: 'Noto Sans Telugu', 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 6.6pt;
+  font-size: 6.8pt;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #7A1818;
   background: #FBF0D9;
   border: 0.5pt solid #8B6914;
-  padding: 0.6mm 1.8mm;
-  line-height: 1.6;
+  padding: 0.4mm 1.6mm;
+  line-height: 1.45;
   white-space: nowrap;
-}
-.grantha-runtitle {
-  font-family: 'Noto Serif Telugu', 'Cormorant Garamond', Georgia, serif;
-  font-size: 9.6pt;
-  font-weight: 700;
-  line-height: 1.28;
-  color: #4A1010;
-  margin: 0.9mm 0 0;
-}
-.grantha-runmeta {
-  margin-top: 0.5mm;
-  font-size: 6.4pt;
-  color: #6B5540;
-  letter-spacing: 0.01em;
 }
 
 /* ── పుట లోపల అంతర్గత శీర్షికల సోపానం (uniform hierarchy) ──────────── */
@@ -1264,35 +1251,31 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
    ఎగుమతి కోడ్ పుట ఎత్తు కొలిచి ఈ క్లాస్‌లను తనంతట తానే వేస్తుంది.
    ══════════════════════════════════════════════════════════════════ */
 .pdf-a4-export .classical-grantha-page.pdf-fit-tight {
-  font-size: 7.3pt !important;
-  line-height: 1.48 !important;
+  font-size: 8.6pt !important;
+  line-height: 1.46 !important;
   padding: 3.9mm 4.2mm 3.2mm !important;
 }
 .pdf-a4-export .classical-grantha-page.pdf-fit-tight table {
-  font-size: 6.2pt !important;
-  line-height: 1.5 !important;
+  font-size: 7.1pt !important;
+  line-height: 1.46 !important;
 }
 .pdf-a4-export .classical-grantha-page.pdf-fit-tight th,
 .pdf-a4-export .classical-grantha-page.pdf-fit-tight td {
   padding: 0.4mm 0.7mm !important;
 }
-.pdf-a4-export .classical-grantha-page.pdf-fit-tight .grantha-runtitle {
-  font-size: 8.8pt;
-}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight 
 
 .pdf-a4-export .classical-grantha-page.pdf-fit-tightest {
-  font-size: 6.8pt !important;
+  font-size: 8pt !important;
   line-height: 1.44 !important;
   padding: 3.4mm 3.8mm 3mm !important;
 }
 .pdf-a4-export .classical-grantha-page.pdf-fit-tightest table {
-  font-size: 5.8pt !important;
-  line-height: 1.46 !important;
+  font-size: 6.6pt !important;
+  line-height: 1.44 !important;
 }
 .pdf-a4-export .classical-grantha-page.pdf-fit-tightest th,
 .pdf-a4-export .classical-grantha-page.pdf-fit-tightest td {
   padding: 0.3mm 0.6mm !important;
 }
-.pdf-a4-export .classical-grantha-page.pdf-fit-tightest .grantha-runtitle {
-  font-size: 8.2pt;
-}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest 
