@@ -25,7 +25,9 @@ const TELUGU = /[\u0C00-\u0C7F]/;
 const ASCII_ONLY = /^[\x20-\x7E]+$/;
 
 console.log('1) పుట సంఖ్యలు & id');
-check(GRANTHA_PAGE_COUNT === 46, `పుటలు ${GRANTHA_PAGE_COUNT} (46 ఉండాలి)`);
+// 46 = LifeSign తో సరిపోలిన మూల పుటలు; అది తగ్గకూడదు (పెరగవచ్చు — కొత్త విస్తరణ పుటలు)
+check(GRANTHA_PAGE_COUNT >= 46, `పుటలు ${GRANTHA_PAGE_COUNT} (కనీసం 46 ఉండాలి)`);
+check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT, 'JATHAKAM_PDF_PAGES మ్యాప్‌తో సరిపోలడం లేదు');
 const numsOk = GRANTHA_PAGES.every((p, i) => p.num === i + 1);
 check(numsOk, 'పుట సంఖ్యలు 1…46 వరుసగా లేవు');
 const idsOk = GRANTHA_PAGES.every((p) => p.id === `grantha-p${p.num}`);
@@ -34,7 +36,7 @@ check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT, `JATHAKAM_PDF_PAGES ${JATHAKAM_
 
 console.log('2) శీర్షికలు (తెలుగు)');
 const titles = GRANTHA_PAGES.map((p) => p.titleTe.trim());
-check(new Set(titles).size === 46, `శీర్షికలు పునరావృతమయ్యాయి (${new Set(titles).size}/46 ప్రత్యేకం)`);
+check(new Set(titles).size === GRANTHA_PAGE_COUNT, `శీర్షికలు పునరావృతమయ్యాయి (${new Set(titles).size}/${GRANTHA_PAGE_COUNT} ప్రత్యేకం)`);
 const nonTelugu = GRANTHA_PAGES.filter((p) => !TELUGU.test(p.titleTe));
 check(nonTelugu.length === 0, `తెలుగు లేని శీర్షికలు: ${nonTelugu.map((p) => p.num).join(', ')}`);
 const tooLong = GRANTHA_PAGES.filter((p) => p.titleTe.length > 120);
@@ -67,7 +69,13 @@ for (const p of GRANTHA_PAGES) {
     `పుట ${p.num}: id="${p.id}" ${staticId} సార్లు (ఒకే ఒకసారి ఉండాలి)`);
 }
 const stripCount = (doc.match(/<PageHeaderStrip/g) ?? []).length;
-check(stripCount === 45, `PageHeaderStrip ${stripCount} (45 + పుట 45–46 లూప్ = 46 పుటలు కవర్ అవ్వాలి)`);
+// నేరుగా రాసిన పట్టీలు + లూప్‌లలో ఒకటి (ప్రస్థార 2 పుటలు + ద్వాదశ భావ 12 పుటలు) = మొత్తం పుటలు
+const loopStrip = (doc.match(/<PageHeaderStrip\s+pageNum=\{pageNum\}/g) ?? []).length;
+// లూప్‌లు ఉత్పత్తి చేసే పుటలు: ప్రస్థార 2 + ద్వాదశ భావ 12 = 14
+const LOOP_PAGES = 14;
+check(stripCount - loopStrip + LOOP_PAGES === GRANTHA_PAGE_COUNT,
+  `శీర్షిక పట్టీలు ${stripCount} − లూప్ ${loopStrip} + లూప్ పుటలు ${LOOP_PAGES} ≠ పుటలు ${GRANTHA_PAGE_COUNT}`);
+check(loopStrip === 2, `లూప్ శీర్షిక పట్టీలు ${loopStrip} (2 ఉండాలి — ప్రస్థార + ద్వాదశ భావ)`);
 const stripLoop = /<PageHeaderStrip\s+pageNum=\{pageNum\}/.test(doc);
 check(stripLoop, 'పుట 45–46 లూప్‌లో శీర్షిక పట్టీ లేదు');
 

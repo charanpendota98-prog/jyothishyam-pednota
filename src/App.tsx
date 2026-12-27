@@ -28,6 +28,7 @@ import {
   SouthIndianKundaliSvg,
 } from './components/ChartsSvg.tsx';
 import { JATHAKAM_SECTION_COUNT } from './components/jathakaBookMeta.tsx';
+import { JATHAKAM_PDF_PAGES } from './components/ClassicalJathakaPdfDocument.tsx';
 import { JathakamBookShell } from './components/JathakamBookShell.tsx';
 import { HinduCalendarView } from './components/HinduCalendarView.tsx';
 import { AccuracyLedgerPanel } from './components/AccuracyLedgerPanel.tsx';
@@ -546,7 +547,7 @@ export default function App() {
   }[] = [
     { id: 'home', labelTe: 'హోమ్', shortTe: 'హోమ్', labelEn: 'Home', icon: <Home className="w-5 h-5" /> },
     { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-5 h-5" /> },
-    { id: 'technical_book', labelTe: 'సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)', shortTe: 'గ్రంథం 46', labelEn: 'Complete Jathaka Grantha (46 pages)', icon: <Layers className="w-5 h-5" /> },
+    { id: 'technical_book', labelTe: `సంపూర్ణ జాతక గ్రంథం (${JATHAKAM_PDF_PAGES} పుటలు · PDF)`, shortTe: `గ్రంథం ${JATHAKAM_PDF_PAGES}`, labelEn: `Complete Jathaka Grantha (${JATHAKAM_PDF_PAGES} pages)`, icon: <Layers className="w-5 h-5" /> },
     {
       id: 'premium',
       labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
@@ -563,7 +564,7 @@ export default function App() {
     },
     {
       id: 'jathaka_book',
-      labelTe: 'సంపూర్ణ జాతకం (46 పుటల పూర్తి పుస్తకం)',
+      labelTe: `సంపూర్ణ జాతకం (${JATHAKAM_PDF_PAGES} పుటల పూర్తి పుస్తకం)`,
       shortTe: 'సంపూర్ణ జాతకం',
       labelEn: 'Complete horoscope (full book)',
       icon: <BookOpen className="w-5 h-5" />,
@@ -839,7 +840,7 @@ export default function App() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#C9A96E] text-[#090C18] rounded-lg shadow-md hover:bg-[#d8b97e] transition-colors cursor-pointer"
             >
               <Printer className="w-5 h-5" />
-              సంపూర్ణ జాతక గ్రంథం PDF (46 పుటలు)
+              {`సంపూర్ణ జాతక గ్రంథం PDF (${JATHAKAM_PDF_PAGES} పుటలు)`}
             </button>
 
             <div className="flex items-center bg-[#090C18] p-1 rounded-lg border border-white/10">
@@ -918,7 +919,7 @@ export default function App() {
           <div className="hidden sm:flex flex-wrap items-center gap-2">
             <button onClick={handleTriggerFullPdfDownload} className="gold-btn cursor-pointer">
               <Printer className="w-5 h-5" />
-              గ్రంథం PDF (46 పుటలు)
+              {`గ్రంథం PDF (${JATHAKAM_PDF_PAGES} పుటలు)`}
             </button>
 
             <button
@@ -979,7 +980,7 @@ export default function App() {
           <div className="pt-2">
             <JathakamBookShell
               titleTe="సంపూర్ణ జాతక గ్రంథం — పూర్తి పుస్తకం"
-              subtitleTe={`${chart.input.name || 'జాతకుడు'} · ${chart.input.date} ${chart.input.time} · 12 భాగాలు · ${JATHAKAM_SECTION_COUNT} అధ్యాయాలు ఇక్కడే. పైన ‘పూర్తి గ్రంథం PDF’ బటన్ నొక్కితే 46 పుటల పుస్తకం డౌన్‌లోడ్ అవుతుంది.`}
+              subtitleTe={`${chart.input.name || 'జాతకుడు'} · ${chart.input.date} ${chart.input.time} · 12 భాగాలు · ${JATHAKAM_SECTION_COUNT} అధ్యాయాలు ఇక్కడే. పైన ‘పూర్తి గ్రంథం PDF’ బటన్ నొక్కితే ${JATHAKAM_PDF_PAGES} పుటల పుస్తకం డౌన్‌లోడ్ అవుతుంది.`}
             >
               <SampoornaJathakamView
                 chart={chart}

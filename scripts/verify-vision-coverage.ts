@@ -28,7 +28,8 @@ const COVERED: { n: number; lifeSign: string; marker: string; page: number }[] =
   { n: 12, lifeSign: 'Dasa Periods', marker: 'వింశోత్తరి', page: 10 },
   { n: 13, lifeSign: 'Analysis — షడ్బలం', marker: 'షడ్బల', page: 7 },
   { n: 14, lifeSign: 'Yogas', marker: 'యోగ విచారం', page: 23 },
-  { n: 15, lifeSign: 'General Predictions — 12 భావాలు', marker: 'ద్వాదశ భావ', page: 14 },
+  { n: 15, lifeSign: 'General Predictions — 12 భావాలు (సమగ్ర)', marker: 'ద్వాదశ భావ', page: 14 },
+  { n: 15, lifeSign: 'General Predictions — ప్రతి భావానికి విడి పుట (12)', marker: 'ద్వాదశ భావ విస్తరం', page: 47 },
   { n: 16, lifeSign: 'Dasa / Bhukti Predictions', marker: 'భుక్తి', page: 28 },
   { n: 17, lifeSign: 'Graha Dosha and Remedies', marker: 'దోష', page: 19 },
   { n: 18, lifeSign: 'Transit / Favourable Periods / AshtakaVarga Predictions', marker: 'గోచార', page: 33 },
@@ -36,7 +37,6 @@ const COVERED: { n: number; lifeSign: string; marker: string; page: number }[] =
 
 /** ఇంకా మిగిలినవి — విఫలం కావు, కానీ "అన్నీ పూర్తి" అని చెప్పే ముందు ఇవి తెలియాలి */
 const PENDING: { item: string; why: string }[] = [
-  { item: '12 భావాలకు విడి విడి పుటలు (LifeSign: 17 పుటలు)', why: 'ఇప్పుడు 3 పుటల్లో కుదింపు — పుటలు +9 అవసరం' },
   { item: 'లక్ష్యాల వారీ శుభ కాలాలు (ఉద్యోగం/వివాహం/వ్యాపారం/గృహం)', why: 'ఇప్పుడు సాధారణ ముహూర్త పట్టిక (పుట 32)' },
   { item: 'పండితుడి వ్యాఖ్యలు (Remarks) పుస్తకంలో ముద్రించడం', why: 'UI + నిల్వ కావాలి' },
   { item: 'పంచపక్షి (PanchaPakshi)', why: 'కొత్త ఇంజిన్ కావాలి' },

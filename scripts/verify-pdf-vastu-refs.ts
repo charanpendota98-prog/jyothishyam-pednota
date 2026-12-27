@@ -268,7 +268,7 @@ check(GRANTHA_PAGES.length === GRANTHA_PAGE_COUNT && GRANTHA_PAGE_COUNT === JATH
 GRANTHA_PAGES.forEach((p, i) => {
   check(p.num === i + 1 && p.id === `grantha-p${i + 1}`, `Page ${i + 1} densely numbered with matching anchor`);
 });
-check(JATHAKAM_PDF_PAGES === 46, 'The book is 46 pages — 37 core + 9 extended calculation tables');
+check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT && JATHAKAM_PDF_PAGES >= 46, `The book is at least 46 pages (now ${JATHAKAM_PDF_PAGES}) — core + extended tables + 12 bhava expansion pages`);
 check(GRANTHA_PAGES[36].titleEn.includes('Standard Printed Editions'), 'Page 37 is the Standard Printed Editions appendix');
 // కొత్త విస్తృత పుటలు (38–44) — AstroSuite LifeSign పోలిక తర్వాత చేర్చినవి.
 check(GRANTHA_PAGES[37].id === 'grantha-p38' && GRANTHA_PAGES[37].titleEn.includes('Shodasavarga Charts I'), 'Page 38 is Shodasavarga charts I');
@@ -391,16 +391,16 @@ check(!markup.includes('Infinity'), 'No Infinity leak in the book');
   const all = [appSrc, homeSrc, bookSrc, readerSrc].join('\n');
   check(!all.includes('పూర్తి జాతకం'), 'పేరు స్పష్టత: "పూర్తి జాతకం" అనే అస్పష్ట మాట ఎక్కడా లేదు');
   check(
-    appSrc.includes('సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)') && homeSrc.includes('సంపూర్ణ జాతక గ్రంథం'),
-    '46-పుటల పుస్తకం పేరు: సంపూర్ణ జాతక గ్రంథం (46 పుటలు)'
+    /సంపూర్ణ జాతక గ్రంథం \(\$\{JATHAKAM_PDF_PAGES\} పుటలు · PDF\)/.test(appSrc) && homeSrc.includes('సంపూర్ణ జాతక గ్రంథం'),
+    'పుస్తకం పేరు: సంపూర్ణ జాతక గ్రంథం (${JATHAKAM_PDF_PAGES} పుటలు) — సంఖ్య డైనమిక్'
   );
   check(
-    appSrc.includes('సంపూర్ణ జాతకం (46 పుటల పూర్తి పుస్తకం)') && readerSrc.includes('సులభ పఠనం'),
-    'ప్రధాన ట్యాబ్: సంపూర్ణ జాతకం (46 పుటల పూర్తి పుస్తకం)'
+    /సంపూర్ణ జాతకం \(\$\{JATHAKAM_PDF_PAGES\} పుటల పూర్తి పుస్తకం\)/.test(appSrc) && readerSrc.includes('సులభ పఠనం'),
+    'ప్రధాన ట్యాబ్: సంపూర్ణ జాతకం (${JATHAKAM_PDF_PAGES} పుటల పూర్తి పుస్తకం)'
   );
   check(
-    bookSrc.includes('పూర్తి గ్రంథం PDF — {JATHAKAM_PDF_PAGES} పుటలు (ఒకే నొక్కుడు)'),
-    'గ్రంథ పుట: డౌన్‌లోడ్ బటన్ — ఒకే నొక్కుడుతో 46 పుటలు, పుటల సంఖ్య స్పష్టం'
+    bookSrc.includes('PDF డౌన్‌లోడ్ — పూర్తి పుస్తకం ({JATHAKAM_PDF_PAGES} పుటలు · ఒకే నొక్కుడు)'),
+    'గ్రంథ పుట: డౌన్‌లోడ్ బటన్ — ఒకే నొక్కుడుతో పూర్తి పుస్తకం, పుటల సంఖ్య స్పష్టం'
   );
 }
 

@@ -4093,6 +4093,96 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </section>
         );
       })}
+      {/* ── పుట 47–58: ద్వాదశ భావ విస్తరం — ప్రతి భావానికి ఒక ప్రత్యేక పుట (LifeSign 17 పుటల శైలి) ── */}
+      {vistaraDeep.bhavas.map((bh, idx) => {
+        const pageNum = 47 + idx;
+        return (
+          <section
+            key={`bhava-vistara-${bh.house}`}
+            id={`grantha-p${pageNum}`}
+            className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl"
+          >
+            <PageHeaderStrip
+              pageNum={pageNum}
+              pageTitleTe={`ద్వాదశ భావ విస్తరం — ${bh.house}. ${bh.titleTe} (${bh.rasiTe})`}
+            />
+
+            {/* భావ ముఖ్య సంగ్రహం */}
+            <div className="border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
+              <div className="font-bold text-[#7A1818] text-[11px] mb-1">
+                {bh.house}. {bh.titleTe} · {bh.rasiTe} · అధిపతి {bh.lordTe}
+              </div>
+              <div className="text-[#3B2A1A]">{bh.themeTe}</div>
+              <div className="mt-1 text-[#144D3E] font-semibold">{bh.verdictTe}</div>
+            </div>
+
+            {/* భావ కారక సంఖ్యలు */}
+            <table className="w-full border-collapse border border-[#8B6914] text-[9px] mb-3">
+              <thead>
+                <tr className="bg-[#7A1818] text-white">
+                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">అంశం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">వివరం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">అంశం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">వివరం</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-[#FFFEFA]">
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">భావాధిపతి</td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                    {bh.lordTe} ({bh.lordHouse}వ భావంలో · {bh.lordDignityTe} · షడ్బల నిష్పత్తి {bh.lordShadbalaRatio.toFixed(2)})
+                  </td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">నివాస గ్రహాలు</td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                    {bh.occupantsTe.length ? `${bh.occupantsTe.join(', ')} (${bh.occupantNatureTe})` : 'ఖాళీ'}
+                  </td>
+                </tr>
+                <tr className="bg-[#F9F4E8]">
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">దృష్టి</td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                    {bh.aspectersTe.length ? bh.aspectersTe.join(', ') : 'ఎవరూ లేరు'} · శుభ {bh.beneficAspects} / పాప {bh.maleficAspects}
+                  </td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">అష్టకవర్గ బిందువులు</td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                    {bh.sav} ({bh.savBandTe}) · భావ బలం {bh.scorePct}%
+                  </td>
+                </tr>
+                <tr className="bg-[#FFFEFA]">
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">భావ వర్గం</td>
+                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50" colSpan={3}>{bh.houseClassTe}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            {/* సూక్ష్మ విచారాలు */}
+            <div className="space-y-1.5 mb-3">
+              {bh.sections.map((sec) => (
+                <div key={sec.headingTe} className="text-[9.5px] leading-snug">
+                  <div className="font-bold text-[#7A1818]">{sec.headingTe}</div>
+                  <div className="text-[#241C14] text-justify">{sec.bodyTe}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* కాలం & పరిహారం */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[9px]">
+              <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+                <div className="font-bold text-[#7A1818] mb-0.5">ఫలం కనిపించే కాలం (దశా · గోచారం)</div>
+                <ul className="list-disc pl-3.5 space-y-0.5">
+                  {bh.timingTe.map((t, i) => (
+                    <li key={i}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="border border-[#8B6914] bg-[#FFFDF6] p-2">
+                <div className="font-bold text-[#7A1818] mb-0.5">పరిహారం</div>
+                <div className="text-justify">{bh.remedyTe}</div>
+              </div>
+            </div>
+            <ReferrerBrandFooter referrer={referrer} />
+          </section>
+        );
+      })}
     </div>
   );
 };
