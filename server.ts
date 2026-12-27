@@ -101,10 +101,23 @@ const ragRateLimit = rateLimit({
   prefix: 'rag',
 });
 
+/**
+ * ఫ్రేమ్ అనుమతి. డిఫాల్ట్: ఎవరూ embed చేయలేరు (`none` / DENY) — ఇదే సురక్షితం.
+ * ప్రీవ్యూ/డెమో హోస్ట్ కోసం మాత్రమే `FRAME_ANCESTORS` ఇవ్వాలి, ఉదా:
+ *   FRAME_ANCESTORS="https://*.e2b.app"
+ * ఆ విలువ ఇచ్చినప్పుడు మాత్రమే ఫ్రేమ్ తెరుచుకుంటుంది — లేకపోతే మార్పు లేదు.
+ */
+const FRAME_ANCESTORS = (process.env.FRAME_ANCESTORS ?? '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter((value) => value === "'self'" || /^https:\/\/[A-Za-z0-9.*:_-]+$/.test(value))
+  .join(' ');
+
 /** Baseline response headers for every request. */
 function securityHeaders(_req: Request, res: Response, next: NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  // CSP ఉన్నప్పుడు బ్రౌజర్లు X-Frame-Options ను పట్టించుకోవు; రెండూ ఒకే అర్థంలో ఉంచుతాం.
+  if (!FRAME_ANCESTORS) res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -116,7 +129,7 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
-        "frame-ancestors 'none'",
+        `frame-ancestors ${FRAME_ANCESTORS || "'none'"}`,
         "form-action 'self'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",

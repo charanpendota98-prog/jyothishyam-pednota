@@ -51,6 +51,13 @@ check(/CALC_RATE_LIMIT_PER_MIN/.test(server) && /CALC_RATE_LIMIT_PER_MIN/.test(e
 check(/RAG_RATE_LIMIT_PER_MIN/.test(server) && /RAG_RATE_LIMIT_PER_MIN/.test(envExample), 'RAG రేట్ పరిమితి env ద్వారా మార్చగలిగేది');
 check(!/calcRateLimit\s*=\s*rateLimit\(\{[^}]*max:\s*0/.test(server), 'పరిమితి సున్నాకు సెట్ చేయలేదు');
 
+/* ---------------- ఫ్రేమ్ అనుమతి (ప్రీవ్యూ) ---------------- */
+check(server.includes("res.setHeader('X-Frame-Options', 'DENY')"), 'డిఫాల్ట్‌గా ఫ్రేమ్ నిరోధం (DENY) ఉంది');
+check(server.includes('frame-ancestors ${FRAME_ANCESTORS || "\'none\'"'), 'frame-ancestors డిఫాల్ట్ none, env తో మాత్రమే మారుతుంది');
+check(server.includes('const FRAME_ANCESTORS'), 'FRAME_ANCESTORS allowlist ఉంది');
+check(server.includes("/^https:\\/\\/[A-Za-z0-9.*:_-]+$/"), 'ఫ్రేమ్ అనుమతి https హోస్ట్ నమూనాకే పరిమితం');
+check(envExample.includes('FRAME_ANCESTORS'), '.env.example లో FRAME_ANCESTORS వివరణ ఉంది');
+
 /* ---------------- భద్రతా తనిఖీ సేవలోనూ ---------------- */
 check(/import \{ reviewSafetyText \}/.test(server), 'సేవ AI వచనంపై భద్రతా తనిఖీని పిలుస్తుంది');
 check(/safety: \{ ok: safety\.ok/.test(server), 'AI సమాధానంతో భద్రతా ఫలితం తిరిగి ఇస్తుంది');

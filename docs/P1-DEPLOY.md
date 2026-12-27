@@ -32,6 +32,19 @@ P0 నివేదికలో మిగిలిన మూడు అంశా�
 AI సమాధానం (`/api/ai/chat`) ఇప్పుడు `safety: { ok, flagged }` తో వస్తుంది; గుర్తించిన
 మాటలు సురక్షిత మాటకు మార్చి ఇస్తాము. ఈ తనిఖీ ఏజెంట్ పరిమితి కాదు — టెంప్లేట్ నియమాలు మాత్రమే.
 
+## 3.1 ఫ్రేమ్ అనుమతి (ప్రీవ్యూ కోసం మాత్రమే)
+
+డిఫాల్ట్‌గా యాప్‌ను ఏ iframe లోనూ పెట్టలేరు: `X-Frame-Options: DENY` +
+CSP `frame-ancestors 'none'`. లైవ్ ప్రీవ్యూలో చూపించాల్సినప్పుడు **మాత్రమే**:
+
+```bash
+FRAME_ANCESTORS='https://*.e2b.app' HOST=0.0.0.0 PORT=4173 NODE_ENV=production npx tsx server.ts
+```
+
+ఆ విలువ https హోస్ట్ నమూనాలకే పరిమితం (allowlist); ఇచ్చినప్పుడు `X-Frame-Options`
+పంపబడదు, CSP లో `frame-ancestors https://*.e2b.app` వెళ్తుంది. `.env.example` లో
+వివరణ ఉంది; `verify:p1` ఈ రెండు స్థితులను తనిఖీ చేస్తుంది.
+
 ## 4. తనిఖీలు
 
 ```
