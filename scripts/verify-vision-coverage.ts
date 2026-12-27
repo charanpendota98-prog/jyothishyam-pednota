@@ -17,7 +17,7 @@ const COVERED: { n: number; lifeSign: string; marker: string; page: number }[] =
   { n: 1, lifeSign: 'Introduction (గణేశ/జననీ శ్లోకం)', marker: 'శ్రీ గణాధిపతయే నమః', page: 1 },
   { n: 2, lifeSign: 'Panchanga Predictions', marker: 'పంచాంగ అంగములు', page: 1 },
   { n: 3, lifeSign: 'First Page (వ్యక్తిగత వివరాలు)', marker: 'జన్మ వివరములు', page: 1 },
-  { n: 4, lifeSign: 'Basic Calculations — నిరయన స్ఫుటాలు', marker: 'నిరయన స్ఫుటం', page: 1 },
+  { n: 4, lifeSign: 'Basic Calculations — నిరయన స్ఫుటాలు', marker: 'నిరయన గ్రహ స్ఫుటములు', page: 1 },
   { n: 5, lifeSign: 'Basic Calculations — ప్రత్యేక రాశి చక్రం', marker: 'ప్రత్యేక రాశి చక్రం', page: 4 },
   { n: 6, lifeSign: 'Basic Calculations — భావ చలితం', marker: 'భావ చలిత', page: 4 },
   { n: 7, lifeSign: 'Upagrahas (ధూమాది/గుళికాది)', marker: 'ఉపగ్రహ', page: 4 },

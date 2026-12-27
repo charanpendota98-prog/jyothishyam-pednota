@@ -3,8 +3,6 @@ import { ACCURACY } from '../engine/accuracySummary.ts';
 import type { CompleteChartResult } from '../engine/ephemeris.ts';
 import type { CompleteTeluguJathakamReport } from '../engine/teluguJathakam.ts';
 import { TELUGU_PLANETS, TELUGU_RASIS } from '../engine/teluguJathakam.ts';
-import { GRANTHAS } from '../engine/classicalSources.ts';
-import { STANDARD_EDITIONS } from '../engine/classicalCitations.ts';
 import {
   referrerFooterLine,
   referrerIntroHeading,
@@ -23,6 +21,7 @@ import {
   granthaAnchor,
   granthaPartsTe,
 } from '../engine/granthaPageMap.ts';
+import { maskSourceNamesTe } from '../engine/sourceDisclosure.ts';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
 import { computeYogaVichara } from '../engine/yogaVicharaEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
@@ -502,6 +501,80 @@ const BhuktiPhalaPage: React.FC<{
       </section>
 );
 
+/**
+ * పుస్తకంలోని ప్రతి వాక్యాన్ని మూల-గ్రంథ ముసుగు ద్వారా పంపుతుంది.
+ * JSX చెట్టులో string పిల్లలు మాత్రమే మారుతాయి — className/అంకెలు మారవు.
+ */
+function maskDeep(node: React.ReactNode): React.ReactNode {
+  if (typeof node === 'string') return maskSourceNamesTe(node);
+  if (Array.isArray(node)) {
+    // ముసుగు వేసిన తర్వాత కొత్త array అవుతుంది — React కీ హెచ్చరిక రాకుండా కీ ఇస్తాం.
+    return node.map((child, i) => {
+      const masked = maskDeep(child);
+      if (React.isValidElement(masked) && masked.key == null) {
+        return React.cloneElement(masked, { key: `mk-${i}` });
+      }
+      return masked;
+    });
+  }
+  if (React.isValidElement(node)) {
+    const el = node as React.ReactElement<Record<string, unknown> & { children?: React.ReactNode }>;
+    const props = el.props ?? {};
+    const nextProps: Record<string, unknown> = {};
+    let propsChanged = false;
+    for (const [key, value] of Object.entries(props)) {
+      if (key === 'children' || typeof value === 'function' || value == null) {
+        nextProps[key] = value;
+        continue;
+      }
+      const masked = maskValueDeep(value);
+      if (masked !== value) propsChanged = true;
+      nextProps[key] = masked;
+    }
+    const maskedChildren = props.children === undefined ? undefined : maskDeep(props.children);
+    if (!propsChanged && maskedChildren === props.children) return el;
+    return React.cloneElement(
+      el as React.ReactElement<Record<string, unknown>>,
+      nextProps,
+      maskedChildren
+    );
+  }
+  return node;
+}
+
+/**
+ * పిల్ల కాంపొనెంట్లకు వెళ్లే డేటా (object/array) లోపల ఉన్న వాక్యాలను కూడా ముసుగు చేస్తుంది.
+ * ఉదా. `rows={[{ noteTe: 'మూలం: …' }]}` — ఇది children కాదు, prop; అందుకే విడిగా.
+ */
+function maskValueDeep(value: unknown, depth = 0): unknown {
+  if (typeof value === 'string') return maskSourceNamesTe(value);
+  if (depth > 6 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    let changed = false;
+    const out = value.map((v) => {
+      const m = maskValueDeep(v, depth + 1);
+      if (m !== v) changed = true;
+      return m;
+    });
+    return changed ? out : value;
+  }
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) return value;
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    const m = maskValueDeep(v, depth + 1);
+    if (m !== v) changed = true;
+    out[k] = m;
+  }
+  return changed ? out : value;
+}
+
+/** పుస్తక మూలాన్ని ముసుగుతో చుట్టే చిన్న సహాయకం. */
+function maskBookSources(node: React.ReactElement): React.ReactElement {
+  return maskDeep(node) as React.ReactElement;
+}
+
 export const ClassicalJathakaPdfDocument: React.FC<
   ClassicalJathakaPdfDocumentProps
 > = ({
@@ -538,6 +611,49 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const vargaBheda = React.useMemo(() => computeVargaBheda(computeVargaVimshopaka(chart)), [chart]);
   /** కళి దినం (కలి ఆహర్గణం) — కలియుగ ప్రారంభం (క్రీ.పూ. 3102 ఫిబ్రవరి 18, JD 588465.5) నుంచి గడిచిన రోజులు. */
   const kaliDinam = Math.floor((chart.julianDay ?? 0) - 588465.5);
+
+  /** శీర్షికలో మాట ఆధారంగా పుట సంఖ్య (పఠన మార్గదర్శిని కోసం). */
+  const pageOf = (keyword: string): string => {
+    const hit = GRANTHA_PAGES.find((pg) => pg.titleTe.includes(keyword));
+    return hit ? String(hit.num) : '—';
+  };
+
+  /** పఠన మార్గదర్శిని — 24 ప్రశ్నలు, రెండు కాలమ్లలో 12 వరుసలు.  */
+  const READING_GUIDE_ROWS: Array<Array<[string, string]>> = (() => {
+    const pairs: Array<[string, string]> = [
+      ['నా లగ్నం, రాశి, నక్షత్రం ఏమిటి?', pageOf('ముఖపత్రం')],
+      ['ఇప్పుడు ఏ దశ నడుస్తోంది?', pageOf('మహాదశా')],
+      ['నా భావ చక్రం, భావ చలితం, ఉపగ్రహాలు?', pageOf('భావ చలితం')],
+      ['రాబోయే 12 నెలలు ఎలా ఉన్నాయి?', pageOf('దశా × గోచార')],
+      ['నా వ్యక్తిత్వం, శరీరం ఎలా ఉంటాయి?', pageOf('1. తను')],
+      ['నా దశల పూర్తి పట్టిక (81 భుక్తులు)?', pageOf('81 మహాదశా')],
+      ['నా ధనం, కుటుంబం, మాట?', pageOf('2. ధన')],
+      ['నా దశలకు ఫలాలు?', pageOf('భుక్తి ఫలాలు')],
+      ['ధైర్యం, సహోదరులు, ప్రయత్నం?', pageOf('3. సహజ')],
+      ['నా జీవన రంగాలు (ఆరోగ్యం/ధనం/వృత్తి)?', pageOf('జీవిత విస్తర')],
+      ['ఇల్లు, భూమి, విద్య, తల్లి?', pageOf('4. సుఖ')],
+      ['నా గ్రహ సహాయకులు ఎవరు?', pageOf('గ్రహ సహాయకులు')],
+      ['సంతానం, బుద్ధి, పూర్వ పుణ్యం?', pageOf('5. సుత')],
+      ['నా 16 వర్గాలు (D1–D60)?', pageOf('షోడశవర్గ')],
+      ['శత్రువులు, రోగం, రుణం?', pageOf('6. శత్రు')],
+      ['నా ఉపగ్రహాలు (ధూమాది)?', pageOf('ఉపగ్రహ గణాలు')],
+      ['వివాహం, భాగస్వామి?', pageOf('7. కళత్ర')],
+      ['నా జైమిని కారకులు, ఆరూఢ?', pageOf('జైమిని')],
+      ['ఆయుష్షు, మారకం, గూఢ విద్య?', pageOf('8. ఆయుర్')],
+      ['నా గ్రహ మైత్రి (స్థిర/తాత్కాలిక)?', pageOf('మైత్రి త్రయం')],
+      ['భాగ్యం, ధర్మం, గురువు?', pageOf('9. భాగ్య')],
+      ['నా గ్రహ అవస్థలు, ఇష్ట/కష్ట ఫలం?', pageOf('గ్రహ అవస్థలు')],
+      ['వృత్తి, కీర్తి, అధికారం?', pageOf('10. కర్మ')],
+      ['రాబోయే గోచారం, సాడే సాతి?', pageOf('గోచార')],
+      ['ఆదాయం, లాభం, కోరికలు?', pageOf('11. లాభ')],
+      ['ఉద్యోగం/వివాహానికి శుభ ముహూర్తం?', pageOf('శుభ ముహూర్తాలు')],
+      ['వ్యయం, మోక్షం, విదేశం?', pageOf('12. వ్యయ')],
+      ['నా జన్మ పక్షి (పంచపక్షి)?', pageOf('పంచపక్షి')],
+    ];
+    const rows: Array<Array<[string, string]>> = [];
+    for (let i = 0; i < pairs.length; i += 2) rows.push(pairs.slice(i, i + 2));
+    return rows;
+  })();
 
   /**
    * లక్ష్యాల వారీ శుభ కాలాలు — ఉద్యోగం · వివాహం · వ్యాపారం · గృహప్రవేశం.
@@ -669,7 +785,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
   // ప్రమాణ పట్టిక — ప్రతి వాక్యానికి ఆధారం (ఇంజిన్ నుంచే, చేతితో కాదు)
   const provenance = buildGranthaProvenance(chart);
 
-  return (
+  return maskBookSources(
     <div className="classical-grantha-root space-y-8 text-[#181412]" data-tiny-ok>
       {/* ===================================================================== */}
       {/* PAGE 1: MUKHAPATRAM, SWASTISRI PROCLAMATION, PANCHANGA, D1 & D9, SPHUTAS */}
@@ -900,49 +1016,24 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         {/* Complete Nirayana Graha & Upagraha Sphuta Table (with KP Sub-Lord) */}
-        <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+        <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
           <thead>
             <tr className="bg-[#7A1818] text-white">
-              <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం / ప్రమాణం</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">నిరయన స్ఫుటం (DMS)</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">రాశి (D1) & డిగ్రీ</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">నక్షత్రం (పాదం)</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">నక్షత్రాధిపతి</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">KP సబ్-లార్డ్ / సబ్-సబ్</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">రాశ్యాధిపతి</th>
-              <th className="py-1 px-2 text-left border border-[#8B6914]">భావం & గమన స్థితి</th>
+              <th className="py-1 px-2 text-left font-bold">మీ ప్రశ్న</th>
+              <th className="py-1 px-2 text-left font-bold w-[9%]">పుట</th>
+              <th className="py-1 px-2 text-left font-bold border-l border-white/30">మీ ప్రశ్న</th>
+              <th className="py-1 px-2 text-left font-bold w-[9%]">పుట</th>
             </tr>
           </thead>
-          <tbody>
-            {astroVisionReport.nirayanaSphutaTable.map((row, idx) => (
-              <tr
-                key={row.bodyId}
-                className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}
-              >
-                <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
-                  {row.glyph} {row.bodyNameTe}
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50 font-mono-tabular">
-                  {row.absoluteSiderealDMS}
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50 font-semibold">
-                  {row.rasiNameTe} ({row.degreeInSignDMS})
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50 font-semibold text-[#144D3E]">
-                  {row.nakshatraNameTe} ({row.pada}వ పా.)
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50">
-                  {row.nakshatraLordTe}
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
-                  {row.subLordTe} / {row.subSubLordTe}
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50">
-                  {row.rasiLordTe}
-                </td>
-                <td className="py-1 px-2 border border-[#8B6914]/50">
-                  {row.houseNumber > 0 ? `${row.houseNumber}వ భా.` : '1వ భా.'} · {row.motionStatusTe}
-                </td>
+          <tbody className="divide-y divide-[#8B6914]/40">
+            {READING_GUIDE_ROWS.map((row, i) => (
+              <tr key={i} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                {row.map(([q, pg], j) => (
+                  <React.Fragment key={j}>
+                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#8B6914]/40' : ''}`}>{q}</td>
+                    <td className="py-1 px-2 font-mono-tabular font-bold text-[#7A1818] whitespace-nowrap">{pg}</td>
+                  </React.Fragment>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -979,7 +1070,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <strong> గ్రహ అవస్థలు</strong> (బాలాది · దీప్తాది · జాగ్రదాది · గ్రహ యుద్ధం · అస్తంగతం), షడ్బలం, అష్టకవర్గం,
           కాల చక్రం (81 భుక్తులు), నవగ్రహ-ద్వాదశ భావ విచారాలు, యోగ-దోష పరిశీలన, పరిహారాలు,
           <strong> దశా × గోచార సమన్వయం</strong> (రాబోయే 12 నెలలు · ప్రత్యంతర దశలు), <strong>గోచార ఫలం</strong>
-          (సాడే సాతి · వేధ), చివరగా గ్రంథ మండలం (మూల గ్రంథాలు) మరియు గణన పద్ధతి.
+          (సాడే సాతి · వేధ), చివరగా పఠన మార్గదర్శిని, గణన పద్ధతి మరియు 16 ముఖ్య అంకెల సారాంశం.
           ఏ అంశాన్ని ఎక్కడ వెతకాలో క్రింది సూచిక చెబుతుంది.
         </div>
 
@@ -1430,7 +1521,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
             10. సప్తగ్రహ షడ్బల పిండం మరియు ఇష్ట ఫల - కష్ట ఫల పట్టిక (Shadbala & Ishta-Kashta Phala in Shashtiamsas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
                 <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
@@ -1494,7 +1585,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
             11. ద్వాదశ భావ బల పట్టిక & కర్తరి యోగ స్థితి (12-House Bhava Bala in Virupas & Rupas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
                 <th className="py-1 px-2 text-left border border-[#8B6914]">భావం</th>
@@ -1545,7 +1636,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
             12. త్రివిధ గ్రహావస్థలు (Baladi, Jagradadi & Deeptadi Avasthas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
                 <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం</th>
@@ -1595,7 +1686,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
             13. భిన్నాష్టకవర్గ & సర్వాష్టకవర్గ బిందు పట్టిక + త్రికోణ/ఏకాధిపత్య శోధన & శోధ్య పిండములు
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
                 <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
@@ -1683,7 +1774,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
             14. మహర్షి పరాశర సుదర్శన చక్ర త్రి-కోణ సమన్వయ పట్టిక (Lagna - Chandra - Surya 12-House Synthesis)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
                 <th className="py-1 px-2 text-left border border-[#8B6914]">భావం</th>
@@ -3652,92 +3743,48 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* PAGE 24: GRANTHA MANDALA — SOURCE APPENDIX                             */}
       {/* ===================================================================== */}
       <section id="grantha-p35" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={35} pageTitleTe="గ్రంథ మండలం — మూల ఆధార గ్రంథములు & సిద్ధాంత ప్రమాణం" />
+        <PageHeaderStrip pageNum={35} pageTitleTe="పఠన మార్గదర్శిని — మీ ప్రశ్నకు సమాధానం ఏ పుటలో" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[11px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">గ్రంథ ప్రమాణ వాక్యం: </strong>
-          గ్రహ స్ఫుటాలు, భావ చలితం, దశలు, అష్టకవర్గం, గోచారం, ముహూర్తం, వాస్తు దిక్కులు — ప్రతి గణన ఏ మూల గ్రంథం
-          నుంచి వచ్చిందో, ఆ గ్రంథం ఈ కుండలిలో ఏమి ఇచ్చిందో పక్క వరుసలో ఉంది.
-          <strong> {granthaPrayogaSummaryTe(granthaPrayoga)}.</strong>
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఎలా చదవాలి: </strong>
+          గ్రంథం {JATHAKAM_PDF_PAGES} పుటలు. మీ మనసులో ఉన్న ప్రశ్నను ఎడమవైపు వెతకండి —
+          కుడివైపు ఆ సమాధానం ఉన్న పుట. (పుట సంఖ్యలు విషయ సూచికతో సరిపోతాయి.)
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[10px]">
+        <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
           <thead>
             <tr className="bg-[#7A1818] text-white">
-              <th className="py-1 px-2 text-left font-bold w-[18%]">గ్రంథం</th>
-              <th className="py-1 px-2 text-left font-bold w-[13%]">రచయిత / కాలం</th>
-              <th className="py-1 px-2 text-left font-bold w-[24%]">ఈ గ్రంథంలో వాడిన సిద్ధాంతం</th>
-              <th className="py-1 px-2 text-left font-bold w-[25%]">ఈ జాతకంలో దాని ఫలితం (గణన)</th>
-              <th className="py-1 px-2 text-left font-bold w-[20%]">అధ్యాయ / భాగం</th>
+              <th className="py-1 px-2 text-left font-bold">మీ ప్రశ్న</th>
+              <th className="py-1 px-2 text-left font-bold w-[10%]">పుట</th>
+              <th className="py-1 px-2 text-left font-bold border-l border-white/30">మీ ప్రశ్న</th>
+              <th className="py-1 px-2 text-left font-bold w-[10%]">పుట</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#8B6914]/40">
-            {GRANTHAS.map((g, idx) => (
-              <tr key={g.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-1 px-2 border-r border-[#8B6914]/40">
-                  <div className="font-bold text-[#7A1818]">{g.nameTe}</div>
-                  <div className="text-[8.5px] text-[#5C3A21]">{g.nameSanskrit} · {g.nameEn}</div>
-                </td>
-                <td className="py-1 px-2 border-r border-[#8B6914]/40">
-                  {g.authorTe}
-                  <div className="text-[8.5px] text-[#5C3A21]">{g.periodTe}</div>
-                </td>
-                <td className="py-1 px-2 border-r border-[#8B6914]/40 leading-tight">
-                  {g.doctrineTe.slice(0, 2).join(' · ')}
-                </td>
-                <td
-                  className={`py-1 px-2 border-r border-[#8B6914]/40 leading-tight ${
-                    granthaPrayoga.find((x) => x.granthaId === g.id)?.applicable === false
-                      ? 'text-[#8A6A20] italic'
-                      : 'text-[#1A120B]'
-                  }`}
-                >
-                  {granthaPrayoga.find((x) => x.granthaId === g.id)?.phalaTe ?? '—'}
-                </td>
-                <td className="py-1 px-2 leading-tight text-[9px]">
-                  {g.chaptersTe.length > 0 ? g.chaptersTe.join(' · ') : '—'}
-                </td>
+            {READING_GUIDE_ROWS.map((row, i) => (
+              <tr key={i} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
+                {row.map(([q, pg], j) => (
+                  <React.Fragment key={j}>
+                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#8B6914]/40' : ''}`}>{q}</td>
+                    <td className="py-1 px-2 font-mono-tabular font-bold text-[#7A1818] whitespace-nowrap">{pg}</td>
+                  </React.Fragment>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">సప్త-సంప్రదాయ పోలిక: </strong>
-          {granthaSampradayaNote}
+
+        <div className="mt-2 text-[9.5px] text-[#5C3A21] leading-snug text-justify">
+          <strong className="text-[#7A1818]">చిట్కా: </strong>
+          మొదట పుట 3 చదవండి — 19 ప్రశ్నలకు ఒక్క చూపులో సమాధానాలు అక్కడ ఉన్నాయి.
+          తర్వాత మీకు ముఖ్యమైన అంశం మాత్రమే లోతుగా చదవండి. గ్రంథం మొత్తం ఒకేసారి చదవాల్సిన అవసరం లేదు.
         </div>
 
-
-        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 text-[10px] leading-relaxed">
-            <div className="font-bold text-[#7A1818] mb-1">గణిత ప్రమాణం (Numerical Standard)</div>
-            గ్రహ స్ఫుటాలు: VSOP87 (గ్రహాలు) + ELP-2000 (చంద్రుడు) — astronomy-engine. స్విస్ ఎఫెమెరిస్
-            2.10.03 (FLG_SWIEPH, SIDM_LAHIRI, TRUE_NODE) గోల్డెన్ ఫిక్చర్‌తో {ACCURACY.epochs} జనన క్షణాల్లో
-            పోల్చగా గరిష్ఠ భేదం {ACCURACY.maxDegText} (≈{ACCURACY.maxArcsecText} ఆర్క్-సెకన్లు); 7 అయనాంశ విధానాలు సహితం. అయనాంశం: లహిరి (చిత్రపక్ష) —
-            {chart.ayanamsaFormatted}. సూర్యోదయం/అస్తమయం వక్రీభవన సహిత దృగ్గణిత పద్ధతి.
-            పంచాంగ అంగాలు 365 రోజుల స్విస్-ఎఫిమెరిస్ ఫిక్చర్‌తో ధృవీకరించబడ్డాయి (తిథి/నక్షత్ర/యోగ
-            365/365, సూర్యోదయం ±1 నిమిషం).
-          </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 text-[10px] leading-relaxed">
-            <div className="font-bold text-[#7A1818] mb-1">సంప్రదాయ ప్రమాణం (Traditional Standard)</div>
-            అమాంత మాస పద్ధతి (తెలుగు సంప్రదాయం), క్షయ తిథి నియమం, అధిక మాస నిర్ణయం, ఇష్టఘడియలు, ధనుర్మాస
-            వైకుంఠ ఏకాదశి నిర్ణయం — తెలంగాణ & ఆంధ్రప్రదేశ్ పంచాంగ సంప్రదాయం ప్రకారం. నిజ ఉత్తరం సూర్య-నీడ
-            (శంకు) పద్ధతిలో — దిక్సూచి అయస్కాంత దిక్పాతాన్ని సరిచేసి.
-          </div>
-        </div>
-
-        <div className="mt-3 border-t-2 border-[#7A1818] pt-2 text-center text-[9.5px] text-[#5C3A21]">
-          ఓం తత్ సత్ · శుభమస్తు · సర్వే జనాః సుఖినో భవంతు ·{' '}
-          <span className="font-bold text-[#7A1818]">
-            గ్రంథ పుట్టిక సమాప్తం — {TOTAL_PAGES} పుటలు
-          </span>
-        </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>
-      {/* ===================================================================== */}
-      {/* PAGE: గణన పద్ధతి — సూత్రం & గ్రంథ ప్రమాణం (Method Appendix)               */}
-      {/* ===================================================================== */}
+
       <section id="grantha-p36" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={36} pageTitleTe="గణన పద్ధతి — ప్రతి అంకె వెనుక సూత్రం & గ్రంథ ప్రమాణం" />
+        <PageHeaderStrip pageNum={36} pageTitleTe="గణన పద్ధతి — ప్రతి అంకె ఎలా లెక్కించబడింది" />
 
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">పద్ధతి: </strong>
@@ -3777,63 +3824,57 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <ReferrerBrandFooter referrer={referrer} />
       </section>
       {/* ===================================================================== */}
-      {/* PAGE: ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Editions)      */}
+      {/* PAGE: ఒక్క చూపులో — 16 ముఖ్య అంకెలు (At a Glance)                              */}
       {/* ===================================================================== */}
       <section id="grantha-p37" className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={37} pageTitleTe="ప్రామాణిక గ్రంథ సంస్కరణలు & ఉల్లేఖన విధానం (Standard Printed Editions & Citation Policy)" />
+        <PageHeaderStrip pageNum={37} pageTitleTe="ఒక్క చూపులో — మీ జాతకం 16 ముఖ్య అంకెలు" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-2.5 text-[10px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">ఉల్లేఖన విధానం (Citation Policy): </strong>
-          ఈ జాతక గ్రంథంలోని ప్రతి శాస్త్రీయ ఉల్లేఖనం క్రింది పట్టికలో పేర్కొన్న <strong>ప్రామాణిక ముద్రణ</strong> ప్రకారం
-          సరిచూసి ఇవ్వబడింది. అధ్యాయ సంఖ్యలు ఆ ముద్రణ ప్రకారమే; శ్లోక సంఖ్యలు ఆ ముద్రణలో నేరుగా ధృవీకరించిన చోట
-          మాత్రమే ముద్రించబడతాయి (ఉదా. ఫలదీపిక 26.3–8). మిగిలిన చోట అధ్యాయ స్థాయిలో మాత్రమే ఉల్లేఖనం — ఎందుకంటే
-          కొన్ని గ్రంథాల శ్లోక/అధ్యాయ సంఖ్యలు ముద్రణాంతరాల్లో మారుతాయి. గ్రంథ సార శ్లోకాలుగా చూపిన పంక్తులు
-          సంప్రదాయ సంగ్రహాలు — మూల ముద్రణ యథాపాఠాలు కావు.
+        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఈ పుట ఎందుకు: </strong>
+          గ్రంథం పొడవు — కానీ మీ జాతకానికి మూలమైన 16 అంకెలు ఇవే. ఇవి సరిపోలితే మిగిలిన ప్రతి పుట
+          (దశలు, యోగాలు, గోచారం) స్వయంచాలకంగా ఇవే అంకెల నుండి లెక్కించబడతాయి. ఏదైనా తప్పు అనిపిస్తే
+          ఈ 16 అంకెలను ముందు సరిచూసుకోండి.
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.6px] leading-tight">
-          <thead>
-            <tr className="bg-[#7A1818] text-white">
-              <th className="py-1 px-1.5 text-left font-bold w-[19%]">గ్రంథం</th>
-              <th className="py-1 px-1.5 text-left font-bold w-[13%]">కర్త</th>
-              <th className="py-1 px-1.5 text-left font-bold w-[30%]">ప్రామాణిక ముద్రణ (Standard Edition)</th>
-              <th className="py-1 px-1.5 text-left font-bold w-[38%]">ఈ గ్రంథంలో వాడిన అధ్యాయాలు</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#8B6914]/40">
-            {STANDARD_EDITIONS.map((ed, idx) => (
-              <tr key={ed.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
-                  <div className="font-bold text-[#7A1818]">{ed.granthaTe}</div>
-                  <div className="text-[7.6px] text-[#5C3A21]">{ed.granthaEn}</div>
-                </td>
-                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top">
-                  <div>{ed.authorTe}</div>
-                  <div className="text-[7.6px] text-[#5C3A21]">{ed.authorEn}</div>
-                </td>
-                <td className="py-1 px-1.5 border-r border-[#8B6914]/40 align-top text-[#144D3E]">
-                  <div>{ed.editionTe}</div>
-                  <div className="text-[7.6px] text-[#5C3A21]">{ed.editionEn}</div>
-                </td>
-                <td className="py-1 px-1.5 align-top">
-                  <div>{ed.chaptersUsedTe}</div>
-                  <div className="text-[7.6px] text-[#5C3A21]">{ed.chaptersUsedEn}</div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {[
+            ['జాతకుడు', `${chart.input.name}`, ''],
+            ['జన్మ తేదీ', `${chart.input.date}`, ''],
+            ['జన్మ సమయం', `${chart.input.time}`, `ఇష్టఘడియలు ${jathakam.udayadiIshtaGhatikaluTe}`],
+            ['జన్మ స్థలం', placeNameTe(chart.input.city), `${chart.input.lat.toFixed(2)}°N · ${chart.input.lng.toFixed(2)}°E`],
+            ['లగ్నం', TELUGU_RASIS[chart.ascendant.signIndex]?.nameTe ?? '—', `${(chart.ascendant.activeLon ?? 0).toFixed(2)}°`],
+            ['తిథి', `${chart.panchanga?.tithi?.name ?? '—'}`, `${chart.panchanga?.tithi?.paksha === 'Shukla Paksha (Waxing)' ? 'శుక్లపక్షం' : 'కృష్ణపక్షం'} · ${(chart.panchanga?.tithi?.percentElapsed ?? 0)}%`],
+            ['వారం', `${chart.panchanga?.vara?.name ?? '—'}`, `${chart.panchanga?.vara?.sanskrit ?? ''}`],
+            ['నక్షత్రం', `${chart.panchanga?.nakshatra?.name ?? '—'}`, `పాదం ${chart.panchanga?.nakshatra?.pada ?? '—'} · ${(chart.panchanga?.nakshatra?.percentElapsed ?? 0)}%`],
+            ['నక్షత్రాధిపతి', GRAHA_NAME_TE[String(chart.panchanga?.nakshatra?.lord ?? '')] ?? String(chart.panchanga?.nakshatra?.lord ?? '—'), ''],
+            ['నక్షత్ర దేవత', NAKSHATRA_DEITY_TE[String(chart.panchanga?.nakshatra?.deity ?? '')] ?? String(chart.panchanga?.nakshatra?.deity ?? '—'), ''],
+            ['యోగం', `${chart.panchanga?.yoga?.name ?? '—'}`, `${chart.panchanga?.yoga?.number ?? ''}`],
+            ['కరణం', `${chart.panchanga?.karana?.name ?? '—'}`, ''],
+            ['సూర్యోదయం', `${chart.panchanga?.sunTimes?.sunriseLocal ?? '—'}`, `దినమానం ${(chart.panchanga?.sunTimes?.dayDurationHours ?? 0).toFixed(2)} గం.`],
+            ['సూర్యాస్తమయం', `${chart.panchanga?.sunTimes?.sunsetLocal ?? '—'}`, `అభిజిత్ ${chart.panchanga?.muhurtas?.abhijitMuhurta ?? '—'}`],
+            ['జూలియన్ దినం', `${(chart.julianDay ?? 0).toFixed(4)}`, 'JD'],
+            ['కలి దినం', kaliDinam.toLocaleString('en-IN'), 'కలియుగాది నుండి'],
+          ].map(([label, value, sub], i) => (
+            <div key={i} className={`border border-[#8B6914] p-2 ${i % 2 === 0 ? 'bg-[#FBF6E9]' : 'bg-[#FFFEFA]'}`}>
+              <div className="text-[9px] uppercase tracking-wide text-[#7A1818] font-bold">{label}</div>
+              <div className="text-[12px] font-bold text-[#2B1B0E] leading-tight break-words">{value}</div>
+              {sub ? <div className="text-[9px] text-[#5C3A21] leading-tight">{sub}</div> : null}
+            </div>
+          ))}
+        </div>
 
-        <div className="mt-2.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed text-justify">
-          <strong className="text-[#7A1818]">పాఠకులకు విజ్ఞప్తి: </strong>
-          మీ వద్ద ఉన్న ముద్రణతో ఏదైనా అధ్యాయ సంఖ్య సరిపోలకపోతే, దయచేసి ఆ ముద్రణ పేరు మాకు తెలియజేయండి —
-          పై పట్టికలో పేర్కొన్న ప్రామాణిక ముద్రణల ప్రకారం ప్రతి ఉల్లేఖనం మా స్వయంచాలక పరీక్షలలో (automated
-          citation audit) నిరంతరం సరిచూసబడుతుంది.
+        <div className="mt-3 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9.5px] leading-relaxed text-justify">
+          <strong className="text-[#7A1818]">ఆయనాంశ: </strong>
+          {chart.ayanamsaFormatted ?? '—'} (లహిరి) ·{' '}
+          <strong className="text-[#7A1818]">గణన శకం: </strong>
+          స్విస్ ఎఫెమెరిస్ ఆధారిత ఖగోళ గణన ·{' '}
+          <strong className="text-[#7A1818]">ఫలిత భాష: </strong>
+          తెలుగు (సంస్కృత పారిభాషిక పదాలతో)
         </div>
 
         <div className="mt-3 border-t-2 border-[#7A1818] pt-2 text-center text-[9.5px] text-[#5C3A21]">
           ఓం తత్ సత్ · సర్వం శ్రీ కృష్ణార్పణమస్తు ·{' '}
-          <span className="font-bold text-[#7A1818]">ప్రామాణిక గ్రంథ సంస్కరణలు — గ్రంథ పుట్టిక సమాప్తం</span>
+          <span className="font-bold text-[#7A1818]">16 ముఖ్య అంకెలు — ఒక్క చూపులో సమాప్తం</span>
         </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>

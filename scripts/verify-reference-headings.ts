@@ -16,6 +16,10 @@ import { generateSiddhantaAdvancedAppendices } from '../src/engine/siddhantaAdva
 import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChronicleEngine';
 import { ClassicalJathakaPdfDocument } from '../src/components/ClassicalJathakaPdfDocument';
 import { REFERENCE_NESTED, REFERENCE_TOP_LEVEL } from './reference-headings-data';
+import {
+  FORBIDDEN_SECTION_MARKERS_TE,
+  FORBIDDEN_SOURCE_WORDS_TE,
+} from '../src/engine/sourceDisclosure';
 
 const chart = calculateChart({
   name: 'Charan',
@@ -90,6 +94,14 @@ for (const row of REFERENCE_NESTED) {
     `“${row.titleEn}” (${row.parent}) → మాట “${row.marker}” పుస్తకంలో లేదు`
   );
   if (row.page) check(GRANTHA_PAGES.some((p) => p.num === row.page!), `nested ${row.n} పుట`, `పుట ${row.page} లేదు`);
+}
+
+console.log('3) మూల గ్రంథాల జాబితా / పేర్లు పుస్తకంలో ముద్రించబడలేదు (గోప్యత)');
+for (const marker of FORBIDDEN_SECTION_MARKERS_TE) {
+  check(!bookText.includes(norm(marker)), `నిషేధిత విభాగం ${marker}`, `“${marker}” అనే మూల-గ్రంథ విభాగం పుస్తకంలో ఉంది — ఇది ముద్రించకూడదు`);
+}
+for (const word of FORBIDDEN_SOURCE_WORDS_TE) {
+  check(!bookText.includes(norm(word)), `నిషేధిత గ్రంథం ${word}`, `మూల గ్రంథం పేరు “${word}” పుస్తకంలో ముద్రించబడింది — ముసుగు వేయాలి`);
 }
 
 const capturedNested = REFERENCE_NESTED.filter((r) => r.captured !== false);

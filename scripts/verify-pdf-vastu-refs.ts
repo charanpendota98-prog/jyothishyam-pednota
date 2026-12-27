@@ -269,7 +269,8 @@ GRANTHA_PAGES.forEach((p, i) => {
   check(p.num === i + 1 && p.id === `grantha-p${i + 1}`, `Page ${i + 1} densely numbered with matching anchor`);
 });
 check(JATHAKAM_PDF_PAGES === GRANTHA_PAGE_COUNT && JATHAKAM_PDF_PAGES >= 46, `The book is at least 46 pages (now ${JATHAKAM_PDF_PAGES}) — core + extended tables + 12 bhava expansion pages`);
-check(GRANTHA_PAGES[36].titleEn.includes('Standard Printed Editions'), 'Page 37 is the Standard Printed Editions appendix');
+// 2026-12: మూల గ్రంథ జాబితా పుటలు (పాత 35, 37) తీసేశాం — అవి అంతర్గతం (గోప్యం).
+check(GRANTHA_PAGES[36].titleEn.includes('At a Glance'), 'Page 37 is the "16 key numbers at a glance" summary');
 // కొత్త విస్తృత పుటలు (38–44) — AstroSuite LifeSign పోలిక తర్వాత చేర్చినవి.
 check(GRANTHA_PAGES[37].id === 'grantha-p38' && GRANTHA_PAGES[37].titleEn.includes('Shodasavarga Charts I'), 'Page 38 is Shodasavarga charts I');
 check(GRANTHA_PAGES[39].titleEn.includes('Shodasavarga Table'), 'Page 40 is the Shodasavarga matrix table');
@@ -295,11 +296,14 @@ check(markup.includes(TELUGU_RASIS[moon.d1Sign].nameTe), 'Moon rasi (engine valu
 check(markup.includes('వింశోత్తరి'), 'Vimshottari section present');
 check(markup.includes(String(chart.ashtakavarga.totalBindus)), 'Sarvashtakavarga total (engine value) printed');
 
-// The Standard Printed Editions appendix renders with its named editions.
-check(markup.includes('ప్రామాణిక గ్రంథ సంస్కరణలు'), 'Standard Editions appendix heading rendered');
-check(markup.includes('Ranjan Publications'), 'BPHS/Saravali printed edition named in the book');
-check(markup.includes('G. Kapoor'), 'Phaladeepika printed edition named in the book');
-check(markup.includes('Loeb Classical Library'), 'Tetrabiblos printed edition named in the book');
+// గోప్యత: మూల గ్రంథాల జాబితా, పేర్లు, ముద్రణలు పుస్తకంలో ముద్రించకూడదు.
+check(!markup.includes('ప్రామాణిక గ్రంథ సంస్కరణలు'), 'No Standard Editions appendix in the book (internal only)');
+check(!markup.includes('Ranjan Publications'), 'No printed-edition names in the book');
+check(!markup.includes('G. Kapoor'), 'No commentary-edition names in the book');
+check(!markup.includes('Loeb Classical Library'), 'No foreign-edition names in the book');
+for (const grantha of ['బృహత్ పరాశర', 'ఫలదీపిక', 'సారావళి', 'జాతక పారిజాతం', 'ముహూర్త చింతామణి']) {
+  check(!markup.includes(grantha), `Source grantha masked in print — "${grantha}"`);
+}
 
 // The rendered book itself passes the citation audit.
 for (const bad of FORBIDDEN_CITATION_PATTERNS) {
@@ -315,6 +319,14 @@ for (const line of markup.split('\n')) {
 check(!markup.includes('\u{1F451}'), 'No U+1F451 crown tofu glyph in the book');
 check(!markup.includes('**'), 'No markdown ** leak in the book');
 check(!markup.includes('NaN'), 'No NaN leak in the book');
+
+// పఠన మార్గదర్శిని (పుట 35): ప్రతి ప్రశ్నకు నిజమైన పుట సంఖ్య ఉండాలి — '—' ఉండకూడదు.
+{
+  const guideStart = markup.indexOf('id="grantha-p35"');
+  const guideSeg = markup.slice(guideStart, markup.indexOf('id="grantha-p36"', guideStart));
+  check(guideSeg.includes('పఠన మార్గదర్శిని'), 'Page 35 is the reading guide (question → page)');
+  check(!guideSeg.includes('>—<'), 'Reading guide: every question resolves to a real page number');
+}
 check(!markup.includes('Infinity'), 'No Infinity leak in the book');
 
 // PIN-TO-PIN: physical section order in the DOM == printed header number == page map number.
