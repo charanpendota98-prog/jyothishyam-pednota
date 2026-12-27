@@ -993,6 +993,53 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         </div>
 
+        {/* ── ప్రత్యేక రాశి చక్రం (Special Rasi Chakra) — LifeSign నెం.17 / AstroSuite #18 ── */}
+        <div className="mb-3.5">
+          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+            4ఎ. ప్రత్యేక రాశి చక్రం — రాశి · భావం · గ్రహం · భావ మధ్యం ఒకే చూపులో (Special Rasi Chakra)
+          </h3>
+          <div className="grid grid-cols-3 sm:grid-cols-4 border-t border-l border-[#8B6914]">
+            {Array.from({ length: 12 }, (_, sIdx) => {
+              const houseNum = ((sIdx - chart.ascendant.signIndex + 12) % 12) + 1;
+              const bc = verificationReport.bhavaChalitaTable.find((b) => b.bhavaNumber === houseNum);
+              const planetsHere = chart.planets.filter((pl) => pl.signIndex === sIdx);
+              const rasiName = TELUGU_RASIS[sIdx]?.nameTe.split(' ')[0] ?? '';
+              const isLagna = houseNum === 1;
+              return (
+                <div
+                  key={`special-rasi-${sIdx}`}
+                  className={`border-r border-b border-[#8B6914] px-1.5 py-1 ${
+                    isLagna ? 'bg-[#FDF4DC]' : sIdx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between text-[8.4px] leading-none">
+                    <span className="font-bold text-[#7A1818]">{rasiName}</span>
+                    <span className="text-[7.6px] text-[#6E5528]">
+                      {houseNum}వ భా.{isLagna ? ' · లగ్నం' : ''}
+                    </span>
+                  </div>
+                  <div className="text-[8px] leading-tight mt-0.5 text-[#181412] min-h-[2.6mm]">
+                    {planetsHere.length > 0
+                      ? planetsHere
+                          .map((pl) => TELUGU_PLANETS[pl.id]?.nameTe?.split(' (')[0] ?? pl.name)
+                          .join(' · ')
+                      : '—'}
+                  </div>
+                  <div className="text-[7.4px] leading-none text-[#5C3A21] font-mono-tabular mt-0.5">
+                    మధ్యం {bc?.madhyaDMS ?? '—'}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="text-[8.2px] leading-snug text-[#5C3A21] mt-1 text-justify">
+            <strong className="text-[#7A1818]">చదవడం ఎలా: </strong>
+            ప్రతి గడిలో రాశి పేరు, ఆ రాశిపై పడే భావం, ఆ రాశిలోని గ్రహాలు (D1 ప్రకారం) మరియు
+            శ్రీపతి పద్ధతిలో ఆ భావ మధ్య స్ఫుటం ఉన్నాయి. లగ్న రాశి గడి పసుపు రంగులో ఉంటుంది —
+            భావ సంఖ్య లగ్నం నుంచే లెక్కించబడుతుంది.
+          </div>
+        </div>
+
         {/* All 11 Upagrahas Table */}
         <div className="mb-3.5">
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
