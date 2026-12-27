@@ -1254,3 +1254,45 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   color: #7A1818;
   letter-spacing: 0.02em;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   పుట ఇమిడిక (fit tiers) — ఒక పుట = ఒక A4 షీట్
+   ──────────────────────────────────────────────────────────────────
+   కొన్ని అధ్యాయాలు (ఉదా. 81 భుక్తి ఫలాలు) సహజ పరిమాణంలో A4 కంటే
+   కొద్దిగా పొడవు. వాటిని రెండు షీట్లుగా కోయడం కంటే అక్షర సోపానాన్ని
+   6–8% (లేదా 13%) తగ్గించి ఒకే షీటులో ఇమిడ్చడం పుస్తకానికి సరైనది.
+   ఎగుమతి కోడ్ పుట ఎత్తు కొలిచి ఈ క్లాస్‌లను తనంతట తానే వేస్తుంది.
+   ══════════════════════════════════════════════════════════════════ */
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight {
+  font-size: 7.3pt !important;
+  line-height: 1.48 !important;
+  padding: 3.9mm 4.2mm 3.2mm !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight table {
+  font-size: 6.2pt !important;
+  line-height: 1.5 !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight th,
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight td {
+  padding: 0.4mm 0.7mm !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tight .grantha-runtitle {
+  font-size: 8.8pt;
+}
+
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest {
+  font-size: 6.8pt !important;
+  line-height: 1.44 !important;
+  padding: 3.4mm 3.8mm 3mm !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest table {
+  font-size: 5.8pt !important;
+  line-height: 1.46 !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest th,
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest td {
+  padding: 0.3mm 0.6mm !important;
+}
+.pdf-a4-export .classical-grantha-page.pdf-fit-tightest .grantha-runtitle {
+  font-size: 8.2pt;
+}

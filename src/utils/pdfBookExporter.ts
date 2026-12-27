@@ -38,6 +38,11 @@ export const SCREEN_RENDER_SCALE = 2.2;
  */
 export const SINGLE_SHEET_FIT_RATIO = 1.3;
 
+/** పుట కొద్దిగా పొడవైతే వాడే “దట్టమైన” అక్షర సోపానం (ఒకే A4 లో ఇమడటానికి). */
+export const PDF_FIT_TIGHT_CLASS = 'pdf-fit-tight';
+/** ఇంకా పొడవైతే — అత్యంత దట్టమైన సోపానం. */
+export const PDF_FIT_TIGHTEST_CLASS = 'pdf-fit-tightest';
+
 /** A4 ముద్రణ లేఅవుట్‌ను తెరపై అమలు చేసే క్లాస్ (index.css లో నియమాలు). */
 export const A4_EXPORT_CLASS = 'pdf-a4-export';
 
@@ -373,6 +378,15 @@ export async function exportClassicalJathakaToPdf(
 
     // A4 ముద్రణ కొలతలు — మొబైల్‌లోనూ, డెస్క్‌టాప్‌లోనూ ఒకే లేఅవుట్.
     // 194 mm వెడల్పు + pt ఫాంట్లు (index.css: .pdf-a4-export) — అచ్చులో నిజమైన పరిమాణం.
+    // ── ఒక పుట = ఒక A4 షీట్ ─────────────────────────────────────────────
+    // పుట స్వల్పంగా పొడవైతే (ఉదా. 300mm) కోయకుండా కొద్దిగా చిన్న అక్షర
+    // సోపానం వాడతాము — పాఠ్యం తెగదు, షీట్లు పెరగవు, ముద్రణ నాణ్యత మారదు.
+    const mmPerPx = 25.4 / 96;
+    const probeMm = pageEl.getBoundingClientRect().height * mmPerPx;
+    pageEl.classList.remove(PDF_FIT_TIGHT_CLASS, PDF_FIT_TIGHTEST_CLASS);
+    if (probeMm > 280 * 1.02) pageEl.classList.add(PDF_FIT_TIGHT_CLASS);
+    if (probeMm > 280 * 1.16) pageEl.classList.add(PDF_FIT_TIGHTEST_CLASS);
+
     const prevWidth = pageEl.style.width;
     const prevMaxWidth = pageEl.style.maxWidth;
     pageEl.style.width = '194mm';
@@ -552,7 +566,7 @@ export async function exportClassicalJathakaToPdf(
     } finally {
       pageEl.style.width = prevWidth;
       pageEl.style.maxWidth = prevMaxWidth;
-      pageEl.classList.remove(A4_EXPORT_CLASS);
+      pageEl.classList.remove(A4_EXPORT_CLASS, PDF_FIT_TIGHT_CLASS, PDF_FIT_TIGHTEST_CLASS);
     }
 
     // ప్రతి పుట తరువాత కొద్ది శ్వాస — GC కు, UI కు రెండింటికీ.

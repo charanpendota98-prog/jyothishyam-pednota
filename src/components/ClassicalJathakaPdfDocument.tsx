@@ -534,6 +534,15 @@ export const ClassicalJathakaPdfDocument: React.FC<
   const mandiObj = advancedAppendices.upagrahas.find((u) => u.id === 'Mandi');
   const gulikaObj = advancedAppendices.upagrahas.find((u) => u.id === 'Gulika');
 
+  /** సూచికలో పొడవైన శీర్షికలను చిన్నదిగా — “—”, “(” వద్ద ఆపి, ఎక్కువైతే … */
+  const granthaShortTitleTe = (title: string): string => {
+    const base = title.split(' — ')[0].split(' (')[0].trim();
+    if (base.length <= 40) return base;
+    const cut = base.slice(0, 40);
+    const space = cut.lastIndexOf(' ');
+    return `${(space >= 20 ? cut.slice(0, space) : cut).trimEnd()}…`;
+  };
+
   /**
    * ప్రతి పుటపై ఒకే విధమైన “రన్నింగ్ హెడ్” — మూడు స్థాయిలు:
    *   1. మాస్ట్‌హెడ్ (గ్రంథం పేరు · ప్రమాణం) + కుడివైపు పుట సంఖ్యా ఫలకం
@@ -557,7 +566,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <div className="grantha-runmeta">
         {GRANTHA_PAGES[pageNum - 1] && (
           <>
-            <span className="grantha-runpart">{GRANTHA_PAGES[pageNum - 1].partTe}</span>
+            <span className="grantha-runpart">
+              భాగం {granthaPartsTe().findIndex((pt) => pt.partTe === GRANTHA_PAGES[pageNum - 1].partTe) + 1}
+              {' / '}
+              {granthaPartsTe().length}
+              {' · '}
+              {GRANTHA_PAGES[pageNum - 1].partTe.split(' · ')[1] ?? GRANTHA_PAGES[pageNum - 1].partTe}
+            </span>
             <span className="grantha-runmeta-sep">·</span>
           </>
         )}
@@ -850,20 +865,21 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ఏ అంశాన్ని ఎక్కడ వెతకాలో క్రింది సూచిక చెబుతుంది.
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-1.5">
           {granthaPartsTe().map((part) => (
             <div key={part.partTe}>
-              <div className="text-[9.5px] font-bold text-[#7A1818] tracking-wide border-b border-[#8B6914]/60 pb-0.5 mb-1">
+              <div className="text-[9px] font-bold text-[#7A1818] tracking-wide border-b border-[#8B6914]/60 pb-0.5 mb-0.5">
                 {part.partTe}
               </div>
-              <ol className="space-y-[3px]">
+              {/* రెండు నిలువు వరుసలు — 46 పుటల సూచిక ఒకే A4 పుటలో ఇముడుతుంది */}
+              <ol className="grid grid-cols-2 gap-x-3 gap-y-[1px]">
                 {part.pages.map((pg) => (
-                  <li key={pg.id} className="flex items-baseline gap-1 text-[10.5px] leading-snug">
+                  <li key={pg.id} className="flex items-baseline gap-1 text-[8.4px] leading-[1.35]">
                     <a href={`#${pg.id}`} className="text-[#181412] hover:text-[#7A1818]">
                       {pg.titleTe}
                     </a>
-                    <span className="flex-1 border-b border-dotted border-[#8B6914]/60" />
-                    <span className="font-mono font-bold text-[#7A1818] w-6 text-right">{pg.num}</span>
+                    <span className="flex-1 min-w-[6px] border-b border-dotted border-[#8B6914]/60" />
+                    <span className="font-mono font-bold text-[#7A1818] w-5 text-right shrink-0">{pg.num}</span>
                   </li>
                 ))}
               </ol>
