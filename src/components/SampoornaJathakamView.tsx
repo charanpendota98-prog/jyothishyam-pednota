@@ -436,7 +436,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
 
           <div className="no-print pt-3 flex flex-wrap items-center justify-center gap-2.5">
             <button
-              onClick={handleDownloadRealPdfBook}
+              onClick={() => void handleConfirmPdfExport([])}
               disabled={pdfProgress?.isExporting}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A96E] text-[#090C18] text-xs sm:text-sm font-bold hover:bg-[#d8b97e] transition-colors cursor-pointer shadow-lg disabled:opacity-60"
             >
@@ -445,7 +445,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4 shrink-0" />
               )}
-              సంపూర్ణ జాతక గ్రంథం PDF ({JATHAKAM_PDF_PAGES} పుటలు · పూర్తి పుస్తకం)
+              PDF డౌన్‌లోడ్ — పూర్తి పుస్తకం ({JATHAKAM_PDF_PAGES} పుటలు · ఒకే నొక్కుడు)
             </button>
 
             <button

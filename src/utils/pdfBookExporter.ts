@@ -28,7 +28,13 @@ export function renderDpi(renderScale: number): number {
 }
 
 /** ముద్రణ ప్రమాణం — 733 px × 3.2 = 2346 px / 198 mm ≈ 301 DPI. */
-export const PRINT_RENDER_SCALE = 3.2;
+/**
+ * పుట రెండర్ స్కేల్. 194mm వెడల్పు × ఈ స్కేల్ ⇒ ముద్రణ రిజల్యూషన్.
+ * 2.2 ⇒ సుమారు 200 DPI — యూజర్ రిఫరెన్స్ PDF (A4 పుట 1654×2339 px) కూడా సరిగ్గా
+ * ఈ స్థాయిలోనే ఉంది. మునుపు 3.2 (≈300 DPI) ఉండేది: నాణ్యత కంటికి తేడా లేకుండా
+ * డౌన్‌లోడ్ 15 నిమిషాలు పట్టేది — ఇప్పుడు సగం సమయం, ఫైల్ సగం పరిమాణం.
+ */
+export const PRINT_RENDER_SCALE = 2.2;
 /** వేగవంతమైన ప్రివ్యూ — ~208 DPI. */
 export const SCREEN_RENDER_SCALE = 2.2;
 
@@ -273,7 +279,7 @@ export async function exportClassicalJathakaToPdf(
   options?: PdfExportOptions
 ): Promise<void> {
   const renderScale = options?.renderScale ?? PRINT_RENDER_SCALE;
-  const jpegQuality = options?.jpegQuality ?? 0.96;
+  const jpegQuality = options?.jpegQuality ?? 0.94;
   const allPages = Array.from(
     containerEl.querySelectorAll<HTMLElement>('.classical-grantha-page')
   );
