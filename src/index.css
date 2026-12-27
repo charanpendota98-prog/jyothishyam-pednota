@@ -1263,3 +1263,13 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
 .pdf-a4-export .classical-grantha-page.pdf-fit-tightest td {
   font-size: 7.2pt !important;
 }
+
+/* విషయ సూచిక — మీ రిఫరెన్స్ PDF కొలత: ఒకే నిలువు వరుస, వరుస పిచ్ 5.6mm */
+.pdf-a4-export .classical-grantha-page .grantha-toc-row {
+  font-size: 10.2pt !important;
+  line-height: 1.38 !important;
+}
+.pdf-a4-export .classical-grantha-page .grantha-toc-part {
+  font-size: 9.6pt !important;
+  line-height: 1.4 !important;
+}

@@ -856,13 +856,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="space-y-1.5">
           {granthaPartsTe().map((part) => (
             <div key={part.partTe}>
-              <div className="text-[9px] font-bold text-[#7A1818] tracking-wide border-b border-[#8B6914]/60 pb-0.5 mb-0.5">
+              <div className="grantha-toc-part text-[9px] font-bold text-[#7A1818] tracking-wide border-b border-[#8B6914]/60 pb-0.5 mb-0.5">
                 {part.partTe}
               </div>
-              {/* రెండు నిలువు వరుసలు — 46 పుటల సూచిక ఒకే A4 పుటలో ఇముడుతుంది */}
-              <ol className="grid grid-cols-2 gap-x-3 gap-y-[1px]">
+              {/* మీ రిఫరెన్స్ PDF లాగా ఒకే నిలువు వరుస + చుక్కల గీత + కుడివైపు పుట సంఖ్య */}
+              <ol className="grantha-toc-list space-y-[0.5mm]">
                 {part.pages.map((pg) => (
-                  <li key={pg.id} className="flex items-baseline gap-1 text-[8.4px] leading-[1.35]">
+                  <li key={pg.id} className="grantha-toc-row flex items-baseline gap-1 text-[8.4px] leading-[1.35]">
                     <a href={`#${pg.id}`} className="text-[#181412] hover:text-[#7A1818]">
                       {pg.titleTe}
                     </a>
