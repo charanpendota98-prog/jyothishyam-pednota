@@ -327,6 +327,9 @@ export default function App() {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   // సులభ పఠనం → పూర్తి గ్రంథం (46 పుటలు) ఒకే నొక్కుడుతో
   const [granthaFullExport, setGranthaFullExport] = useState<number>(0);
+  // డీప్-లింక్: `?pdf=1` తెరిచినప్పుడు నేరుగా సంపూర్ణ జాతకం తెరిచి, 46 పుటల PDF ఎగుమతి మొదలుపెడుతుంది
+  // (పంచుకోగల లింక్ + ఆటోమేటిక్ తనిఖీ కోసం; సాధారణ వినియోగంలో ఏమీ మారదు).
+  const autoPdfStarted = useRef(false);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
   const [isToolDirectoryOpen, setIsToolDirectoryOpen] = useState<boolean>(false);
   const [toolQuery, setToolQuery] = useState('');
@@ -340,6 +343,15 @@ export default function App() {
     activeTab !== 'jathaka_book' &&
     currentInputJson !== lastAppliedJson.current &&
     currentInputJson !== fabSnoozeJson;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('pdf') !== '1') return;
+    if (autoPdfStarted.current) return;
+    autoPdfStarted.current = true;
+    setActiveTab('jathaka_book');
+    setGranthaFullExport((n) => n + 1);
+  }, []);
 
   const handleTriggerFullPdfDownload = () => {
     setActiveTab('jathaka_book');
