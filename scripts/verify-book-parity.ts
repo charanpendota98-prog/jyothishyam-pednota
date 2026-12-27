@@ -89,6 +89,21 @@ for (const { label, input } of CASES) {
   if (pageOpenings === JATHAKAM_PDF_PAGES) ok();
   else bad(label, `పుటలు ${pageOpenings} (${JATHAKAM_PDF_PAGES} ఉండాలి)`);
 
+  // 1b) ముఖచిత్ర పుట — శ్రీ గణేశ చిత్రం, గ్రంథ నామం, జాతక పరిచయం
+  const cover = html.split(/(?=id="grantha-p\d+")/).find((c) => c.startsWith('id="grantha-p1"')) ?? '';
+  const coverNeeds = [
+    '/ganesha-vignette.jpg',
+    'alt="శ్రీ గణేశ"',
+    'శ్రీ గణాధిపతయే నమః',
+    'శ్రీ సంపూర్ణ దృగ్గణిత జాతక మహాగ్రంథం',
+    'జాతక పరిచయం',
+    'జననీ శ్లోకం',
+    `పుట 1 / ${JATHAKAM_PDF_PAGES}`,
+  ];
+  const coverMiss = coverNeeds.filter((n) => !cover.includes(n));
+  if (coverMiss.length === 0) ok();
+  else bad(label, `ముఖచిత్ర పుట లోపం: ${coverMiss.join(' · ')}`);
+
   // 2) ప్రతి పుటకు id ఒకే ఒకసారి
   const missing: number[] = [];
   for (const p of GRANTHA_PAGES) {
