@@ -226,10 +226,10 @@ export function computeAntardashaPhalaBook(chart: CompleteChartResult): Antardas
         `మహాదశాధిపతి ${mdHouse}వ భావంలో (${houseTheme(mdHouse)}), భుక్త్యధిపతి ${lordState}.`,
         `భుక్త్యధిపతి మహాదశాధిపతి నుండి ${bhuktiFromMaha}వ స్థానంలో; ${relationLine}.`,
         dusthanaContact
-          ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం 6/8/12 లో కలవడంతో ఈ కాలం శ్రమాధిక్యం — ${PLANET_TE[ad.lord]} ఇచ్చే ${houseTheme(adHouse).split(',')[0]} ఫలం ఆలస్యంగా, ఖర్చుతో కలిసి వస్తుంది (బల స్కోరు ${score}/100).`
+          ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం 6/8/12 లో కలవడంతో ఈ కాలములో శ్రమాధిక్యము; ${PLANET_TE[ad.lord]} ఇచ్చే ${houseTheme(adHouse).split(',')[0]} ఫలమును మీరు ఆలస్యముగా, ఖర్చుతో కలిసి పొందుదురు (బల స్కోరు ${score}/100).`
           : strongContact
-            ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) ${bhuktiFromMaha}వ స్థానంలో శుభ స్థానానికి కలవడంతో ఈ కాలం అనుకూలం — ${houseTheme(adHouse).split(',')[0]} రంగంలో ${PLANET_TE[ad.lord]} ప్రయత్నానికి తగిన ఫలం (బల స్కోరు ${score}/100).`
-            : `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం కలిసి మధ్యస్థ ఫలం ఇస్తాయి — ${PLANET_TE[ad.lord]} రంగంలో క్రమమైన ప్రయత్నం, ఓర్పు అవసరం (బల స్కోరు ${score}/100).`,
+            ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) ${bhuktiFromMaha}వ స్థానంలో శుభ స్థానానికి కలవడంతో ఈ కాలము అనుకూలము — ${houseTheme(adHouse).split(',')[0]} రంగములో మీ ప్రయత్నమునకు తగిన ఫలమును పొందుదురు (బల స్కోరు ${score}/100).`
+            : `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం కలిసి మధ్యస్థ ఫలమును ఇచ్చును — ${PLANET_TE[ad.lord]} రంగములో క్రమమైన ప్రయత్నము, ఓర్పు అవసరము (బల స్కోరు ${score}/100).`,
       ].join(' ');
 
       // ── జాగ్రత్త — భుక్త్యధిపతి స్థితి నుంచే, స్థిర వాక్యం కాదు ─────────────
@@ -272,7 +272,7 @@ export function computeAntardashaPhalaBook(chart: CompleteChartResult): Antardas
     });
 
     const scoreAvg = Math.round(rows.reduce((s, r) => s + r.score, 0) / (rows.length || 1));
-    const summaryTe = `${PLANET_TE[md.lord]} మహాదశ (${md.startLocal.slice(0, 10)} – ${md.endLocal.slice(0, 10)}, ${md.widthTe}) — ${mdHouse}వ భావం (${houseTheme(mdHouse)}) ఆధిపత్యం. మహాదశాధిపతి ${mdPlanet ? DIGNITY_TE[mdPlanet.dignity] ?? 'సమ స్థితి' : 'సమ స్థితి'}, ${mdPlanet?.isRetrograde ? 'వక్ర గమనం — ఫలితాలు ఆలస్యంగా, పునఃప్రారంభంతో' : 'సవ్య గమనం — ఫలితాలు క్రమంగా'}. ఈ మహాదశలో ${houseTheme(mdHouse)} సంబంధిత విషయాలే జీవిత కేంద్రంగా ఉంటాయి; భుక్తుల మార్పుతో ఆ దిశలో ఒడిదుడుకులు వస్తాయి. సగటు అనుకూలత ${scoreAvg}/100.`;
+    const summaryTe = `${PLANET_TE[md.lord]} మహాదశ (${md.startLocal.slice(0, 10)} – ${md.endLocal.slice(0, 10)}, ${md.widthTe}) — ${mdHouse}వ భావం (${houseTheme(mdHouse)}) ఆధిపత్యం. మహాదశాధిపతి ${mdPlanet ? DIGNITY_TE[mdPlanet.dignity] ?? 'సమ స్థితి' : 'సమ స్థితి'}, ${mdPlanet?.isRetrograde ? 'వక్ర గమనం — ఫలితాలు ఆలస్యంగా, పునఃప్రారంభంతో' : 'సవ్య గమనం — ఫలితాలు క్రమంగా'}. ఈ కాలములో ${houseTheme(mdHouse)} సంబంధిత విషయములే మీ జీవిత కేంద్రముగా ఉండును; భుక్తుల మార్పుతో ఆ దిశలో ఒడిదుడుకులు కలుగును. సగటు అనుకూలత ${scoreAvg}/100.`;
 
     return {
       lord: md.lord,

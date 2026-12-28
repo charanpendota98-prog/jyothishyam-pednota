@@ -414,8 +414,9 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     const currentDashaTe = timingTe[0]?.split(': ')[0] ?? null;
 
     // ముద్రణలో మార్క్‌డౌన్ గుర్తులు (**) రావు — సాదా తెలుగు మాత్రమే.
+    // రిఫరెన్స్ (AstroSuite) శైలి: రెండో పురుష, గ్రాంథిక ధాతువు — “మీరు … పొందుదురు”.
     const verdictTe =
-      `${bucketTe}. ఈ జాతకంలో కారణం: ` +
+      `మీ ${h}వ భావ విషయములలో ${bucketTe}. కారణం: ` +
       (supportTe.length ? supportTe.slice(0, 3).join('; ') : 'ప్రత్యేక బలం లేదు') +
       `. జాగ్రత్త: ${dragTe.slice(0, 2).join('; ')}.` +
       (currentDashaTe ? ` కాలం: ${currentDashaTe} దశలో ఈ భావం స్పష్టమవుతుంది.` : '');

@@ -243,7 +243,7 @@ const verdictOf = (pages: Map<number, RenderedPage>): string[] => {
   const out: string[] = [];
   for (let n = 1; n <= 61; n++) {
     const t = pages.get(n)?.text ?? '';
-    const m = t.match(/ఈ జాతకంలో కారణం:([^.]{10,400})/);
+    const m = t.match(/మీ \d+వ భావ విషయములలో[^.]{0,200}\. కారణం: ([^.]{10,400})/);
     if (m) out.push(m[1].trim());
   }
   return out;
@@ -280,6 +280,19 @@ check(
   (books[1].pages.get(1)?.text ?? '').includes('Sita') && !(books[1].pages.get(1)?.text ?? '').includes('Charan')
 );
 check('లగ్నం వేరు వేరు జాతకాలకు వేరు', chartA.ascendant.signIndex >= 0);
+
+/* ── 5. భాషా శైలి — రిఫరెన్స్ (AstroSuite) లాగా రెండో పురుష, గ్రాంథిక ధాతువు ───── */
+const allTextA = [...books[0].pages.values()].map((p) => p.text).join(' ');
+const secondPerson = (allTextA.match(/మీరు|మీ జాతకంలో|మీ \d+వ భావ/g) ?? []).length;
+check('రెండో పురుష (“మీరు/మీ …”) ప్రయోగం ఎక్కువగా ఉంది (≥ 60)', secondPerson >= 60, `${secondPerson}`);
+const miVerdicts = [...books[0].pages.values()]
+  .map((p) => p.text)
+  .join(' ')
+  .match(/మీ \d+వ భావ విషయములలో/g) ?? [];
+check('భావ తీర్పులు “మీ nవ భావ విషయములలో …” శైలిలో ఉన్నాయి (≥ 10)', miVerdicts.length >= 10, `${miVerdicts.length}`);
+const granthika = (allTextA.match(/పొందుదురు|ఉండును|కలుగును|ఇచ్చును|చేరుకుందురు/g) ?? []).length;
+check('గ్రాంథిక క్రియా రూపాలు వాడబడుతున్నాయి (≥ 40)', granthika >= 40, `${granthika}`);
+check('పాత “ఈ జాతకంలో కారణం” శైలి మిగలలేదు', !allTextA.includes('ఈ జాతకంలో కారణం'));
 
 console.log(`\n${fails.length === 0 ? '✓' : '✗'} వ్యక్తిగతీకరణ: ${pass} పాస్ · ${fails.length} విఫలం`);
 if (fails.length) {
