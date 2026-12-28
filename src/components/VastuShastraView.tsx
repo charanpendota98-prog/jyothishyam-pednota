@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { VastuPlotPlannerPanel } from './VastuPlotPlannerPanel.tsx';
+import { VastuThreePlansPanel } from './VastuThreePlansPanel.tsx';
 import {
   Compass,
   Grid3x3,
@@ -834,6 +835,13 @@ export function VastuShastraView({
 
       {/* ప్లాట్ ప్లాన్ (ఇన్‌పుట్ → సెట్‌బ్యాక్ → BUA → గదులు → వ్యయం → డ్రాయింగ్) */}
       <VastuPlotPlannerPanel
+        defaultName={personName}
+        defaultVillage={place ? (isTe ? place.labelTe : place.label) : defaultPlaceName ?? ''}
+        isTe={isTe}
+      />
+
+      {/* మూడు ప్రణాళికలు (A · B · C) — ఒకే ప్లాట్, మూడు ముఖాలు, పూర్తి వివరాలు */}
+      <VastuThreePlansPanel
         defaultName={personName}
         defaultVillage={place ? (isTe ? place.labelTe : place.label) : defaultPlaceName ?? ''}
         isTe={isTe}
