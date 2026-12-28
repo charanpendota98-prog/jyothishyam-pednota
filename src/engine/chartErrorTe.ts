@@ -18,8 +18,30 @@ export function describeChartErrorTe(message: string): string {
   if (/latitude|longitude|lat|lng/i.test(m)) {
     return 'అక్షాంశం/రేఖాంశం సరిగా లేదు — నగరాన్ని జాబితా నుంచి ఎంచుకోండి.';
   }
+  if (/ayanamsa|ayanamsha/i.test(m)) {
+    return 'అయనాంశ పద్ధతి గుర్తించలేకపోయాం — లాహిరి (డిఫాల్ట్) ఎంచుకోండి.';
+  }
+  if (/houseSystem|house system/i.test(m)) {
+    return 'భావ పద్ధతి గుర్తించలేకపోయాం — “పూర్ణ రాశి” (whole sign) ఎంచుకోండి.';
+  }
+  if (/\.name\b|name must/i.test(m)) {
+    return 'పేరు చాలా పొడవుగా ఉంది — 120 అక్షరాల లోపు ఇవ్వండి.';
+  }
+  if (/tzOffsetHours|offset/i.test(m)) {
+    return 'సమయ మండల ఆఫ్‌సెట్ తప్పు — −12 నుంచి +14 గంటల మధ్య ఉండాలి.';
+  }
+  if (/lat\b|lng\b|latitude|longitude/i.test(m)) {
+    return 'అక్షాంశం (−90..90) లేదా రేఖాంశం (−180..180) సరిగా లేదు — నగరాన్ని జాబితా నుంచి ఎంచుకోండి.';
+  }
+  if (/HH:mm|time must|must be HH/i.test(m)) {
+    return 'సమయం HH:MM లేదా HH:MM:SS రూపంలో ఉండాలి (ఉదా. 09:10:00).';
+  }
   if (/Invalid|NaN|not a number|date/i.test(m)) {
     return 'తేదీ లేదా సమయం రూపం సరిగా లేదు — తేదీ YYYY-MM-DD, సమయం HH:MM:SS రూపంలో ఇవ్వండి.';
   }
-  return m;
+  if (/required|missing/i.test(m)) {
+    return 'జనన వివరాలు అసంపూర్ణం — పేరు, తేదీ, సమయం, స్థలం అన్నీ ఇవ్వండి.';
+  }
+  // ఇంగ్లీషు సందేశం ఎప్పుడూ నేరుగా వాడుకరికి కనిపించకూడదు — సాంకేతిక వివరం కుండలీకరణంలో.
+  return `జనన వివరాలను చదవలేకపోయాం — తేదీ, సమయం, స్థలం సరిచూసి మళ్లీ ప్రయత్నించండి. (సాంకేతికం: ${m})`;
 }

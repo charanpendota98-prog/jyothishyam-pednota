@@ -466,6 +466,38 @@ function birthInputError(value: unknown, label = 'input'): string | null {
   if (!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) {
     return `${label}.time must be HH:mm or HH:mm:ss`;
   }
+  // పేరు — ఐచ్ఛికం, కానీ 120 అక్షరాలకు మించకూడదు (ముద్రణలో పుట చిరగకుండా).
+  if (record.name !== undefined && record.name !== null && String(record.name).length > 120) {
+    return `${label}.name must be 120 characters or fewer`;
+  }
+  // అక్షాంశం/రేఖాంశం — ఇవి లేకుండా కుండలి లెక్కించలేం; పరిధి బయట ఉంటే
+  // ephemeris లోపల దిగువ లైబ్రరీ (astronomy-engine) క్రాష్ అవుతుంది — ఇక్కడే ఆపడం.
+  const lat = Number(record.lat);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return `${label}.lat must be a number between -90 and 90`;
+  }
+  const lng = Number(record.lng);
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return `${label}.lng must be a number between -180 and 180`;
+  }
+  if (record.tzOffsetHours !== undefined && record.tzOffsetHours !== null && String(record.tzOffsetHours) !== '') {
+    const offset = Number(record.tzOffsetHours);
+    if (!Number.isFinite(offset) || offset < -12 || offset > 14) {
+      return `${label}.tzOffsetHours must be between -12 and 14`;
+    }
+  }
+  const AYANAMSAS = ['lahiri', 'sayana', 'raman', 'kp', 'fagan_bradley', 'yukteshwar', 'true_citra', 'pushya'];
+  if (record.ayanamsa !== undefined && record.ayanamsa !== null && String(record.ayanamsa) !== '') {
+    if (!AYANAMSAS.includes(String(record.ayanamsa).toLowerCase())) {
+      return `${label}.ayanamsa must be one of: ${AYANAMSAS.join(', ')}`;
+    }
+  }
+  const HOUSE_SYSTEMS = ['whole_sign', 'equal', 'placidus', 'sripati'];
+  if (record.houseSystem !== undefined && record.houseSystem !== null && String(record.houseSystem) !== '') {
+    if (!HOUSE_SYSTEMS.includes(String(record.houseSystem).toLowerCase())) {
+      return `${label}.houseSystem must be one of: ${HOUSE_SYSTEMS.join(', ')}`;
+    }
+  }
   return null;
 }
 

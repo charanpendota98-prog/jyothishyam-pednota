@@ -8,8 +8,11 @@
 # `data/` వాల్యూమ్‌లో వాడుకరి ప్రొఫైల్‌లు ఉంటాయి — కాంటైనర్ మళ్లీ సృష్టించినా పోవు.
 services:
   jyothishyam:
+    # GitHub Actions (launch.yml) ఈ ఇమేజ్‌ను GHCR కు పంపుతుంది:
+    #   docker compose pull && docker compose up -d      ← సర్వర్‌లో అప్‌డేట్
+    # ఇమేజ్ దొరకకపోతే లోకల్‌గా బిల్డ్ చేసుకుంటుంది (`up -d --build`).
+    image: ${JYOTHISHYA_IMAGE:-ghcr.io/charanpendota98-prog/jyothishyam-pednota:latest}
     build: .
-    image: jyothishyam:latest
     container_name: jyothishyam
     restart: unless-stopped
     ports:

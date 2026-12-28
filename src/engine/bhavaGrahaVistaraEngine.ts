@@ -804,10 +804,19 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     doshas,
     lagnaTe: TELUGU_RASIS[lagnaSign].nameTe,
     lagnaTypeTe: TELUGU_RASIS[lagnaSign].swabhavamTe,
-    strongBhavaTe: `${strongBhava?.house}వ భావం — ${strongBhava?.titleTe} (${strongBhava?.scorePct}%, సర్వాష్టక ${strongBhava?.sav} బిందువులు)`,
-    weakBhavaTe: `${weakBhava?.house}వ భావం — ${weakBhava?.titleTe} (${weakBhava?.scorePct}%, సర్వాష్టక ${weakBhava?.sav} బిందువులు)`,
-    strongestGrahaTe: `${strongestGraha?.nameTe} (${strongestGraha?.scorePct}%, ${strongestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
-    weakestGrahaTe: `${weakestGraha?.nameTe} (${weakestGraha?.scorePct}%, ${weakestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
+    // ఏదైనా గ్రహం/భావం దొరకని అసాధారణ సందర్భంలోనూ “undefined” ముద్రించకూడదు.
+    strongBhavaTe: strongBhava
+      ? `${strongBhava.house}వ భావం — ${strongBhava.titleTe} (${strongBhava.scorePct}%, సర్వాష్టక ${strongBhava.sav} బిందువులు)`
+      : '—',
+    weakBhavaTe: weakBhava
+      ? `${weakBhava.house}వ భావం — ${weakBhava.titleTe} (${weakBhava.scorePct}%, సర్వాష్టక ${weakBhava.sav} బిందువులు)`
+      : '—',
+    strongestGrahaTe: strongestGraha
+      ? `${strongestGraha.nameTe} (${strongestGraha.scorePct}%, ${strongestGraha.shadbalaVirupas.toFixed(2)} విరూపాలు)`
+      : '—',
+    weakestGrahaTe: weakestGraha
+      ? `${weakestGraha.nameTe} (${weakestGraha.scorePct}%, ${weakestGraha.shadbalaVirupas.toFixed(2)} విరూపాలు)`
+      : '—',
     synthesisTe:
       `లగ్నం ${TELUGU_RASIS[lagnaSign].nameTe} (${TELUGU_RASIS[lagnaSign].swabhavamTe}). ` +
       `అత్యంత బలమైన భావం ${strongBhava?.house} (${BHAVA_THEMES_TE[(strongBhava?.house ?? 1) - 1].split(',')[0]}), అత్యంత శ్రద్ధార్హ భావం ${weakBhava?.house} (${BHAVA_THEMES_TE[(weakBhava?.house ?? 1) - 1].split(',')[0]}). ` +
