@@ -133,7 +133,7 @@ const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ re
   if (!referrer) {
     return (
       <div
-        className="referrer-brand-footer mt-2 pt-1 border-t border-[#8B6914]/50 flex items-center justify-center gap-2 text-[8.4px] text-[#5C3A21]"
+        className="referrer-brand-footer mt-2 pt-1 border-t border-[#4A4032]/50 flex items-center justify-center gap-2 text-[8.4px] text-[#5C3A21]"
         data-app-footer="1"
       >
         <span className="font-semibold tracking-wide">జ్యోతిష్యం · దృగ్గణిత తెలుగు జాతక గ్రంథం</span>
@@ -143,7 +143,7 @@ const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ re
   }
   return (
     <div
-      className="referrer-brand-footer mt-2 pt-1 border-t border-[#8B6914]/50 flex items-center justify-center gap-1.5 text-[8.6px] text-[#5C3A21]"
+      className="referrer-brand-footer mt-2 pt-1 border-t border-[#4A4032]/50 flex items-center justify-center gap-1.5 text-[8.6px] text-[#5C3A21]"
       data-referrer-footer="1"
       title={referrerFooterLine(referrer)}
     >
@@ -151,7 +151,7 @@ const ReferrerBrandFooter: React.FC<{ referrer?: ReferrerBrand | null }> = ({ re
         <img
           src={referrer.photoDataUrl}
           alt={referrer.name}
-          className="w-[15px] h-[15px] rounded-full object-cover border border-[#8B6914] shrink-0"
+          className="w-[15px] h-[15px] rounded-full object-cover border border-[#4A4032] shrink-0"
         />
       ) : null}
       <span className="font-semibold whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
@@ -166,7 +166,7 @@ const ReferrerIntroBlock: React.FC<{ referrer?: ReferrerBrand | null }> = ({ ref
   if (!referrer) return null;
   return (
     <div className="mt-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5" data-referrer-intro="1">
-      <div className="text-center text-[11px] font-bold text-[#7A1818] border-b border-[#8B6914]/50 pb-1 mb-2">
+      <div className="text-center text-[11px] font-bold text-[#7A1818] border-b border-[#4A4032]/50 pb-1 mb-2">
         {referrerIntroHeading(referrer)}
       </div>
       <div className="flex items-start gap-3">
@@ -174,10 +174,10 @@ const ReferrerIntroBlock: React.FC<{ referrer?: ReferrerBrand | null }> = ({ ref
           <img
             src={referrer.photoDataUrl}
             alt={referrer.name}
-            className="w-[112px] h-[112px] object-cover border-2 border-double border-[#8B6914] shadow-md shrink-0"
+            className="w-[112px] h-[112px] object-cover border-2 border-double border-[#4A4032] shadow-md shrink-0"
           />
         ) : (
-          <div className="w-[112px] h-[112px] border-2 border-dashed border-[#8B6914]/60 shrink-0 flex items-center justify-center text-[9px] text-[#8B6914] text-center leading-tight">
+          <div className="w-[112px] h-[112px] border-2 border-dashed border-[#4A4032]/60 shrink-0 flex items-center justify-center text-[9px] text-[#8B6914] text-center leading-tight">
             ఫోటో<br />జోడించండి
           </div>
         )}
@@ -275,9 +275,9 @@ const ClassicalSouthIndianChakraBox: React.FC<{
       <div
         className={`w-full h-full flex flex-col justify-between ${
           compact ? 'p-1 min-h-[52px]' : 'p-1.5 min-h-[72px]'
-        } relative ${isLagna ? 'bg-[#FDF4DC]' : 'bg-[#FFFEFA]'}`}
+        } relative ${isLagna ? 'bg-[#FBF3B4]' : 'bg-[#FFFEFA]'}`}
       >
-        <div className="flex items-center justify-between text-[9px] leading-none border-b border-[#8B6914]/25 pb-0.5">
+        <div className="flex items-center justify-between text-[9px] leading-none border-b border-[#4A4032]/25 pb-0.5">
           <span className="text-[#6E5528] font-semibold">{rasiShort}</span>
           {isLagna && (
             <span className="px-1 py-0.2 bg-[#7A1818] text-white font-bold text-[8.5px] rounded-[2px]">
@@ -319,8 +319,8 @@ const ClassicalSouthIndianChakraBox: React.FC<{
           )}
         </div>
 
-        <div className="text-right text-[8px] text-[#8B6914] leading-none">
-          {((signIdx - ascSign + 12) % 12) + 1}వ భా.
+        <div className="absolute top-0 right-1 text-[7.5px] font-semibold text-[#1F1B16] leading-none">
+          {signIdx + 1}
         </div>
       </div>
     );
@@ -329,17 +329,17 @@ const ClassicalSouthIndianChakraBox: React.FC<{
   return (
     <div
       data-pdf-atomic="chakra"
-      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+      className="border border-[#1F1B16] bg-[#FCF8CE] text-[#181412]"
     >
       <div className="grid grid-cols-4 border-collapse">
         {/* Row 1: Pisces (11), Aries (0), Taurus (1), Gemini (2) */}
-        <div className="border border-[#8B6914]">{getCellContent(11)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(0)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(1)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(2)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(11)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(0)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(1)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(2)}</div>
 
         {/* Row 2: Aquarius (10), Center 2x2 Box, Cancer (3) */}
-        <div className="border border-[#8B6914]">{getCellContent(10)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(10)}</div>
         <div className="col-span-2 row-span-2 border-2 border-[#7A1818] bg-[#FBF5E6] flex flex-col items-center justify-center p-2 text-center">
           <div className="text-[9px] text-[#7A1818] font-bold tracking-wider">
             || శ్రీరస్తు - శుభమస్తు ||
@@ -356,18 +356,41 @@ const ClassicalSouthIndianChakraBox: React.FC<{
             లగ్నం: {TELUGU_RASIS[ascSign]?.nameTe.split(' ')[0]}
           </div>
         </div>
-        <div className="border border-[#8B6914]">{getCellContent(3)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(3)}</div>
 
         {/* Row 3: Capricorn (9), [Center], Leo (4) */}
-        <div className="border border-[#8B6914]">{getCellContent(9)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(4)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(9)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(4)}</div>
 
         {/* Row 4: Sagittarius (8), Scorpio (7), Libra (6), Virgo (5) */}
-        <div className="border border-[#8B6914]">{getCellContent(8)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(7)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(6)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(5)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(8)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(7)}</div>
       </div>
+      <ChakraLegend chart={chart} />
+    </div>
+  );
+};
+
+/**
+ * చక్రం కింద సంకేత వివరణ — రిఫరెన్స్ (AstroSuite) శైలి: చిన్న పెట్టెలు, “చం = చంద్రుడు”.
+ */
+const ChakraLegend: React.FC<{ chart: CompleteChartResult }> = ({ chart }) => {
+  const ids = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+  const present = ids.filter((id) => chart.planets.some((p) => p.id === id));
+  return (
+    <div className="flex flex-wrap gap-x-1.5 gap-y-1 px-1 py-1 border-t border-[#1F1B16] bg-[#FCF8CE]">
+      {present.map((id) => {
+        const abbr = TELUGU_PLANETS[id]?.shortTe ?? id;
+        const full = TELUGU_PLANETS[id]?.nameTe ?? id;
+        return (
+          <span
+            key={`leg-${id}`}
+            className="inline-flex items-center gap-1 border border-[#1F1B16] bg-[#FBF6D8] px-1.5 py-[1px] text-[7.6px] leading-tight text-[#1F1B16]"
+          >
+            <strong className="font-bold">{abbr}</strong> = {full}
+          </span>
+        );
+      })}
     </div>
   );
 };
@@ -392,10 +415,10 @@ const ClassicalBhavaChalitaBox: React.FC<{
     return (
       <div
         className={`w-full h-full flex flex-col justify-between p-1.5 min-h-[68px] relative ${
-          isLagna ? 'bg-[#FDF4DC]' : 'bg-[#FFFEFA]'
+          isLagna ? 'bg-[#FBF3B4]' : 'bg-[#FFFEFA]'
         }`}
       >
-        <div className="flex items-center justify-between text-[9px] leading-none border-b border-[#8B6914]/25 pb-0.5">
+        <div className="flex items-center justify-between text-[9px] leading-none border-b border-[#4A4032]/25 pb-0.5">
           <span className="text-[#6E5528] font-semibold">
             {houseNum}వ భా. ({rasiShort})
           </span>
@@ -431,15 +454,15 @@ const ClassicalBhavaChalitaBox: React.FC<{
   return (
     <div
       data-pdf-atomic="chakra"
-      className="border-2 border-[#7A1818] bg-[#FFFEFA] text-[#181412]"
+      className="border border-[#1F1B16] bg-[#FCF8CE] text-[#181412]"
     >
       <div className="grid grid-cols-4 border-collapse">
-        <div className="border border-[#8B6914]">{getCellContent(11)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(0)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(1)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(2)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(11)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(0)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(1)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(2)}</div>
 
-        <div className="border border-[#8B6914]">{getCellContent(10)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(10)}</div>
         <div className="col-span-2 row-span-2 border-2 border-[#7A1818] bg-[#FBF5E6] flex flex-col items-center justify-center p-2 text-center">
           <div className="text-[9px] text-[#7A1818] font-bold">
             || శ్రీపతి పద్ధతి ||
@@ -454,15 +477,15 @@ const ClassicalBhavaChalitaBox: React.FC<{
             10వ మధ్యం (MC): {chart.midheaven.formattedDMS}
           </div>
         </div>
-        <div className="border border-[#8B6914]">{getCellContent(3)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(3)}</div>
 
-        <div className="border border-[#8B6914]">{getCellContent(9)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(4)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(9)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(4)}</div>
 
-        <div className="border border-[#8B6914]">{getCellContent(8)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(7)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(6)}</div>
-        <div className="border border-[#8B6914]">{getCellContent(5)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(8)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(7)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(6)}</div>
+        <div className="border border-[#4A4032]">{getCellContent(5)}</div>
       </div>
     </div>
   );
@@ -489,14 +512,14 @@ const BhuktiPhalaPage: React.FC<{
     </div>
 
     {adBook.sections.slice(part * 3, part * 3 + 3).map((sec) => (
-      <div key={sec.lord} className="mb-2 border border-[#8B6914]">
+      <div key={sec.lord} className="mb-2 border border-[#4A4032]">
         <div className="bg-[#F3E8CE] px-2 py-1 flex flex-wrap items-baseline justify-between gap-1">
-          <span className="text-[10px] font-bold text-[#7A1818]">
+          <span className="grantha-h4 text-[10px] font-bold">
             {sec.lordTe} మహాదశ — {sec.house}వ భావం · సగటు బలం {sec.scoreAvg}%
           </span>
           <span className="text-[8.5px] font-mono-tabular text-[#5C3A21]">{sec.startLocal} → {sec.endLocal}</span>
         </div>
-        <div className="px-2 py-1 text-[8.6px] leading-snug text-justify border-b border-[#8B6914]/40">{sec.summaryTe}</div>
+        <div className="px-2 py-1 text-[8.6px] leading-snug text-justify border-b border-[#4A4032]/40">{sec.summaryTe}</div>
         <table className="w-full border-collapse text-[8.1px] leading-tight">
           <thead>
             <tr className="bg-[#F9F4E8] text-[#5C3A21]">
@@ -854,7 +877,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* జాతక పరిచయం — ఒక్క చూపులో */}
         <div className="mt-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-3">
-          <div className="text-center text-[10px] font-bold text-[#7A1818] mb-1.5 tracking-wider">
+          <div className="text-center grantha-h4 text-[10px] font-bold mb-1.5 tracking-wider">
             జాతక పరిచయం (Horoscope Identity)
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
@@ -887,7 +910,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         />
 
         {/* శ్రీ మంగళ శ్లోకం — సంక్షిప్తం (పూర్తి ముఖచిత్రం మొదటి పుటపై ఉంది) */}
-        <div className="text-center border-b-2 border-[#7A1818] pb-2 mb-3 bg-[#FBF6E9] p-2 border border-[#8B6914]">
+        <div className="text-center border-b-2 border-[#7A1818] pb-2 mb-3 bg-[#FBF6E9] p-2 border border-[#4A4032]">
           <div className="text-[10.5px] font-bold text-[#7A1818] tracking-widest">
             || శ్రీ గణాధిపతయే నమః · అవిఘ్నమస్తు ||
           </div>
@@ -903,14 +926,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <ReferrerIntroBlock referrer={referrer} />
 
         {/* SwastiSri Formal Horoscope Proclamation Box */}
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3.5 text-[11px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-3.5 text-[11px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">స్వస్తిశ్రీ జన్మపత్రికా వాక్య ప్రమాణము: </strong>
           {advancedAppendices.swastiSriProclamationTe}
         </div>
 
         {/* Two-Column Master Panchanga & Janma Vivaralu Table */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3.5">
-          <table className="w-full border-collapse border border-[#8B6914] text-[10.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[10.5px]">
             <thead>
               <tr>
                 <th colSpan={2} className="bg-[#7A1818] text-white py-1 px-2.5 text-left font-bold">
@@ -920,7 +943,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </thead>
             <tbody className="divide-y divide-[#8B6914]/40">
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] w-2/5 border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] w-2/5 border-r border-[#4A4032]/40">
                   జాతకుని పేరు & లింగం
                 </td>
                 <td className="py-1 px-2 font-bold text-[#7A1818]">
@@ -928,7 +951,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   జన్మ తేదీ & సమయం (ఇష్టఘడియలు)
                 </td>
                 <td className="py-1 px-2 font-bold">
@@ -936,7 +959,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   జన్మ స్థలం (అక్షాంశ-రేఖాంశాలు)
                 </td>
                 <td className="py-1 px-2">
@@ -944,7 +967,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   తెలుగు సంవత్సరం, ఆయనం, ఋతువు
                 </td>
                 <td className="py-1 px-2 font-semibold">
@@ -952,7 +975,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   మాసం, పక్షం & తిథి
                 </td>
                 <td className="py-1 px-2">
@@ -960,7 +983,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   వాసరం (వారం), నిత్య యోగం & కరణం
                 </td>
                 <td className="py-1 px-2">
@@ -968,7 +991,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   కళి దినం (కలి ఆహర్గణం)
                 </td>
                 <td className="py-1 px-2 font-mono-tabular">
@@ -976,7 +999,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   సూర్యోదయం – సూర్యాస్తమయం
                 </td>
                 <td className="py-1 px-2 font-mono-tabular">
@@ -986,7 +1009,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </tbody>
           </table>
 
-          <table className="w-full border-collapse border border-[#8B6914] text-[10.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[10.5px]">
             <thead>
               <tr>
                 <th colSpan={2} className="bg-[#7A1818] text-white py-1 px-2.5 text-left font-bold">
@@ -996,7 +1019,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </thead>
             <tbody className="divide-y divide-[#8B6914]/40">
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] w-2/5 border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] w-2/5 border-r border-[#4A4032]/40">
                   జన్మ రాశి (చంద్ర రాశి) & అధిపతి
                 </td>
                 <td className="py-1 px-2 font-bold text-[#7A1818]">
@@ -1004,7 +1027,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   జన్మ నక్షత్రం, పాదం & నామాక్షరం
                 </td>
                 <td className="py-1 px-2 font-bold text-[#144D3E]">
@@ -1012,7 +1035,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   జన్మ లగ్నం, నవాంశ & దశాంశ లగ్నం
                 </td>
                 <td className="py-1 px-2 font-bold">
@@ -1020,7 +1043,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   గణం, యోని, నాడి & రజ్జువు
                 </td>
                 <td className="py-1 px-2">
@@ -1028,7 +1051,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   జన్మకాల వింశోత్తరి దశా శేషం
                 </td>
                 <td className="py-1 px-2 font-bold text-[#7A1818]">
@@ -1036,7 +1059,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#F9F4E8]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   మాంది (Mandi) & గుళిక (Gulika)
                 </td>
                 <td className="py-1 px-2 font-semibold">
@@ -1044,7 +1067,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 </td>
               </tr>
               <tr className="bg-[#FFFEFA]">
-                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#8B6914]/40">
+                <td className="py-1 px-2 font-semibold text-[#5C3A21] border-r border-[#4A4032]/40">
                   ఆత్మకారకుడు (AK) & ఆరూఢ లగ్నం (AL)
                 </td>
                 <td className="py-1 px-2 font-semibold">
@@ -1056,7 +1079,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         {/* నక్షత్ర గుణాలు (Star Qualities) — రిఫరెన్స్ PDF లోని “Star Qualities” కి సమానం */}
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-3.5">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-3.5">
           <div className="text-[10.5px] font-bold text-[#7A1818] mb-1">
             నక్షత్ర గుణాలు (Star Qualities) — {jathakam.janmaNakshatramTe.split(' (')[0]} · {jathakam.janmaPadam}వ పాదం
           </div>
@@ -1099,7 +1122,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         {/* Complete Nirayana Graha & Upagraha Sphuta Table (with KP Sub-Lord) */}
-        <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+        <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-1 px-2 text-left font-bold">మీ ప్రశ్న</th>
@@ -1113,7 +1136,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <tr key={i} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
                 {row.map(([q, pg], j) => (
                   <React.Fragment key={j}>
-                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#8B6914]/40' : ''}`}>{q}</td>
+                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#4A4032]/40' : ''}`}>{q}</td>
                     <td className="py-1 px-2 font-mono-tabular font-bold text-[#7A1818] whitespace-nowrap">{pg}</td>
                   </React.Fragment>
                 ))}
@@ -1123,7 +1146,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </table>
 
         {/* రాహు పాత సంప్రదాయం — మధ్యమ (పంచాంగం) మరియు సత్య (ఆస్కులేటింగ్) రెండూ */}
-        <div className="mt-2 border-t border-[#8B6914]/40 pt-1.5 text-[9.5px] leading-snug text-[#5C3A21]">
+        <div className="mt-2 border-t border-[#4A4032]/40 pt-1.5 text-[9.5px] leading-snug text-[#5C3A21]">
           <strong className="text-[#7A1818]">రాహు పాత సంప్రదాయం:</strong>{' '}
           ఈ గ్రంథం మధ్యమ రాహును (తెలుగు పంచాంగ పత్రికల ముద్రిత జాతక ప్రమాణం) వాడుతుంది —
           మధ్యమ రాహు{' '}
@@ -1147,14 +1170,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
 <section id={`grantha-p${pageNumberOf(3)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(3)} pageTitleTe="ఒక్క చూపులో సమాధానాలు — మనిషి అడిగే 19 ప్రశ్నలకు ఈ జాతకం ఇచ్చే ఉత్తరం" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుటను ముందుగా చదవండి: </strong>
           ఒక మనిషి తన జాతకం గురించి అడిగే ముఖ్య ప్రశ్నలన్నీ ఇక్కడ ఒకే చోట — సమాధానం ఒక్క వాక్యంలో,
           పక్కనే ఆ విషయం పూర్తిగా వివరించిన పుట సంఖ్య. వివరాలు కావాలంటే ఆ పుటకు వెళ్లండి.
           ప్రతి సమాధానం ఈ కుండలి గణన నుంచే — ఏదీ స్థిరంగా రాయబడలేదు.
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-snug">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.2px] leading-snug">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[26%]">ప్రశ్న</th>
@@ -1173,7 +1196,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
+        <div className="mt-2 border-t border-[#4A4032] pt-1.5 text-[8px] text-[#5C3A21] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">గుర్తుంచుకోండి: </strong>
           ఇది “అన్నీ మంచే జరుగుతుంది” అనే పుస్తకం కాదు. ఎక్కడ బలం ఉందో, ఎక్కడ శ్రమ పడాల్సి ఉంటుందో —
           రెండూ ఇక్కడ ఉన్నాయి. దశలు, గోచారాలు మారుతుంటాయి కాబట్టి ఈ సమాధానాలు ఈ రోజు
@@ -1187,7 +1210,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(37)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(37)} pageTitleTe="ఒక్క చూపులో — మీ జాతకం 16 ముఖ్య అంకెలు" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఎందుకు: </strong>
           గ్రంథం పొడవు — కానీ మీ జాతకానికి మూలమైన 16 అంకెలు ఇవే. ఇవి సరిపోలితే మిగిలిన ప్రతి పుట
           (దశలు, యోగాలు, గోచారం) స్వయంచాలకంగా ఇవే అంకెల నుండి లెక్కించబడతాయి. ఏదైనా తప్పు అనిపిస్తే
@@ -1213,7 +1236,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             ['జూలియన్ దినం', `${(chart.julianDay ?? 0).toFixed(4)}`, 'JD'],
             ['కలి దినం', kaliDinam.toLocaleString('en-IN'), 'కలియుగాది నుండి'],
           ].map(([label, value, sub], i) => (
-            <div key={i} className={`border border-[#8B6914] p-2 ${i % 2 === 0 ? 'bg-[#FBF6E9]' : 'bg-[#FFFEFA]'}`}>
+            <div key={i} className={`border border-[#4A4032] p-2 ${i % 2 === 0 ? 'bg-[#FBF6E9]' : 'bg-[#FFFEFA]'}`}>
               <div className="text-[9px] uppercase tracking-wide text-[#7A1818] font-bold">{label}</div>
               <div className="text-[12px] font-bold text-[#2B1B0E] leading-tight break-words">{value}</div>
               {sub ? <div className="text-[9px] text-[#5C3A21] leading-tight">{sub}</div> : null}
@@ -1221,7 +1244,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ))}
         </div>
 
-        <div className="mt-3 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9.5px] leading-relaxed text-justify">
+        <div className="mt-3 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఆయనాంశ: </strong>
           {chart.ayanamsaFormatted ?? '—'} (లహిరి) ·{' '}
           <strong className="text-[#7A1818]">గణన శకం: </strong>
@@ -1243,7 +1266,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 <section id={`grantha-p${pageNumberOf(2)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(2)} pageTitleTe="విషయ సూచిక (Table of Contents)" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ గ్రంథాన్ని ఎలా చదవాలి: </strong>
           మొదటి పుటలో మూల కుండలి (D1 · D9 · స్ఫుటాలు · పంచాంగం). తర్వాత భావ చలితం, షోడశవర్గాలు,
           <strong> గ్రహ అవస్థలు</strong> (బాలాది · దీప్తాది · జాగ్రదాది · గ్రహ యుద్ధం · అస్తంగతం), షడ్బలం, అష్టకవర్గం,
@@ -1256,7 +1279,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="space-y-1.5">
           {granthaPartsTe().map((part) => (
             <div key={part.partTe}>
-              <div className="grantha-toc-part text-[9px] font-bold text-[#7A1818] tracking-wide border-b border-[#8B6914]/60 pb-0.5 mb-0.5">
+              <div className="grantha-toc-part text-[9px] font-bold text-[#7A1818] tracking-wide border-b border-[#4A4032]/60 pb-0.5 mb-0.5">
                 {part.partTe}
               </div>
               {/* మీ రిఫరెన్స్ PDF లాగా ఒకే నిలువు వరుస + చుక్కల గీత + కుడివైపు పుట సంఖ్య */}
@@ -1266,7 +1289,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                     <a href={`#${pg.id}`} className="text-[#181412] hover:text-[#7A1818]">
                       {pg.titleTe}
                     </a>
-                    <span className="flex-1 min-w-[6px] border-b border-dotted border-[#8B6914]/60" />
+                    <span className="flex-1 min-w-[6px] border-b border-dotted border-[#4A4032]/60" />
                     {isReferencePage(pg.num) ? (
                       <span className="text-[7.2px] text-[#8B6914] shrink-0">సూచన</span>
                     ) : null}
@@ -1301,13 +1324,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(35)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(35)} pageTitleTe="పఠన మార్గదర్శిని — మీ ప్రశ్నకు సమాధానం ఏ పుటలో" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-3 text-[10.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఎలా చదవాలి: </strong>
           గ్రంథం {JATHAKAM_PDF_PAGES} పుటలు. మీ మనసులో ఉన్న ప్రశ్నను ఎడమవైపు వెతకండి —
           కుడివైపు ఆ సమాధానం ఉన్న పుట. (పుట సంఖ్యలు విషయ సూచికతో సరిపోతాయి.)
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+        <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-1 px-2 text-left font-bold">మీ ప్రశ్న</th>
@@ -1321,7 +1344,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <tr key={i} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
                 {row.map(([q, pg], j) => (
                   <React.Fragment key={j}>
-                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#8B6914]/40' : ''}`}>{q}</td>
+                    <td className={`py-1 px-2 ${j === 2 ? 'border-l border-[#4A4032]/40' : ''}`}>{q}</td>
                     <td className="py-1 px-2 font-mono-tabular font-bold text-[#7A1818] whitespace-nowrap">{pg}</td>
                   </React.Fragment>
                 ))}
@@ -1350,31 +1373,31 @@ export const ClassicalJathakaPdfDocument: React.FC<
         {/* Top Split: Bhava Chalita Kundali + Sripati 12 Bhava Cusps Table */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mb-3.5 items-start">
           <div className="lg:col-span-5">
-            <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+            <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
               3. భావ చక్రం — శ్రీపతి భావ చలిత కుండలి (Bhava Chart)
             </h3>
             <ClassicalBhavaChalitaBox
               chart={chart}
               verificationReport={verificationReport}
             />
-            <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9.5px] leading-snug">
+            <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9.5px] leading-snug">
               <strong className="text-[#7A1818]">లగ్న శాస్త్ర ప్రమాణం ({jathakam.lagnaShastraPramanam.lagnaNameTe}): </strong>
               యోగకారకులు: <strong>{jathakam.lagnaShastraPramanam.yogakarakaGrahaTe}</strong> · శుభులు: {jathakam.lagnaShastraPramanam.shubhaGrahaluTe} · పాపులు: {jathakam.lagnaShastraPramanam.papaGrahaluTe} · బాధక స్థానం: {jathakam.lagnaShastraPramanam.badhakaSthanamTe} ({jathakam.lagnaShastraPramanam.badhakadhipatiTe}).
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+            <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
               4. భావ పట్టిక — ద్వాదశ భావ స్ఫుటాలు (Bhava Table · Arambha-Madhya-Antya)
             </h3>
-            <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+            <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
-                  <th className="py-1 px-1.5 text-left border border-[#8B6914]">భావం</th>
-                  <th className="py-1 px-1.5 text-left border border-[#8B6914]">భావ ఆరంభం</th>
-                  <th className="py-1 px-1.5 text-left border border-[#8B6914]">భావ మధ్యం (Cusp)</th>
-                  <th className="py-1 px-1.5 text-left border border-[#8B6914]">భావ అంత్యం</th>
-                  <th className="py-1 px-1.5 text-left border border-[#8B6914]">చలిత గ్రహాలు & మార్పు</th>
+                  <th className="py-1 px-1.5 text-left border border-[#4A4032]">భావం</th>
+                  <th className="py-1 px-1.5 text-left border border-[#4A4032]">భావ ఆరంభం</th>
+                  <th className="py-1 px-1.5 text-left border border-[#4A4032]">భావ మధ్యం (Cusp)</th>
+                  <th className="py-1 px-1.5 text-left border border-[#4A4032]">భావ అంత్యం</th>
+                  <th className="py-1 px-1.5 text-left border border-[#4A4032]">చలిత గ్రహాలు & మార్పు</th>
                 </tr>
               </thead>
               <tbody>
@@ -1383,19 +1406,19 @@ export const ClassicalJathakaPdfDocument: React.FC<
                     key={bc.bhavaNumber}
                     className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}
                   >
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                       {bc.bhavaNumber}. {bc.bhavaNameTe.split(' (')[0]} ({bc.madhyaRasiTe.split(' ')[0]})
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
                       {bc.arambhaDMS}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular font-bold text-[#144D3E]">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular font-bold text-[#144D3E]">
                       {bc.madhyaDMS}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
                       {bc.antyaDMS}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                       {bc.chalitaPlanetsTe.length > 0
                         ? bc.chalitaPlanetsTe.map((p) => p.split(' ')[0]).join(', ')
                         : '—'}
@@ -1409,10 +1432,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* ── ప్రత్యేక రాశి చక్రం (Special Rasi Chakra) — LifeSign నెం.17 / AstroSuite #18 ── */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             4ఎ. ప్రత్యేక రాశి చక్రం — రాశి · భావం · గ్రహం · భావ మధ్యం ఒకే చూపులో (Special Rasi Chakra)
           </h3>
-          <div className="grid grid-cols-3 sm:grid-cols-4 border-t border-l border-[#8B6914]">
+          <div className="grid grid-cols-3 sm:grid-cols-4 border-t border-l border-[#4A4032]">
             {Array.from({ length: 12 }, (_, sIdx) => {
               const houseNum = ((sIdx - chart.ascendant.signIndex + 12) % 12) + 1;
               const bc = verificationReport.bhavaChalitaTable.find((b) => b.bhavaNumber === houseNum);
@@ -1422,8 +1445,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
               return (
                 <div
                   key={`special-rasi-${sIdx}`}
-                  className={`border-r border-b border-[#8B6914] px-1.5 py-1 ${
-                    isLagna ? 'bg-[#FDF4DC]' : sIdx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'
+                  className={`border-r border-b border-[#4A4032] px-1.5 py-1 ${
+                    isLagna ? 'bg-[#FBF3B4]' : sIdx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'
                   }`}
                 >
                   <div className="flex items-baseline justify-between text-[8.4px] leading-none">
@@ -1456,43 +1479,43 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* All 11 Upagrahas Table */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             5. ఏకాదశ ఉపగ్రహ & అప్రకాశా గ్రహ స్ఫుట పట్టిక (All 11 Upagrahas: Mandi, Gulika, Dhuma, Vyatipata, Parivesha, Indrachapa, Upaketu, Kala, Mrityu, Ardhaprahara, Yamaghantaka)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">ఉపగ్రహం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">స్ఫుటం (DMS)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">రాశి (D1) & డిగ్రీ</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">నవాంశ (D9)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">నక్షత్రం (పాదం)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">భావం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">గణిత సూత్రం & శాస్త్ర ఫలితం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">ఉపగ్రహం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">స్ఫుటం (DMS)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">రాశి (D1) & డిగ్రీ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">నవాంశ (D9)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">నక్షత్రం (పాదం)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">భావం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">గణిత సూత్రం & శాస్త్ర ఫలితం</th>
               </tr>
             </thead>
             <tbody>
               {advancedAppendices.upagrahas.map((u, idx) => (
                 <tr key={u.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {u.nameTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-mono-tabular">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-mono-tabular">
                     {u.formattedDMS}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold">
                     {u.rasiNameTe} ({u.degreeInSignFormatted})
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     {u.navamsaNameTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 text-[#144D3E] font-semibold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 text-[#144D3E] font-semibold">
                     {u.nakshatraNameTe} ({u.pada})
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold">
                     {u.houseFromLagna}వ భావం
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     <strong>{u.formulaTe}:</strong> {u.phalaTe}
                   </td>
                 </tr>
@@ -1503,16 +1526,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Panchadha Maitri 7x7 Matrix */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             6. పంచధా మైత్రి చక్రం (Naisargika + Tatkalika = 5-Fold Planetary Compound Friendship Matrix)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం (స్థిత రాశి)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">రాశ్యాధిపతితో మైత్రి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">గ్రహం (స్థిత రాశి)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">రాశ్యాధిపతితో మైత్రి</th>
                 {saptaIds.map((pid) => (
-                  <th key={pid} className="py-1 px-1.5 text-center border border-[#8B6914]">
+                  <th key={pid} className="py-1 px-1.5 text-center border border-[#4A4032]">
                     {TELUGU_PLANETS[pid]?.shortTe}
                   </th>
                 ))}
@@ -1521,10 +1544,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <tbody>
               {verificationReport.panchadhaMaitriMatrix.map((pm, idx) => (
                 <tr key={pm.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {pm.planetNameTe.split(' ')[0]} ({pm.placedRasiTe.split(' ')[0]})
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold text-[#144D3E]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold text-[#144D3E]">
                     {pm.rasiLordTe.split(' ')[0]}: {pm.panchadhaWithLordTe.split(' (')[0]}
                   </td>
                   {saptaIds.map((targetId) => {
@@ -1532,7 +1555,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                     return (
                       <td
                         key={targetId}
-                        className={`py-0.5 px-1.5 border border-[#8B6914]/50 text-center ${
+                        className={`py-0.5 px-1.5 border border-[#4A4032]/50 text-center ${
                           rel.includes('అధిమిత్ర') || rel === 'మిత్ర'
                             ? 'text-[#144D3E] font-bold'
                             : rel.includes('శత్రు')
@@ -1561,7 +1584,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           pageNum={pageNumberOf(42)}
           pageTitleTe="సాయన (ఖగోళ) రేఖాంశాలు — నిరయన తులన · అయనాంశ"
         />
-        <div className="mb-1.5 border border-[#8B6914] bg-[#FBF6E9] px-2 py-1 text-[8.6px]">
+        <div className="mb-1.5 border border-[#4A4032] bg-[#FBF6E9] px-2 py-1 text-[8.6px]">
           <strong className="text-[#7A1818]">అయనాంశ: </strong>
           {buildSayanaRows(chart).ayanamsaDms}
           <span className="text-[#5C3A21]"> · {buildSayanaRows(chart).noteTe}</span>
@@ -1580,19 +1603,19 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <tbody className="divide-y divide-[#8B6914]/40">
             {buildSayanaRows(chart).rows.map((r, idx) => (
               <tr key={r.nameTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818]">
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818]">
                   {r.glyph} {r.nameTe}
                 </td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-mono-tabular">{r.siderealDms}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{r.siderealRasiTe}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-mono-tabular">{r.tropicalDms}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{r.tropicalRasiTe}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-mono-tabular">{r.siderealDms}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{r.siderealRasiTe}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-mono-tabular">{r.tropicalDms}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{r.tropicalRasiTe}</td>
                 <td className="py-0.5 px-1 text-right font-mono-tabular text-[#5C3A21]">{r.deltaDms}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.2px] leading-relaxed text-justify">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.2px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఎందుకు రెండూ? </strong>
           తెలుగు పంచాంగాలు, ముద్రిత జాతకాలు అన్నీ <em>నిరయన</em> (లహిరి అయనాంశ) విలువలే.
           పాశ్చాత్య పద్ధతి (Western), కొన్ని ఆధునిక విశ్లేషణలు <em>సాయన</em> విలువలు వాడతాయి.
@@ -1632,11 +1655,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <tbody className="divide-y divide-[#8B6914]/40">
                 {buildMaitriPage(chart)[key].map((row, idx) => (
                   <tr key={row.labelTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                    <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818] whitespace-nowrap">
+                    <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818] whitespace-nowrap">
                       {row.labelTe}
                     </td>
                     {row.cellsTe.map((cell, cellIdx) => (
-                      <td key={cellIdx} className="py-0.5 px-0.5 text-center border-r border-[#8B6914]/20">
+                      <td key={cellIdx} className="py-0.5 px-0.5 text-center border-r border-[#4A4032]/20">
                         <span
                           className={
                             cell.includes('అతిమిత్ర') || cell.includes('మిత్ర')
@@ -1675,7 +1698,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {(['dhumadi', 'gulikadi'] as const).map((group) => (
           <div key={group} className="mb-2.5">
-            <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">
+            <h3 className="grantha-h4 text-[10px] font-bold mb-1">
               {group === 'dhumadi'
                 ? '43. ధూమాది గణం — సూర్యుని నుంచి లెక్కించే ఉపగ్రహాలు'
                 : '43.1 గుళికాది గణం — దిన విభాగాల (కాల) ఆధారిత ఉపగ్రహాలు'}
@@ -1693,10 +1716,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <tbody className="divide-y divide-[#8B6914]/40">
                 {buildUpagrahaGroups(chart)[group].map((r, idx) => (
                   <tr key={r.nameTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                    <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818]">{r.nameTe}</td>
-                    <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-mono-tabular">{r.dms}</td>
-                    <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{r.rasiTe}</td>
-                    <td className="py-0.5 px-1 border-r border-[#8B6914]/40 text-center">{r.house}</td>
+                    <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818]">{r.nameTe}</td>
+                    <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-mono-tabular">{r.dms}</td>
+                    <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{r.rasiTe}</td>
+                    <td className="py-0.5 px-1 border-r border-[#4A4032]/40 text-center">{r.house}</td>
                     <td className="py-0.5 px-1 text-[#5C3A21]">{r.natureTe}</td>
                   </tr>
                 ))}
@@ -1705,12 +1728,12 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         ))}
 
-        <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">43.2 ఉపగ్రహ రాశి చక్రం</h3>
+        <h3 className="grantha-h4 text-[10px] font-bold mb-1">43.2 ఉపగ్రహ రాశి చక్రం</h3>
         <div className="grid grid-cols-2 gap-1 text-[8px]">
           {buildUpagrahaGroups(chart)
             .occupancy.filter((o) => o.bodiesTe.length > 0)
             .map((o) => (
-              <div key={o.signIndex} className="border border-[#8B6914]/50 px-1.5 py-0.5">
+              <div key={o.signIndex} className="border border-[#4A4032]/50 px-1.5 py-0.5">
                 <span className="font-semibold text-[#7A1818]">{o.rasiTe}</span>
                 <span className="text-[#5C3A21]"> — {o.bodiesTe.join(' · ')}</span>
               </div>
@@ -1728,7 +1751,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           pageTitleTe="వింశోత్తరి 120-సంవత్సరాల 9 మహాదశలు × 9 భుక్తులు (81 అంతర్దశల తేదీల సంపూర్ణ పట్టిక)"
         />
 
-        <div className="mb-2 text-[11px] bg-[#FBF6E9] border border-[#8B6914] p-2">
+        <div className="mb-2 text-[11px] bg-[#FBF6E9] border border-[#4A4032] p-2">
           <strong className="text-[#7A1818]">ప్రస్తుత నడుస్తున్న దశ: </strong>
           <strong>{jathakam.currentDashaPhalamTe.mahadashaTe}</strong> — భుక్తి:{' '}
           <strong>{jathakam.currentDashaPhalamTe.antardashaTe}</strong> — ప్రత్యంతర దశ:{' '}
@@ -1750,14 +1773,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div
               key={md.lordId}
               className={`border ${
-                md.isCurrent ? 'border-2 border-[#7A1818]' : 'border-[#8B6914]'
+                md.isCurrent ? 'border-2 border-[#7A1818]' : 'border-[#4A4032]'
               } bg-[#FFFEFA]`}
             >
               <div
                 className={`px-2 py-1 text-[10.5px] font-bold flex items-center justify-between ${
                   md.isCurrent
                     ? 'bg-[#7A1818] text-white'
-                    : 'bg-[#F3E8CE] text-[#7A1818] border-b border-[#8B6914]'
+                    : 'bg-[#F3E8CE] text-[#7A1818] border-b border-[#4A4032]'
                 }`}
               >
                 <span>
@@ -1770,7 +1793,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               </div>
               <table className="w-full border-collapse text-[9.5px]">
                 <thead>
-                  <tr className="bg-[#F9F4E8] text-[#5C3A21] border-b border-[#8B6914]/40">
+                  <tr className="bg-[#F9F4E8] text-[#5C3A21] border-b border-[#4A4032]/40">
                     <th className="py-0.5 px-1.5 text-left">భుక్తి (అంతర్దశ)</th>
                     <th className="py-0.5 px-1.5 text-right">ప్రారంభం</th>
                     <th className="py-0.5 px-1.5 text-right">ముగింపు</th>
@@ -1819,7 +1842,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* 6 Divisional Varga Kundalis Grid */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             7. షడ్వర్గ / దశవర్గ కుండలి మాలిక (D10 దశాంశ, D2 హోరా, D3 ద్రేక్కాణ, D4 చతుర్థాంశ, D7 సప్తాంశ, D12 ద్వాదశాంశ)
           </h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1870,41 +1893,41 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Complete 10-Varga Summary Table */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             8. దశవర్గ రాశి స్థితి పట్టిక (D1 నుండి D60 వరకు గ్రహాల వర్గ రాశులు)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D1 రాశి</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D2 హోరా</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D3 ద్రేక్కాణ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D4 తుర్యాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D7 సప్తాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D9 నవాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D10 దశాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D12 ద్వాదశాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D30 త్రింశాంశ</th>
-                <th className="py-1 px-1 text-left border border-[#8B6914]">D60 షష్ట్యంశ</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">గ్రహం</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D1 రాశి</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D2 హోరా</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D3 ద్రేక్కాణ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D4 తుర్యాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D7 సప్తాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D9 నవాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D10 దశాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D12 ద్వాదశాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D30 త్రింశాంశ</th>
+                <th className="py-1 px-1 text-left border border-[#4A4032]">D60 షష్ట్యంశ</th>
               </tr>
             </thead>
             <tbody>
               {jathakam.shodashavargaTable.map((sv, idx) => (
                 <tr key={sv.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {sv.nameTe.split(' ')[0]} {sv.vargottama ? '★' : ''}
                   </td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50 font-semibold">{sv.d1Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d2Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d3Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d4Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d7Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50 font-bold text-[#144D3E]">{sv.d9Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50 font-semibold">{sv.d10Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d12Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d30Te.split(' ')[0]}</td>
-                  <td className="py-0.5 px-1 border border-[#8B6914]/50">{sv.d60Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50 font-semibold">{sv.d1Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d2Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d3Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d4Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d7Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50 font-bold text-[#144D3E]">{sv.d9Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50 font-semibold">{sv.d10Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d12Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d30Te.split(' ')[0]}</td>
+                  <td className="py-0.5 px-1 border border-[#4A4032]/50">{sv.d60Te.split(' ')[0]}</td>
                 </tr>
               ))}
             </tbody>
@@ -1913,39 +1936,39 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Dasavarga Vaisheshikamsa & Pushkara Navamsa Table */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             9. దశవర్గ వైశేషికాంశ బలం, వింశోపక బలం (/20) & పుష్కర నవాంశ / పుష్కర భాగ పట్టిక
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">స్వ/ఉచ్చ వర్గాలు</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">వైశేషికాంశ స్థాయి (Amsa Dignity)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">వింశోపక బలం (/20)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">వర్గోత్తమ / పుష్కర నవాంశ స్థితి</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">శాస్త్ర ఫలితం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">గ్రహం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">స్వ/ఉచ్చ వర్గాలు</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">వైశేషికాంశ స్థాయి (Amsa Dignity)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">వింశోపక బలం (/20)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">వర్గోత్తమ / పుష్కర నవాంశ స్థితి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">శాస్త్ర ఫలితం</th>
               </tr>
             </thead>
             <tbody>
               {advancedAppendices.vaisheshikamsaTable.map((v, idx) => (
                 <tr key={v.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {v.planetNameTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-mono-tabular">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-mono-tabular">
                     {v.dignifiedVargasCount} వర్గాలు — {v.dignifiedVargaCodes.map((c) => c.replace(/^D(\d+)\((.*)\)$/, 'D$1 $2')).join(', ') || 'సాధారణ'}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#144D3E]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#144D3E]">
                     {v.amsaTitleTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-mono-tabular font-bold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-mono-tabular font-bold">
                     {v.vimshopakaScore} / 20 ({v.vimshopakaPercent}%)
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold">
                     {v.pushkaraNoteTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     {v.phalaTe}
                   </td>
                 </tr>
@@ -1970,7 +1993,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           pageNum={pageNumberOf(38)}
           pageTitleTe="శోడశవర్గ చక్రాలు I — D16 · D20 · D24 · D27 · D30 · D40 · D45 · D60"
         />
-        <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed text-justify">
+        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">సూక్ష్మ వర్గ చక్రాలు (భాగం I): </strong>
           షోడశవర్గంలోని సూక్ష్మ విభాగాలు — వాహన సుఖం (D16), ఆధ్యాత్మిక ఉపాసన (D20), విద్యా నేర్పు (D24),
           సహజ బలం (D27), అరిష్ట దోషం (D30). ప్రతి చక్రం తన లగ్నాన్ని బట్టే గీయబడుతుంది.
@@ -2030,11 +2053,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <tbody className="divide-y divide-[#8B6914]/40">
             {buildVargaChakraPages(chart).map((v, idx) => (
               <tr key={v.meta.key} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818]">
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818]">
                   {v.meta.nameTe}
                 </td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{v.meta.areaTe}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{v.lagnaRasiTe}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{v.meta.areaTe}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{v.lagnaRasiTe}</td>
                 <td className="py-0.5 px-1 text-[#5C3A21]">
                   {v.occupancy
                     .filter((o) => o.bodiesTe.length > 0)
@@ -2073,11 +2096,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <tbody className="divide-y divide-[#8B6914]/40">
             {buildShodasavargaMatrix(chart).map((row, idx) => (
               <tr key={row.bodyTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-1 px-0.5 border-r border-[#8B6914]/40 font-semibold text-[#7A1818] whitespace-nowrap">
+                <td className="py-1 px-0.5 border-r border-[#4A4032]/40 font-semibold text-[#7A1818] whitespace-nowrap">
                   {row.bodyTe}
                 </td>
                 {row.cells.map((cell, cellIdx) => (
-                  <td key={cellIdx} className="py-1 px-0 text-center align-top border-r border-[#8B6914]/20">
+                  <td key={cellIdx} className="py-1 px-0 text-center align-top border-r border-[#4A4032]/20">
                     <div className="font-semibold text-[#181412] leading-tight">{cell.rasiTe}</div>
                     <div className="text-[6.6px] text-[#8B6914] leading-tight">{cell.dignityTe.slice(0, 10)}</div>
                     <div className="text-[6.6px] text-[#144D3E] leading-tight">{cell.house}వ</div>
@@ -2088,28 +2111,28 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
         {/* వర్గబేద — రిఫరెన్స్ PDF లోని “VargaBheda” కి సమానం */}
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2">
-          <div className="text-[10px] font-bold text-[#7A1818] mb-1">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2">
+          <div className="grantha-h4 text-[10px] font-bold mb-1">
             వర్గబేద (VargaBheda) — దశావర్గ బల సమన్వయం
           </div>
           <table className="w-full border-collapse text-[8.6px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="border border-[#8B6914] py-0.5 px-1 text-left">గ్రహం</th>
-                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D1 రాశి</th>
-                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D9 రాశి</th>
-                <th className="border border-[#8B6914] py-0.5 px-1 text-center">D10 రాశి</th>
-                <th className="border border-[#8B6914] py-0.5 px-1 text-left">వర్గబేద తీర్పు</th>
+                <th className="border border-[#4A4032] py-0.5 px-1 text-left">గ్రహం</th>
+                <th className="border border-[#4A4032] py-0.5 px-1 text-center">D1 రాశి</th>
+                <th className="border border-[#4A4032] py-0.5 px-1 text-center">D9 రాశి</th>
+                <th className="border border-[#4A4032] py-0.5 px-1 text-center">D10 రాశి</th>
+                <th className="border border-[#4A4032] py-0.5 px-1 text-left">వర్గబేద తీర్పు</th>
               </tr>
             </thead>
             <tbody>
               {vargaBheda.map((r, i) => (
                 <tr key={r.bodyId} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="border border-[#8B6914]/40 py-0.5 px-1 font-semibold">{r.nameTe}</td>
-                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d1RasiTe}</td>
-                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d9RasiTe}</td>
-                  <td className="border border-[#8B6914]/40 py-0.5 px-1 text-center">{r.d10RasiTe}</td>
-                  <td className="border border-[#8B6914]/40 py-0.5 px-1">
+                  <td className="border border-[#4A4032]/40 py-0.5 px-1 font-semibold">{r.nameTe}</td>
+                  <td className="border border-[#4A4032]/40 py-0.5 px-1 text-center">{r.d1RasiTe}</td>
+                  <td className="border border-[#4A4032]/40 py-0.5 px-1 text-center">{r.d9RasiTe}</td>
+                  <td className="border border-[#4A4032]/40 py-0.5 px-1 text-center">{r.d10RasiTe}</td>
+                  <td className="border border-[#4A4032]/40 py-0.5 px-1">
                     <span className={r.hasBheda ? 'text-[#8B1A1A] font-bold' : 'text-[#144D3E] font-bold'}>
                       {r.hasBheda ? 'భేదం ఉంది' : 'భేదం లేదు (స్థిరం)'}
                     </span>
@@ -2145,28 +2168,28 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
               15. మహర్షి జైమిని సప్త చరకారకులు & ఆరూఢ పాదాలు
             </h3>
-            <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] mb-2">
+            <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] mb-2">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">కారకత్వం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">డిగ్రీ</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">నవాంశ (D9)</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">కారకత్వం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">గ్రహం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">డిగ్రీ</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">నవాంశ (D9)</th>
                 </tr>
               </thead>
               <tbody>
                 {jathakam.jaiminiKarakas.map((jk, idx) => (
                   <tr key={jk.karakaCode} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                       {jk.karakaNameTe} ({jk.karakaCode})
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold">
                       {jk.planetNameTe}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
                       {jk.degreeFormatted}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                       {jk.navamsaRasiTe}
                     </td>
                   </tr>
@@ -2178,41 +2201,41 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
               16. కుజ దోష & పాప సామ్య పాయింట్ల పట్టిక (Papa Samyam)
             </h3>
-            <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+            <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
-                  <th className="py-0.5 px-1.5 text-center border border-[#8B6914]">లగ్నం నుండి</th>
-                  <th className="py-0.5 px-1.5 text-center border border-[#8B6914]">చంద్రుని నుండి</th>
-                  <th className="py-0.5 px-1.5 text-center border border-[#8B6914]">శుక్రుని నుండి</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">గ్రహం</th>
+                  <th className="py-0.5 px-1.5 text-center border border-[#4A4032]">లగ్నం నుండి</th>
+                  <th className="py-0.5 px-1.5 text-center border border-[#4A4032]">చంద్రుని నుండి</th>
+                  <th className="py-0.5 px-1.5 text-center border border-[#4A4032]">శుక్రుని నుండి</th>
                 </tr>
               </thead>
               <tbody>
                 {astroVisionReport.papaSamyam.rows.map((pr, idx) => (
                   <tr key={pr.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold">
                       {pr.planetNameTe}
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-mono-tabular">
                       {pr.fromLagnaHouse}వ భా. ({pr.fromLagnaPoints} Pt)
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-mono-tabular">
                       {pr.fromMoonHouse}వ భా. ({pr.fromMoonPoints} Pt)
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-mono-tabular">
                       {pr.fromVenusHouse}వ భా. ({pr.fromVenusPoints} Pt)
                     </td>
                   </tr>
                 ))}
                 <tr className="bg-[#FBF0D9] font-bold">
-                  <td className="py-0.5 px-1.5 border border-[#8B6914] text-[#7A1818]">మొత్తం పాపం</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914] text-center font-mono-tabular">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032] text-[#7A1818]">మొత్తం పాపం</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032] text-center font-mono-tabular">
                     {astroVisionReport.papaSamyam.totalFromLagna}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914] text-center font-mono-tabular">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032] text-center font-mono-tabular">
                     {astroVisionReport.papaSamyam.totalFromMoon}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914] text-center font-mono-tabular">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032] text-center font-mono-tabular">
                     {astroVisionReport.papaSamyam.totalFromVenus}
                   </td>
                 </tr>
@@ -2225,13 +2248,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
               17. మహర్షి జైమిని చర రాశి దశా కాలచక్రం (12 Rasi Mahadashas)
             </h3>
-            <table className="w-full border-collapse border border-[#8B6914] text-[9px]">
+            <table className="w-full border-collapse border border-[#4A4032] text-[9px]">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">దశా రాశి (భావం)</th>
-                  <th className="py-0.5 px-1 text-center border border-[#8B6914]">సం.</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">కాలం (వయస్సు)</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">AL/UL & కారకులు</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">దశా రాశి (భావం)</th>
+                  <th className="py-0.5 px-1 text-center border border-[#4A4032]">సం.</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">కాలం (వయస్సు)</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">AL/UL & కారకులు</th>
                 </tr>
               </thead>
               <tbody>
@@ -2246,16 +2269,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
                           : 'bg-[#F9F4E8]'
                     }
                   >
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                       {cd.orderIndex + 1}. {cd.rasiNameTe.split(' ')[0]} ({cd.houseFromLagna}వ భా.) {cd.isCurrent ? '★' : ''}
                     </td>
-                    <td className="py-0.5 px-1 border border-[#8B6914]/50 text-center font-mono-tabular font-bold">
+                    <td className="py-0.5 px-1 border border-[#4A4032]/50 text-center font-mono-tabular font-bold">
                       {cd.durationYears}y
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
                       {cd.startDate.slice(0, 4)}–{cd.endDate.slice(0, 4)} ({cd.startAge}–{cd.endAge} సం.)
                     </td>
-                    <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                    <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                       ఆరూఢ లగ్నం {cd.houseFromAL} · ఉపపదం {cd.houseFromUL} {cd.karakasInSignTe && cd.karakasInSignTe.length > 0 ? `· ${cd.karakasInSignTe[0].split(' ')[0]}` : ''}
                     </td>
                   </tr>
@@ -2270,36 +2293,36 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
             18. జీవితకాల ఏలినాటి శని (Sade Sati 3 Cycles — 9 Phases) కాలచక్ర పట్టిక
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">విడత & దశ</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">శని సంచార రాశి</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">ప్రారంభం – ముగింపు</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">వయస్సు</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">ఆ సమయంలో దశ</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">ప్రభావం & పరిహార సూచన</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">విడత & దశ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">శని సంచార రాశి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">ప్రారంభం – ముగింపు</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">వయస్సు</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">ఆ సమయంలో దశ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">ప్రభావం & పరిహార సూచన</th>
               </tr>
             </thead>
             <tbody>
               {astroVisionReport.sadeSatiPhases.map((sc, idx) => (
                 <tr key={`sadesati-${sc.cycleNumber}-${idx}`} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {sc.cycleNumber}వ విడత · {sc.phaseNameTe.split(' (')[0]}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold">
                     {sc.transitRasiTe} ({sc.houseFromMoon}వ ఇంట)
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-mono-tabular">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-mono-tabular">
                     {sc.startDateStr} → {sc.endDateStr}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-mono-tabular">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-mono-tabular">
                     {sc.startAge} – {sc.endAge}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold text-[#144D3E]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold text-[#144D3E]">
                     {sc.overlappingDashaTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     <strong>{sc.bodyPartTe}:</strong> {sc.phalaAndPariharaTe}
                   </td>
                 </tr>
@@ -2347,11 +2370,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   <tbody className="divide-y divide-[#8B6914]/40">
                     {planet.contributors.map((row, idx) => (
                       <tr key={row.nameTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                        <td className="py-0.5 px-1 border-r border-[#8B6914]/40">{row.nameTe}</td>
+                        <td className="py-0.5 px-1 border-r border-[#4A4032]/40">{row.nameTe}</td>
                         {row.cells.map((cell, cellIdx) => (
                           <td
                             key={cellIdx}
-                            className={`py-0.5 px-0 text-center border-r border-[#8B6914]/20 ${
+                            className={`py-0.5 px-0 text-center border-r border-[#4A4032]/20 ${
                               cell ? 'font-bold text-[#7A1818]' : 'text-[#B9A98A]'
                             }`}
                           >
@@ -2362,9 +2385,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
                       </tr>
                     ))}
                     <tr className="bg-[#FBF0D9] font-bold text-[#7A1818]">
-                      <td className="py-0.5 px-1 border-r border-[#8B6914]/40">రాశి మొత్తం</td>
+                      <td className="py-0.5 px-1 border-r border-[#4A4032]/40">రాశి మొత్తం</td>
                       {planet.signTotals.map((t, i) => (
-                        <td key={i} className="py-0.5 px-0 text-center border-r border-[#8B6914]/20 font-mono-tabular">
+                        <td key={i} className="py-0.5 px-0 text-center border-r border-[#4A4032]/20 font-mono-tabular">
                           {t}
                         </td>
                       ))}
@@ -2390,7 +2413,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Horoscope Executive Identity Box */}
         <div className="border-2 border-[#7A1818] bg-[#FBF6E9] p-3 mb-3.5 text-[10px] leading-snug space-y-1.5">
-          <div className="font-bold text-[#7A1818] text-xs border-b border-[#8B6914]/50 pb-1 flex items-center justify-between">
+          <div className="font-bold text-[#7A1818] text-xs border-b border-[#4A4032]/50 pb-1 flex items-center justify-between">
             <span>19. {lifeChronicle.horoscopeExecutiveIdentity.swaroopaTitleTe}</span>
             <span className="text-[#144D3E]">జాతక బల స్కోరు: {lifeChronicle.horoscopeExecutiveIdentity.overallLifeFortuneScore}%</span>
           </div>
@@ -2418,9 +2441,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
           {lifeChronicle.navagrahaLifePredictions.slice(0, 5).map((gp) => (
             <div
               key={gp.planetId}
-              className="border border-[#8B6914] bg-[#FFFEFA] p-2 text-[9.5px] leading-snug"
+              className="border border-[#4A4032] bg-[#FFFEFA] p-2 text-[9.5px] leading-snug"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#8B6914] px-2 py-1 -mx-2 -mt-2 mb-1.5 font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#4A4032] px-2 py-1 -mx-2 -mt-2 mb-1.5 font-bold">
                 <span className="text-[#7A1818] text-[10.5px]">
                   {gp.glyph} {gp.planetNameTe} — {gp.houseNumber}వ భావం · {gp.rasiAndDegreeTe} · {gp.lordshipHousesTe}
                 </span>
@@ -2428,7 +2451,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   {gp.functionalRoleTe} | నక్షత్రం: {gp.nakshatraAndPadaTe}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 text-[9px] bg-[#FAF6EC] px-2 py-1 border border-[#8B6914]/30 mb-1">
+              <div className="grid grid-cols-3 gap-1.5 text-[9px] bg-[#FAF6EC] px-2 py-1 border border-[#4A4032]/30 mb-1">
                 <div><strong>వర్గ స్థితి:</strong> D9: {gp.navamsaRasiTe} · D10: {gp.dasamsaRasiTe}</div>
                 <div><strong>హోదా:</strong> {gp.dignityAndAvasthaTe}</div>
                 <div><strong>బలం:</strong> {gp.shadbalaAndIshtaTe}</div>
@@ -2464,22 +2487,22 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Table 4A: Shadbala + Ishta Phala & Kashta Phala Merged Table */}
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             10. సప్తగ్రహ షడ్బల పిండం మరియు ఇష్ట ఫల - కష్ట ఫల పట్టిక (Shadbala & Ishta-Kashta Phala in Shashtiamsas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">స్థాన బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">దిగ్బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">కాల బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">చేష్టా బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">మొత్తం రూపాలు · అవసర బలం %</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">ఉచ్చ బలం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">ఇష్ట ఫలం (/60)</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">కష్ట ఫలం (/60)</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">దశా ఫల నిర్ణయం</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">గ్రహం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">స్థాన బలం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">దిగ్బలం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">కాల బలం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">చేష్టా బలం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">మొత్తం రూపాలు · అవసర బలం %</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">ఉచ్చ బలం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">ఇష్ట ఫలం (/60)</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">కష్ట ఫలం (/60)</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">దశా ఫల నిర్ణయం</th>
               </tr>
             </thead>
             <tbody>
@@ -2489,34 +2512,34 @@ export const ClassicalJathakaPdfDocument: React.FC<
                 );
                 return (
                   <tr key={sb.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                       {sb.nameTe}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                       {sb.sthanaBala.toFixed(1)}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                       {sb.digBala.toFixed(1)}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                       {sb.kalaBala.toFixed(1)}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                       {sb.cheshtaBala.toFixed(1)}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular font-bold">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular font-bold">
                       {sb.totalRupas} ({sb.ratioPercent}%)
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                       {ik?.uchchaBala ?? 30}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
                       {ik?.ishtaPhala ?? 30}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular font-bold text-[#8B1A1A]">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular font-bold text-[#8B1A1A]">
                       {ik?.kashtaPhala ?? 30}
                     </td>
-                    <td className="py-1 px-1.5 border border-[#8B6914]/50 text-[9.5px]">
+                    <td className="py-1 px-1.5 border border-[#4A4032]/50 text-[9.5px]">
                       {ik?.dashaVerdictTe}
                     </td>
                   </tr>
@@ -2533,47 +2556,47 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Table 4B: Dwadasha Bhava Bala (12 Houses Strength & Kartari Table) */}
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             11. ద్వాదశ భావ బల పట్టిక & కర్తరి యోగ స్థితి (12-House Bhava Bala in Virupas & Rupas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">భావం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">రాశి & భావాధిపతి</th>
-                <th className="py-1 px-2 text-right border border-[#8B6914]">భావాధిపతి బలం</th>
-                <th className="py-1 px-2 text-right border border-[#8B6914]">భావ దిగ్బలం</th>
-                <th className="py-1 px-2 text-right border border-[#8B6914]">భావ దృష్టి బలం</th>
-                <th className="py-1 px-2 text-right border border-[#8B6914]">మొత్తం విరూపాలు (రూపాలు)</th>
-                <th className="py-1 px-2 text-center border border-[#8B6914]">ర్యాంక్</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">శుభ/పాప కర్తరి & భావ స్థితి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">భావం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">రాశి & భావాధిపతి</th>
+                <th className="py-1 px-2 text-right border border-[#4A4032]">భావాధిపతి బలం</th>
+                <th className="py-1 px-2 text-right border border-[#4A4032]">భావ దిగ్బలం</th>
+                <th className="py-1 px-2 text-right border border-[#4A4032]">భావ దృష్టి బలం</th>
+                <th className="py-1 px-2 text-right border border-[#4A4032]">మొత్తం విరూపాలు (రూపాలు)</th>
+                <th className="py-1 px-2 text-center border border-[#4A4032]">ర్యాంక్</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">శుభ/పాప కర్తరి & భావ స్థితి</th>
               </tr>
             </thead>
             <tbody>
               {advancedAppendices.bhavaBalaTable.map((bb, idx) => (
                 <tr key={bb.houseNumber} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {bb.bhavaNameTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-semibold">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-semibold">
                     {bb.rasiNameTe} ({bb.lordNameTe.split(' ')[0]})
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-right font-mono-tabular">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-right font-mono-tabular">
                     {bb.bhavadhipatiBala}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-right font-mono-tabular">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-right font-mono-tabular">
                     {bb.bhavaDigbala}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-right font-mono-tabular">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-right font-mono-tabular">
                     {bb.bhavaDrishtiBala}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
                     {bb.totalVirupas} ({bb.totalRupas} రూ.)
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-center font-mono-tabular font-bold">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-center font-mono-tabular font-bold">
                     #{bb.rank}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     {bb.kartariStatusTe}
                   </td>
                 </tr>
@@ -2584,35 +2607,35 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Table 4C: Tri-Vidha Graha Avasthas */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             12. త్రివిధ గ్రహావస్థలు (Baladi, Jagradadi & Deeptadi Avasthas)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">బాలాది అవస్థ (ఫల శాతం)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">జాగ్రదాది అవస్థ</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">దీప్తాది అవస్థ</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">అవస్థా ఫలిత సారాంశం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">గ్రహం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">బాలాది అవస్థ (ఫల శాతం)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">జాగ్రదాది అవస్థ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">దీప్తాది అవస్థ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">అవస్థా ఫలిత సారాంశం</th>
               </tr>
             </thead>
             <tbody>
               {verificationReport.triVidhaAvasthas.map((av, idx) => (
                 <tr key={av.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {av.planetNameTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-semibold">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-semibold">
                     {av.baladiAvasthaTe} ({av.baladiStrengthPct}%)
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     {av.jagradadiAvasthaTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#144D3E]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#144D3E]">
                     {av.deeptadiAvasthaTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     {av.overallEffectTe}
                   </td>
                 </tr>
@@ -2634,72 +2657,72 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Table 5A: Complete Bhinnashtakavarga 7×12 + Sarvashtakavarga + Shodhya Pinda */}
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             13. భిన్నాష్టకవర్గ & సర్వాష్టకవర్గ బిందు పట్టిక + త్రికోణ/ఏకాధిపత్య శోధన & శోధ్య పిండములు
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహం</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">గ్రహం</th>
                 {TELUGU_RASIS.map((r) => (
-                  <th key={r.index} className="py-1 px-1 text-center border border-[#8B6914]">
+                  <th key={r.index} className="py-1 px-1 text-center border border-[#4A4032]">
                     {r.nameTe.slice(0, 2)}
                   </th>
                 ))}
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">మొత్తం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">రాశి పిండం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">గ్రహ పిండం</th>
-                <th className="py-1 px-1.5 text-right border border-[#8B6914]">శోధ్య పిండం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">మొత్తం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">రాశి పిండం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">గ్రహ పిండం</th>
+                <th className="py-1 px-1.5 text-right border border-[#4A4032]">శోధ్య పిండం</th>
               </tr>
             </thead>
             <tbody>
               {advancedAppendices.ashtakavargaShodhana.map((row, idx) => (
                 <tr key={row.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {row.planetNameTe.split(' ')[0]}
                   </td>
                   {row.bavBySign.map((b, sIdx) => (
                     <td
                       key={sIdx}
-                      className={`py-1 px-1 border border-[#8B6914]/50 text-center font-mono-tabular ${
+                      className={`py-1 px-1 border border-[#4A4032]/50 text-center font-mono-tabular ${
                         b >= 5 ? 'font-bold text-[#144D3E]' : b <= 2 ? 'text-[#8B1A1A]' : ''
                       }`}
                     >
                       {b}
                     </td>
                   ))}
-                  <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular font-bold">
+                  <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular font-bold">
                     {row.totalRawBindus}
                   </td>
-                  <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                  <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                     {row.rasiPinda}
                   </td>
-                  <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular">
+                  <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular">
                     {row.grahaPinda}
                   </td>
-                  <td className="py-1 px-1.5 border border-[#8B6914]/50 text-right font-mono-tabular font-bold text-[#7A1818]">
+                  <td className="py-1 px-1.5 border border-[#4A4032]/50 text-right font-mono-tabular font-bold text-[#7A1818]">
                     {row.shodhyaPinda}
                   </td>
                 </tr>
               ))}
               <tr className="bg-[#FBF0D9] font-bold">
-                <td className="py-1.5 px-1.5 border border-[#8B6914] text-[#7A1818]">
+                <td className="py-1.5 px-1.5 border border-[#4A4032] text-[#7A1818]">
                   సర్వాష్టకవర్గం (సర్వ అష్టకవర్గ బిందువులు)
                 </td>
                 {advancedAppendices.sarvashtakavargaBySign.map((sv, sIdx) => (
                   <td
                     key={sIdx}
-                    className={`py-1.5 px-1 border border-[#8B6914] text-center font-mono-tabular ${
+                    className={`py-1.5 px-1 border border-[#4A4032] text-center font-mono-tabular ${
                       sv >= 30 ? 'text-[#144D3E]' : sv < 25 ? 'text-[#8B1A1A]' : 'text-[#181412]'
                     }`}
                   >
                     {sv}
                   </td>
                 ))}
-                <td className="py-1.5 px-1.5 border border-[#8B6914] text-right font-mono-tabular text-[#7A1818]">
+                <td className="py-1.5 px-1.5 border border-[#4A4032] text-right font-mono-tabular text-[#7A1818]">
                   {chart.ashtakavarga.totalBindus}
                 </td>
-                <td colSpan={3} className="py-1.5 px-1.5 border border-[#8B6914] text-center text-[9.5px] text-[#144D3E]">
+                <td colSpan={3} className="py-1.5 px-1.5 border border-[#4A4032] text-center text-[9.5px] text-[#144D3E]">
                   28+ బిందువులు గల రాశులలో శుభ ఫలితాలు
                 </td>
               </tr>
@@ -2708,7 +2731,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         {/* శోధన నియమాల పారదర్శక గమనిక — BPHS 67–69 (పిన్-టు-పిన్ నియమాలు) */}
-        <div className="mb-3 border border-[#8B6914] bg-[#FBF6E9] px-2 py-1.5 text-[8.8px] leading-[1.45] text-[#3B2A1A] text-justify">
+        <div className="mb-3 border border-[#4A4032] bg-[#FBF6E9] px-2 py-1.5 text-[8.8px] leading-[1.45] text-[#3B2A1A] text-justify">
           <strong className="text-[#7A1818]">శోధన నియమాలు (బృహత్ పరాశర హోరా శాస్త్రం 67–69): </strong>
           <span className="text-[#5C3A21]">
             త్రికోణం — ఏదైనా సున్నా ఉంటే శోధనం లేదు · మూడూ సమానమైతే మూడూ సున్నా · లేకపోతే మూడింటి నుంచీ
@@ -2722,39 +2745,39 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Table 5B: Sudarshana Chakra 3-Fold Synthesis (Lagna, Chandra, Surya Kundali) */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             14. మహర్షి పరాశర సుదర్శన చక్ర త్రి-కోణ సమన్వయ పట్టిక (Lagna - Chandra - Surya 12-House Synthesis)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px] leading-snug">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px] leading-snug">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">భావం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">లగ్న చక్రం నుండి (రాశి & గ్రహాలు)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">చంద్ర లగ్నం నుండి (రాశి & గ్రహాలు)</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">సూర్య లగ్నం నుండి (రాశి & గ్రహాలు)</th>
-                <th className="py-1 px-2 text-right border border-[#8B6914]">త్రి-చక్ర బలం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">సుదర్శన సమన్వయ ఫలితం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">భావం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">లగ్న చక్రం నుండి (రాశి & గ్రహాలు)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">చంద్ర లగ్నం నుండి (రాశి & గ్రహాలు)</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">సూర్య లగ్నం నుండి (రాశి & గ్రహాలు)</th>
+                <th className="py-1 px-2 text-right border border-[#4A4032]">త్రి-చక్ర బలం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">సుదర్శన సమన్వయ ఫలితం</th>
               </tr>
             </thead>
             <tbody>
               {advancedAppendices.sudarshanaTable.map((sr, idx) => (
                 <tr key={sr.houseNumber} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {sr.bhavaSignificanceTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     <strong>{sr.fromLagnaRasiTe}:</strong> {sr.fromLagnaPlanetsTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     <strong>{sr.fromChandraRasiTe}:</strong> {sr.fromChandraPlanetsTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     <strong>{sr.fromSuryaRasiTe}:</strong> {sr.fromSuryaPlanetsTe}
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-right font-mono-tabular font-bold text-[#144D3E]">
                     {sr.fortificationScore}%
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     {sr.synthesisVerdictTe}
                   </td>
                 </tr>
@@ -2777,7 +2800,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="mb-1.5 text-[8.4px] text-[#5C3A21] leading-snug">
           {buildDrikBala(chart).noteTe}
         </div>
-        <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">గ్రహ దృక్ బలం (విరూపాలు)</h3>
+        <h3 className="grantha-h4 text-[10px] font-bold mb-1">గ్రహ దృక్ బలం (విరూపాలు)</h3>
         <table className="w-full border-collapse text-[8px] leading-tight mb-2.5">
           <thead>
             <tr className="bg-[#F3E8CE] text-[#5C3A21]">
@@ -2789,15 +2812,15 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <tbody className="divide-y divide-[#8B6914]/40">
             {buildDrikBala(chart).grahaRows.map((r, idx) => (
               <tr key={r.nameTe} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818]">{r.nameTe}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 text-right font-mono-tabular">{r.drikBala}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818]">{r.nameTe}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 text-right font-mono-tabular">{r.drikBala}</td>
                 <td className="py-0.5 px-1">{r.noteTe}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">
+        <h3 className="grantha-h4 text-[10px] font-bold mb-1">
           41.1 భావ దృక్ బలం — 12 భావ ధ్రువాలపై గ్రహ దృష్టి
         </h3>
         <table className="w-full border-collapse text-[7.6px] leading-tight">
@@ -2812,11 +2835,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <tbody className="divide-y divide-[#8B6914]/40">
             {buildDrikBala(chart).bhavaRows.map((r, idx) => (
               <tr key={r.house} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 font-semibold text-[#7A1818]">{r.house}</td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40">
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 font-semibold text-[#7A1818]">{r.house}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40">
                   {r.signTe} · {r.cuspDms}
                 </td>
-                <td className="py-0.5 px-1 border-r border-[#8B6914]/40 text-right font-mono-tabular">{r.total}</td>
+                <td className="py-0.5 px-1 border-r border-[#4A4032]/40 text-right font-mono-tabular">{r.total}</td>
                 <td className="py-0.5 px-1">
                   {r.contributions.map((c) => `${c.nameTe} ${c.virupas}`).join(' · ') || '—'}
                   <span className="text-[#8B6914]"> — {r.verdictTe}</span>
@@ -2833,14 +2856,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       <section id={`grantha-p${pageNumberOf(15)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(15)} pageTitleTe="ద్వాదశ భావ సూక్ష్మ విచారం II — భావాలు 7–12 (ఆధారం · అధిపతి · నివాసులు · దృష్టి · బలం · కాలం)" />
-        <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
+        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
           <strong className="text-[#7A1818]">బలమైన భావం: </strong>{vistaraDeep.strongBhavaTe} · <strong className="text-[#7A1818]">శ్రద్ధార్హ భావం: </strong>{vistaraDeep.weakBhavaTe}
         </div>
         <div className="space-y-2">
           {vistaraDeep.bhavas.slice(6, 12).map((bh) => (
-            <div key={bh.house} className="border border-[#8B6914]">
+            <div key={bh.house} className="border border-[#4A4032]">
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="text-[10px] font-bold text-[#7A1818]">{bh.house}. {bh.titleTe}</span>
+                <span className="grantha-h4 text-[10px] font-bold">{bh.house}. {bh.titleTe}</span>
                 <span className="text-[8.4px]">
                   {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
                 </span>
@@ -2853,7 +2876,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#8B6914]/40 px-2 py-1 text-[8.4px] leading-snug">
+              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
                 <div><strong className="text-[#7A1818]">తీర్పు: </strong>{bh.verdictTe}</div>
                 <div><strong className="text-[#144D3E]">పరిహారం: </strong>{bh.remedyTe}</div>
               </div>
@@ -2868,14 +2891,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       <section id={`grantha-p${pageNumberOf(16)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(16)} pageTitleTe="నవగ్రహ సూక్ష్మ విచారం I — సూర్యుడు · చంద్రుడు · కుజుడు (స్థానం · కర్మ · బలం · సంబంధం · ఫలం · కాలం)" />
-        <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9px]">
+        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px]">
           <strong className="text-[#7A1818]">బలమైన గ్రహం: </strong>{vistaraDeep.strongestGrahaTe} · <strong className="text-[#7A1818]">బలహీన గ్రహం: </strong>{vistaraDeep.weakestGrahaTe}
         </div>
         <div className="space-y-2">
           {vistaraDeep.grahas.slice(0, 3).map((g) => (
-            <div key={g.id} className="border border-[#8B6914]">
+            <div key={g.id} className="border border-[#4A4032]">
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="text-[10px] font-bold text-[#7A1818]">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
+                <span className="grantha-h4 text-[10px] font-bold">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
                 <span className="text-[8.4px]">{g.nakshatraTe} · {g.dignityTe} · {g.motionTe} · {g.shadbalaRank > 0 ? `షడ్బల ${g.shadbalaVirupas.toFixed(1)} v. (ర్యాంక్ ${g.shadbalaRank}/7)` : 'ఛాయా గ్రహం — షడ్బలం వర్తించదు'} · <strong className="text-[#144D3E]">{g.scorePct}%</strong></span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
@@ -2886,7 +2909,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#8B6914]/40 px-2 py-1 text-[8.4px] leading-snug">
+              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
                 <div><strong className="text-[#7A1818]">తీర్పు: </strong>{g.verdictTe} <span className="text-[#5C3A21]">| జాగ్రత్త: {g.cautionTe}</span></div>
                 <div><strong className="text-[#144D3E]">పరిహారం: </strong>{g.remedyTe}</div>
               </div>
@@ -2903,9 +2926,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <PageHeaderStrip pageNum={pageNumberOf(17)} pageTitleTe="నవగ్రహ సూక్ష్మ విచారం II — బుధుడు · గురువు · శుక్రుడు (స్థానం · కర్మ · బలం · సంబంధం · ఫలం · కాలం)" />
         <div className="space-y-2">
           {vistaraDeep.grahas.slice(3, 6).map((g) => (
-            <div key={g.id} className="border border-[#8B6914]">
+            <div key={g.id} className="border border-[#4A4032]">
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="text-[10px] font-bold text-[#7A1818]">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
+                <span className="grantha-h4 text-[10px] font-bold">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
                 <span className="text-[8.4px]">{g.nakshatraTe} · {g.dignityTe} · {g.motionTe} · {g.shadbalaRank > 0 ? `షడ్బల ${g.shadbalaVirupas.toFixed(1)} v. (ర్యాంక్ ${g.shadbalaRank}/7)` : 'ఛాయా గ్రహం — షడ్బలం వర్తించదు'} · <strong className="text-[#144D3E]">{g.scorePct}%</strong></span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
@@ -2916,7 +2939,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#8B6914]/40 px-2 py-1 text-[8.4px] leading-snug">
+              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
                 <div><strong className="text-[#7A1818]">తీర్పు: </strong>{g.verdictTe} <span className="text-[#5C3A21]">| జాగ్రత్త: {g.cautionTe}</span></div>
                 <div><strong className="text-[#144D3E]">పరిహారం: </strong>{g.remedyTe}</div>
               </div>
@@ -2933,9 +2956,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <PageHeaderStrip pageNum={pageNumberOf(18)} pageTitleTe="నవగ్రహ సూక్ష్మ విచారం III — శని · రాహువు · కేతువు (స్థానం · కర్మ · బలం · సంబంధం · ఫలం · కాలం)" />
         <div className="space-y-2">
           {vistaraDeep.grahas.slice(6, 9).map((g) => (
-            <div key={g.id} className="border border-[#8B6914]">
+            <div key={g.id} className="border border-[#4A4032]">
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="text-[10px] font-bold text-[#7A1818]">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
+                <span className="grantha-h4 text-[10px] font-bold">{g.nameTe} — {g.rasiTe} {g.degreeTe} · {g.house}వ భావం</span>
                 <span className="text-[8.4px]">{g.nakshatraTe} · {g.dignityTe} · {g.motionTe} · {g.shadbalaRank > 0 ? `షడ్బల ${g.shadbalaVirupas.toFixed(1)} v. (ర్యాంక్ ${g.shadbalaRank}/7)` : 'ఛాయా గ్రహం — షడ్బలం వర్తించదు'} · <strong className="text-[#144D3E]">{g.scorePct}%</strong></span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
@@ -2946,7 +2969,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#8B6914]/40 px-2 py-1 text-[8.4px] leading-snug">
+              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
                 <div><strong className="text-[#7A1818]">తీర్పు: </strong>{g.verdictTe} <span className="text-[#5C3A21]">| జాగ్రత్త: {g.cautionTe}</span></div>
                 <div><strong className="text-[#144D3E]">పరిహారం: </strong>{g.remedyTe}</div>
               </div>
@@ -2963,12 +2986,12 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <PageHeaderStrip pageNum={pageNumberOf(19)} pageTitleTe="దోష సూక్ష్మ పరిశీలన — ఏర్పడ్డాయా · భంగం ఉందా · ప్రభావం · పరిహారం · కాలం" />
 
         <div className="mb-2 grid grid-cols-3 gap-1.5 text-[9px]">
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">పరిశీలించిన దోషాలు <strong className="text-[#7A1818]">{vistaraDeep.doshas.length}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">ఏర్పడినవి <strong className="text-[#7A1818]">{vistaraDeep.doshas.filter((d) => d.present).length}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">తీవ్రమైనవి <strong className="text-[#7A1818]">{vistaraDeep.doshas.filter((d) => d.severityTe === 'తీవ్రం').length}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">పరిశీలించిన దోషాలు <strong className="text-[#7A1818]">{vistaraDeep.doshas.length}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">ఏర్పడినవి <strong className="text-[#7A1818]">{vistaraDeep.doshas.filter((d) => d.present).length}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">తీవ్రమైనవి <strong className="text-[#7A1818]">{vistaraDeep.doshas.filter((d) => d.severityTe === 'తీవ్రం').length}</strong></div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.2px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.2px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[12%]">దోషం</th>
@@ -3000,7 +3023,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
           <strong className="text-[#7A1818]">చదవడం ఎలా: </strong>
           ఇక్కడ ఏ దోషమూ "ఉంది/లేదు" అని మాత్రమే చెప్పబడలేదు — ఆ దోషం ఏ గ్రహ స్థితి నుంచి వచ్చింది (సంఖ్యలతో),
           భంగం (ఉపశమనం) ఉందా, ఏ దశలో స్పష్టమవుతుంది, ఏ పరిహారం సరిపోతుంది — అన్నీ ఒకే వరుసలో ఉన్నాయి.
@@ -3026,9 +3049,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
           {lifeChronicle.navagrahaLifePredictions.slice(5, 9).map((gp) => (
             <div
               key={gp.planetId}
-              className="border border-[#8B6914] bg-[#FFFEFA] p-2 text-[9.5px] leading-snug"
+              className="border border-[#4A4032] bg-[#FFFEFA] p-2 text-[9.5px] leading-snug"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#8B6914] px-2 py-1 -mx-2 -mt-2 mb-1.5 font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#4A4032] px-2 py-1 -mx-2 -mt-2 mb-1.5 font-bold">
                 <span className="text-[#7A1818] text-[10.5px]">
                   {gp.glyph} {gp.planetNameTe} — {gp.houseNumber}వ భావం · {gp.rasiAndDegreeTe} · {gp.lordshipHousesTe}
                 </span>
@@ -3036,7 +3059,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   {gp.functionalRoleTe} | నక్షత్రం: {gp.nakshatraAndPadaTe}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 text-[9px] bg-[#FAF6EC] px-2 py-1 border border-[#8B6914]/30 mb-1">
+              <div className="grid grid-cols-3 gap-1.5 text-[9px] bg-[#FAF6EC] px-2 py-1 border border-[#4A4032]/30 mb-1">
                 <div><strong>వర్గ స్థితి:</strong> D9: {gp.navamsaRasiTe} · D10: {gp.dasamsaRasiTe}</div>
                 <div><strong>హోదా:</strong> {gp.dignityAndAvasthaTe}</div>
                 <div><strong>బలం:</strong> {gp.shadbalaAndIshtaTe}</div>
@@ -3062,10 +3085,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
         {/* Marriage & Career Side-by-Side Deep Blueprints */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[9.5px] leading-snug">
           <div className="border-2 border-[#7A1818] bg-[#FBF6E9] p-3 space-y-1.5">
-            <div className="font-bold text-[#7A1818] text-xs border-b border-[#8B6914] pb-1">
+            <div className="font-bold text-[#7A1818] text-xs border-b border-[#4A4032] pb-1">
               22. వివాహ & జీవిత భాగస్వామి విశ్లేషణ (Marriage & Spouse)
             </div>
-            <div className="bg-[#FFFEFA] p-1.5 border border-[#8B6914]/40">
+            <div className="bg-[#FFFEFA] p-1.5 border border-[#4A4032]/40">
               <strong>7వ భావం:</strong> {lifeChronicle.marriageBlueprint.seventhHouseRasiTe} (అధిపతి: {lifeChronicle.marriageBlueprint.seventhLordTe} - {lifeChronicle.marriageBlueprint.seventhLordHouse}వ ఇంట) | <strong>D9 సప్తమం:</strong> {lifeChronicle.marriageBlueprint.navamsaSeventhRasiTe}
               <br />
               <strong>దారకారకుడు (DK):</strong> {lifeChronicle.marriageBlueprint.darakarakaPlanetTe} | <strong>ఉపపాదం (UL):</strong> {lifeChronicle.marriageBlueprint.upapadaLagnaRasiTe}
@@ -3091,10 +3114,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
 
           <div className="border-2 border-[#7A1818] bg-[#FBF6E9] p-3 space-y-1.5">
-            <div className="font-bold text-[#7A1818] text-xs border-b border-[#8B6914] pb-1">
+            <div className="font-bold text-[#7A1818] text-xs border-b border-[#4A4032] pb-1">
               23. ఉద్యోగ, వ్యాపార & ఆర్థిక విశ్లేషణ (Career & Wealth)
             </div>
-            <div className="bg-[#FFFEFA] p-1.5 border border-[#8B6914]/40">
+            <div className="bg-[#FFFEFA] p-1.5 border border-[#4A4032]/40">
               <strong>10వ భావం:</strong> {lifeChronicle.careerWealthBlueprint.tenthHouseRasiTe} (అధిపతి: {lifeChronicle.careerWealthBlueprint.tenthLordTe} - {lifeChronicle.careerWealthBlueprint.tenthLordHouse}వ ఇంట) | <strong>D10 లగ్నం:</strong> {lifeChronicle.careerWealthBlueprint.dasamsaLagnaRasiTe}
               <br />
               <strong>అమాత్యకారకుడు:</strong> {lifeChronicle.careerWealthBlueprint.amatyakarakaPlanetTe} | <strong>ధన వృద్ధి వయస్సు:</strong> {lifeChronicle.careerWealthBlueprint.peakFinancialAgesTe}
@@ -3138,9 +3161,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
           {lifeChronicle.sevenLifeEpochs.map((ep) => (
             <div
               key={ep.epochNumber}
-              className="border border-[#8B6914] bg-[#FFFEFA] p-2 text-[9px] leading-snug"
+              className="border border-[#4A4032] bg-[#FFFEFA] p-2 text-[9px] leading-snug"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#8B6914] px-2 py-0.5 -mx-2 -mt-2 mb-1 font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3E8CE] border-b border-[#4A4032] px-2 py-0.5 -mx-2 -mt-2 mb-1 font-bold">
                 <span className="text-[#7A1818] text-[10px]">
                   {ep.titleTe} — వయస్సు: {ep.ageRangeTe} ({ep.calendarYearsTe})
                 </span>
@@ -3159,16 +3182,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* 9 Mahadasha Predictions Summary Table */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             25. నవ మహాదశల జీవితకాల ఫలిత సారాంశం (9 Vimshottari Mahadasha Predictions)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">మహాదశ & కాలం</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">వయస్సు</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">గ్రహ స్థితి</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">మహాదశా ఫలిత సారాంశం</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">మహాదశ & కాలం</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">వయస్సు</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">గ్రహ స్థితి</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">మహాదశా ఫలిత సారాంశం</th>
               </tr>
             </thead>
             <tbody>
@@ -3183,16 +3206,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
                         : 'bg-[#F9F4E8]'
                   }
                 >
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818] whitespace-nowrap">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818] whitespace-nowrap">
                     {md.lordTe.split(' ')[0]} ({md.startDate.slice(0, 4)}–{md.endDate.slice(0, 4)})
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular whitespace-nowrap">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular whitespace-nowrap">
                     {md.ageRangeTe}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 whitespace-nowrap">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 whitespace-nowrap">
                     {md.planetHouse}వ భా. ({md.planetRasiTe.split(' ')[0]})
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                     {md.predictionTe}
                   </td>
                 </tr>
@@ -3209,7 +3232,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(26)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(26)} pageTitleTe="జీవిత విస్తర — ప్రతి జీవన రంగం లోతైన విచారం (శాస్త్రం · విశ్లేషణ · కాలం · పరిహారం)" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9.5px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">సమగ్ర తీర్పు: </strong>{vistara.overallTe}
           <div className="mt-0.5"><strong className="text-[#144D3E]">అత్యుత్తమ రంగం: </strong>{vistara.bestDomainTe}</div>
           <div><strong className="text-[#7A1818]">శ్రద్ధ అవసరమైన రంగం: </strong>{vistara.watchDomainTe}</div>
@@ -3217,8 +3240,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         <div className="grid grid-cols-2 gap-2 text-[8.2px] leading-tight">
           {vistara.domains.map((d) => (
-            <div key={d.id} className="border border-[#8B6914] bg-[#FFFEFA] p-1.5">
-              <div className="flex items-baseline justify-between border-b border-[#8B6914]/40 pb-0.5 mb-0.5">
+            <div key={d.id} className="border border-[#4A4032] bg-[#FFFEFA] p-1.5">
+              <div className="flex items-baseline justify-between border-b border-[#4A4032]/40 pb-0.5 mb-0.5">
                 <span className="font-bold text-[#7A1818] text-[9px]">{d.number}. {d.titleTe}</span>
                 <span className="font-bold text-[#144D3E]">{d.scorePct}% · {d.verdictTe}</span>
               </div>
@@ -3254,19 +3277,19 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(23)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(23)} pageTitleTe="యోగ విచారం — ప్రతి యోగానికి ఆధారం · బలం · ఫలం · జాగ్రత్త" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-2 text-[9.5px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-2 text-[9.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">సారాంశం: </strong>{yogaVichara.summaryTe}{' '}
           <strong className="text-[#7A1818]">తీర్పు: </strong>{yogaVichara.verdictTe}
         </div>
 
         <div className="grid grid-cols-4 gap-1.5 mb-2 text-[9px]">
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">ఏర్పడిన యోగాలు <strong className="text-[#7A1818]">{yogaVichara.activeCount}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">రాజ యోగాలు <strong className="text-[#7A1818]">{yogaVichara.rajaYogaCount}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">ధన యోగాలు <strong className="text-[#7A1818]">{yogaVichara.dhanaYogaCount}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">పరిశీలించిన సూత్రాలు <strong className="text-[#7A1818]">{yogaVichara.findings.length}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">ఏర్పడిన యోగాలు <strong className="text-[#7A1818]">{yogaVichara.activeCount}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">రాజ యోగాలు <strong className="text-[#7A1818]">{yogaVichara.rajaYogaCount}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">ధన యోగాలు <strong className="text-[#7A1818]">{yogaVichara.dhanaYogaCount}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">పరిశీలించిన సూత్రాలు <strong className="text-[#7A1818]">{yogaVichara.findings.length}</strong></div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[17%]">యోగం</th>
@@ -3299,11 +3322,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2">
           <div className="text-[9.5px] font-bold text-[#7A1818] mb-1">దశాధిపతుల యోగ సంబంధం — ఏ దశలో ఏ యోగం ఫలిస్తుంది</div>
           <div className="grid grid-cols-3 gap-1 text-[8.4px]">
             {yogaVichara.dashaLordYogas.map((d) => (
-              <div key={d.planetTe} className="border border-[#8B6914]/40 bg-[#FFFEFA] px-1.5 py-1">
+              <div key={d.planetTe} className="border border-[#4A4032]/40 bg-[#FFFEFA] px-1.5 py-1">
                 <strong className="text-[#7A1818]">{d.planetTe}</strong>
                 <div>{d.yogasTe.length ? d.yogasTe.join(' · ') : 'ప్రత్యేక యోగం లేదు'}</div>
               </div>
@@ -3320,14 +3343,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <PageHeaderStrip pageNum={pageNumberOf(24)} pageTitleTe="అష్టకవర్గ భావ ఫలాలు & అవకహడా చక్రం — బిందువుల నుంచే తీర్పు" />
 
         <div className="grid grid-cols-5 gap-1.5 mb-2 text-[9px]">
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">మొత్తం బిందువులు <strong className="text-[#7A1818]">{avPhala.totalBindus}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">సగటు <strong className="text-[#7A1818]">{avPhala.averageBindus.toFixed(2)}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">కేంద్ర సగటు <strong>{avPhala.kendraAvg.toFixed(1)}</strong> · త్రికోణ <strong>{avPhala.trikonaAvg.toFixed(1)}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">దుస్థాన సగటు <strong>{avPhala.dusthanaAvg.toFixed(1)}</strong> · ఉపచయ <strong>{avPhala.upachayaAvg.toFixed(1)}</strong></div>
-          <div className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">బలవత్ {avPhala.bandCounts.strong} · మధ్యమ {avPhala.bandCounts.moderate} · శ్రద్ధార్హ {avPhala.bandCounts.weak}</div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">మొత్తం బిందువులు <strong className="text-[#7A1818]">{avPhala.totalBindus}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">సగటు <strong className="text-[#7A1818]">{avPhala.averageBindus.toFixed(2)}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">కేంద్ర సగటు <strong>{avPhala.kendraAvg.toFixed(1)}</strong> · త్రికోణ <strong>{avPhala.trikonaAvg.toFixed(1)}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">దుస్థాన సగటు <strong>{avPhala.dusthanaAvg.toFixed(1)}</strong> · ఉపచయ <strong>{avPhala.upachayaAvg.toFixed(1)}</strong></div>
+          <div className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">బలవత్ {avPhala.bandCounts.strong} · మధ్యమ {avPhala.bandCounts.moderate} · శ్రద్ధార్హ {avPhala.bandCounts.weak}</div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[14%]">భావం · రాశి</th>
@@ -3361,7 +3384,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-1.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9px] leading-relaxed">
+        <div className="mt-1.5 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px] leading-relaxed">
           <div><strong className="text-[#7A1818]">బలమైన భావాలు: </strong>{avPhala.strongHousesTe}</div>
           <div><strong className="text-[#7A1818]">శ్రద్ధార్హ భావాలు: </strong>{avPhala.weakHousesTe}</div>
           <div><strong className="text-[#7A1818]">లగ్న–సప్తమ నిష్పత్తి: </strong>{avPhala.lagnaSeventhNoteTe}</div>
@@ -3369,17 +3392,17 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         <div className="mt-2">
-          <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">అవకహడా చక్రం — నామ, రాశి, నక్షత్ర ప్రమాణాలు</h3>
+          <h3 className="grantha-h4 text-[10px] font-bold mb-1">అవకహడా చక్రం — నామ, రాశి, నక్షత్ర ప్రమాణాలు</h3>
           <div className="grid grid-cols-3 gap-1 text-[8.4px]">
             {avakahada.rows.map((r) => (
-              <div key={r.key} className="border border-[#8B6914]/40 bg-[#FFFEFA] px-1.5 py-[3px]">
+              <div key={r.key} className="border border-[#4A4032]/40 bg-[#FFFEFA] px-1.5 py-[3px]">
                 <span className="text-[#6E5528]">{r.labelTe}: </span>
                 <strong className="text-[#7A1818]">{r.valueTe}</strong>
                 {r.noteTe && <span className="text-[7.4px]"> — {r.noteTe}</span>}
               </div>
             ))}
           </div>
-          <div className="mt-1 border border-[#8B6914] bg-[#FBF6E9] px-1.5 py-1 text-[8.6px] leading-relaxed">
+          <div className="mt-1 border border-[#4A4032] bg-[#FBF6E9] px-1.5 py-1 text-[8.6px] leading-relaxed">
             <strong className="text-[#7A1818]">ఘట చక్రం: </strong>{avakahada.ghata.janmaRasiTe} · {avakahada.ghata.tithiGroupTe} — {avakahada.ghata.meaningTe}
             <div className="mt-0.5"><strong className="text-[#7A1818]">పంచధా మైత్రి: </strong>{avakahada.summaryTe}</div>
           </div>
@@ -3392,15 +3415,15 @@ export const ClassicalJathakaPdfDocument: React.FC<
       {/* ===================================================================== */}
       <section id={`grantha-p${pageNumberOf(14)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(14)} pageTitleTe="ద్వాదశ భావ సూక్ష్మ విచారం I — భావాలు 1–6 (ఆధారం · అధిపతి · నివాసులు · దృష్టి · బలం · కాలం)" />
-        <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
+        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
           <strong className="text-[#7A1818]">సమగ్ర సమన్వయం: </strong>{vistaraDeep.synthesisTe}
           <div className="text-[8px] text-[#5C3A21] mt-0.5">{vistaraDeep.methodNoteTe}</div>
         </div>
         <div className="space-y-2">
           {vistaraDeep.bhavas.slice(0, 6).map((bh) => (
-            <div key={bh.house} className="border border-[#8B6914]">
+            <div key={bh.house} className="border border-[#4A4032]">
               <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="text-[10px] font-bold text-[#7A1818]">{bh.house}. {bh.titleTe}</span>
+                <span className="grantha-h4 text-[10px] font-bold">{bh.house}. {bh.titleTe}</span>
                 <span className="text-[8.4px]">
                   {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
                 </span>
@@ -3413,7 +3436,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#8B6914]/40 px-2 py-1 text-[8.4px] leading-snug">
+              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
                 <div><strong className="text-[#7A1818]">తీర్పు: </strong>{bh.verdictTe}</div>
                 <div><strong className="text-[#144D3E]">పరిహారం: </strong>{bh.remedyTe}</div>
               </div>
@@ -3446,39 +3469,39 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
 
             {/* భావ కారక సంఖ్యలు */}
-            <table className="w-full border-collapse border border-[#8B6914] text-[9px] mb-3">
+            <table className="w-full border-collapse border border-[#4A4032] text-[9px] mb-3">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">అంశం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">వివరం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">అంశం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#8B6914]">వివరం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">అంశం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">వివరం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">అంశం</th>
+                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">వివరం</th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="bg-[#FFFEFA]">
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">భావాధిపతి</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">భావాధిపతి</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {bh.lordTe} ({bh.lordHouse}వ భావంలో · {bh.lordDignityTe} · షడ్బల నిష్పత్తి {bh.lordShadbalaRatio.toFixed(2)})
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">నివాస గ్రహాలు</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">నివాస గ్రహాలు</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                     {bh.occupantsTe.length ? `${bh.occupantsTe.join(', ')} (${bh.occupantNatureTe})` : 'ఖాళీ'}
                   </td>
                 </tr>
                 <tr className="bg-[#F9F4E8]">
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">దృష్టి</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">దృష్టి</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
                     {bh.aspectersTe.length ? bh.aspectersTe.join(', ') : 'ఎవరూ లేరు'} · శుభ {bh.beneficAspects} / పాప {bh.maleficAspects}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">అష్టకవర్గ బిందువులు</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">అష్టకవర్గ బిందువులు</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
                     {bh.sav} ({bh.savBandTe}) · భావ బలం {bh.scorePct}%
                   </td>
                 </tr>
                 <tr className="bg-[#FFFEFA]">
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-semibold text-[#5C3A21]">భావ వర్గం</td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50" colSpan={3}>{bh.houseClassTe}</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">భావ వర్గం</td>
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50" colSpan={3}>{bh.houseClassTe}</td>
                 </tr>
               </tbody>
             </table>
@@ -3495,7 +3518,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
             {/* కాలం & పరిహారం */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[9px]">
-              <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+              <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
                 <div className="font-bold text-[#7A1818] mb-0.5">ఫలం కనిపించే కాలం (దశా · గోచారం)</div>
                 <ul className="list-disc pl-3.5 space-y-0.5">
                   {bh.timingTe.map((t, i) => (
@@ -3503,7 +3526,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   ))}
                 </ul>
               </div>
-              <div className="border border-[#8B6914] bg-[#FFFDF6] p-2">
+              <div className="border border-[#4A4032] bg-[#FFFDF6] p-2">
                 <div className="font-bold text-[#7A1818] mb-0.5">పరిహారం</div>
                 <div className="text-justify">{bh.remedyTe}</div>
               </div>
@@ -3522,14 +3545,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(31)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(31)} pageTitleTe={`దశా × గోచార సమన్వయం — ${samanvaya.asOfISO} నుంచి రాబోయే 12 నెలలు`} />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">నడుస్తున్న కాలం: </strong>
           {samanvaya.runningTe}
           <div className="mt-0.5">{samanvaya.summaryTe}</div>
         </div>
 
         <div className="text-[8.6px] font-bold text-[#7A1818] mb-0.5">నెలవారీ కాలరేఖ</div>
-        <table className="w-full border-collapse border border-[#8B6914] text-[7.6px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[7.6px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[10%]">నెల</th>
@@ -3568,13 +3591,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="mt-1.5 text-[8.6px] font-bold text-[#7A1818] mb-0.5">
           నడుస్తున్న భుక్తిలో ప్రత్యంతర దశలు (9)
         </div>
-        <table className="w-full border-collapse border border-[#8B6914] text-[7.6px]">
+        <table className="w-full border-collapse border border-[#4A4032] text-[7.6px]">
           <tbody>
             <tr className="bg-[#F9F4E8]">
               {samanvaya.pratyantars.slice(0, 5).map((p) => (
                 <td
                   key={`${p.startISO}-a`}
-                  className={`px-1 py-[2px] align-top border border-[#8B6914]/40 ${
+                  className={`px-1 py-[2px] align-top border border-[#4A4032]/40 ${
                     p.running ? 'bg-[#FBF0C9] font-bold text-[#7A1818]' : ''
                   }`}
                 >
@@ -3591,7 +3614,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               {samanvaya.pratyantars.slice(5).map((p) => (
                 <td
                   key={`${p.startISO}-b`}
-                  className={`px-1 py-[2px] align-top border border-[#8B6914]/40 ${
+                  className={`px-1 py-[2px] align-top border border-[#4A4032]/40 ${
                     p.running ? 'bg-[#FBF0C9] font-bold text-[#7A1818]' : ''
                   }`}
                 >
@@ -3607,7 +3630,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-1.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[7.8px] leading-relaxed text-justify">
+        <div className="mt-1.5 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[7.8px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">తీర్మానం ఎలా లెక్కించబడింది: </strong>
           {samanvaya.methodNoteTe}
           <div className="mt-0.5">
@@ -3629,31 +3652,31 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Dwadasha Bhava Phalitalu Complete Table */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             26. ద్వాదశ భావ ఫలిత పట్టిక — 12 భావాల స్పష్టమైన ఫలితాలు (All 12 Houses Summary)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914] w-1/5">భావం & రాశి</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914] w-1/5">భావాధిపతి & గ్రహ స్థితి</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">భావ ఫలిత విశ్లేషణ</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032] w-1/5">భావం & రాశి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032] w-1/5">భావాధిపతి & గ్రహ స్థితి</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">భావ ఫలిత విశ్లేషణ</th>
               </tr>
             </thead>
             <tbody>
               {jathakam.dwadashaBhavaPhalitalu.map((bh, idx) => (
                 <tr key={bh.bhavaNumber} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     <div>{bh.titleTe.split('(')[0]}</div>
                     <div className="text-[8.5px] text-[#5C3A21]">{bh.rasiNameTe} · {bh.strengthTe.split(' (')[0]}</div>
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50">
+                  <td className="py-1 px-2 border border-[#4A4032]/50">
                     <div>అధిపతి: <strong>{bh.adhipatiTe.split(' ')[0]}</strong> ({bh.adhipatiPlacedHouse}వ ఇంట)</div>
                     <div className="text-[#144D3E]">
                       గ్రహాలు: {bh.occupantsTe.length > 0 ? bh.occupantsTe.join(', ') : '—'}
                     </div>
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 leading-snug">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 leading-snug">
                     {bh.predictionTe}
                   </td>
                 </tr>
@@ -3664,16 +3687,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* All 12 Classical Sanskrit Grantha Citations */}
         <div>
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             27. ద్వాదశ ప్రాచీన జ్యోతిష్య మహాగ్రంథాల ముఖ్య తీర్పులు (12 Classical Grantha Verdicts)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {jathakam.granthaPramanaResearch.map((gr, idx) => (
               <div
                 key={`grantha-${gr.granthaNameTe}-${idx}`}
-                className="border border-[#8B6914] bg-[#FBF6E9] p-1.5 text-[9px] leading-snug"
+                className="border border-[#4A4032] bg-[#FBF6E9] p-1.5 text-[9px] leading-snug"
               >
-                <div className="font-bold text-[#7A1818] flex items-center justify-between border-b border-[#8B6914]/30 pb-0.5 mb-0.5">
+                <div className="font-bold text-[#7A1818] flex items-center justify-between border-b border-[#4A4032]/30 pb-0.5 mb-0.5">
                   <span>{gr.granthaNameTe.split('(')[0].trim()}</span>
                   <span className="text-[#144D3E]">{gr.authorTe.split('(')[0].trim()}</span>
                 </div>
@@ -3696,7 +3719,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(30)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(30)} pageTitleTe="గ్రహ అవస్థలు — బాలాది · దీప్తాది · జాగ్రదాది · గ్రహ యుద్ధం · అస్తంగతం" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">అవస్థ అంటే ఏమిటి: </strong>
           గ్రహం ఏ రాశిలో ఉంది అనేది ఒక విషయం; ఆ గ్రహం ఇప్పుడు <em>ఎంత బలంగా పనిచేస్తోంది</em> అనేది వేరే విషయం.
           అదే అవస్థ. బృహత్ పారాశర 45వ అధ్యాయంలో మూడు కోణాల నుంచి చెప్పబడింది —
@@ -3705,7 +3728,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <div className="mt-0.5 text-[#5C3A21]">{avastha.summaryTe}</div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[7.8px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[7.8px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[10%]">గ్రహం</th>
@@ -3765,7 +3788,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </table>
 
         <div className="mt-2 grid grid-cols-2 gap-2 text-[8.4px] leading-snug">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">గ్రహ యుద్ధం (గ్రహ యుద్ధ నియమం)</div>
             <ul className="list-disc pl-3 space-y-0.5">
               {avastha.warsTe.map((w, i) => (
@@ -3776,11 +3799,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
               ఒకే రాశిలో 1° లోపు నిలిచిన రెండు తారా గ్రహాలు యుద్ధం చేస్తాయి; ఉత్తర శరం (అక్షాంశం) ఎక్కువ ఉన్నది గెలుస్తుంది.
             </div>
           </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">అవస్థల ఫల భాగం</div>
             <div className="grid grid-cols-5 gap-1 text-center text-[7.6px]">
               {['బాల ¼', 'కుమార ½', 'యువ 1', 'వృద్ధ ¼', 'మృత 0'].map((x) => (
-                <div key={x} className="border border-[#8B6914]/40 px-0.5 py-0.5">
+                <div key={x} className="border border-[#4A4032]/40 px-0.5 py-0.5">
                   {x}
                 </div>
               ))}
@@ -3802,28 +3825,28 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* 6 Life Pillars Complete Unabridged Table */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             28. జీవిత 6 ప్రధాన రంగాల స్పష్టమైన విశ్లేషణ (విద్య, ఉద్యోగం, ధనం, వివాహం, ఆరోగ్యం & భాగ్యోదయం)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914] w-1/5">జీవిత రంగం & భావాలు</th>
-                <th className="py-1 px-2 text-center border border-[#8B6914] w-14">బలం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">ముఖ్య జాతక ఫలితాలు & అనుకూల కాలం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032] w-1/5">జీవిత రంగం & భావాలు</th>
+                <th className="py-1 px-2 text-center border border-[#4A4032] w-14">బలం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">ముఖ్య జాతక ఫలితాలు & అనుకూల కాలం</th>
               </tr>
             </thead>
             <tbody>
               {jathakam.jeevitaPradhanaRangalu.map((lp, idx) => (
                 <tr key={lp.id} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     <div>{lp.titleTe}</div>
                     <div className="text-[8.5px] text-[#5C3A21] font-normal">భావాలు: {lp.keyHousesTe}</div>
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 text-center font-mono-tabular font-bold text-[#144D3E]">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 text-center font-mono-tabular font-bold text-[#144D3E]">
                     {lp.scorePercent}%
                   </td>
-                  <td className="py-1 px-2 border border-[#8B6914]/50 leading-snug">
+                  <td className="py-1 px-2 border border-[#4A4032]/50 leading-snug">
                     <ul className="space-y-0.5 list-none">
                       {lp.analysisParagraphsTe.map((para, pIdx) => (
                         <li key={`lp-para-${lp.id}-${pIdx}`}>• {para}</li>
@@ -3841,31 +3864,31 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Dosha Parikshana + Upaya & Pariharas Table */}
         <div className="mb-3.5">
-          <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1.5">
+          <h3 className="grantha-h3 text-xs font-bold uppercase mb-1">
             29. దోష పరీక్ష (కుజ, కాలసర్ప, గండమూల, ఏలినాటి శని) & వేదోక్త నవగ్రహ శాంతి పరిహార పట్టిక
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-2 text-left border border-[#8B6914]">గ్రహం / దోషం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">జాతకంలో పీడా కారణం</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">బీజ మంత్రం & జప సంఖ్య</th>
-                <th className="py-1 px-2 text-left border border-[#8B6914]">దాన ద్రవ్యములు, రత్నం & ఆరాధ్య క్షేత్రం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">గ్రహం / దోషం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">జాతకంలో పీడా కారణం</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">బీజ మంత్రం & జప సంఖ్య</th>
+                <th className="py-1 px-2 text-left border border-[#4A4032]">దాన ద్రవ్యములు, రత్నం & ఆరాధ్య క్షేత్రం</th>
               </tr>
             </thead>
             <tbody>
               {upayaReport.maleficInfluences.map((rem, idx) => (
                 <tr key={rem.planetId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     {rem.planetNameTe} — {rem.severityLabelTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     {rem.afflictionReasonsTe[0] ?? 'దశా/గోచార రక్షణ కొరకు'}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50 font-semibold text-[#144D3E]">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50 font-semibold text-[#144D3E]">
                     {rem.mantraUpaya.beejaMantraTe} · {rem.mantraUpaya.japaCountTe}
                   </td>
-                  <td className="py-0.5 px-2 border border-[#8B6914]/50">
+                  <td className="py-0.5 px-2 border border-[#4A4032]/50">
                     <strong>దానం:</strong> {rem.danaUpaya.danaItemsTe} · <strong>రత్నం:</strong> {TELUGU_PLANETS[rem.planetId]?.ratnamTe ?? 'రత్నం'} · <strong>క్షేత్రం:</strong> {rem.templeAndSevaUpaya.kshetraNameTe}
                   </td>
                 </tr>
@@ -3876,8 +3899,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Lucky Gemstones, Numerology & Royal Siddhanti Colophon Seal */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[10px]">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5">
-            <div className="font-bold text-[#7A1818] border-b border-[#8B6914]/40 pb-1 mb-1">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5">
+            <div className="font-bold text-[#7A1818] border-b border-[#4A4032]/40 pb-1 mb-1">
               30. రత్న ధారణ, ఇష్టదేవత & అదృష్ట సూచికలు (Gemstone & Favorable Points)
             </div>
             <div><strong>జీవన రత్నం (Life Stone):</strong> {astroVisionReport.adrushtaSoochika.lifeGemstoneTe}</div>
@@ -3896,7 +3919,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             <div className="text-[10px] font-bold text-[#144D3E] mt-1">
               || గ్రహారాజ్య బలేనైవ లోకాః తిష్ఠంతి సర్వదా · సర్వే గ్రహాః శుభకరా భవంతు ||
             </div>
-            <div className="text-[9.5px] text-[#4A3B2C] mt-1.5 border-t border-[#8B6914]/40 pt-1">
+            <div className="text-[9.5px] text-[#4A3B2C] mt-1.5 border-t border-[#4A4032]/40 pt-1">
               శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం · పుట {pageNumberOf(21)} సమాప్తం
             </div>
           </div>
@@ -3915,7 +3938,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {/* Varsha Pravesha, Muntha & Varsheshwara Summary Box */}
         <div className="mb-3 border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5 text-[10px]">
-          <div className="font-bold text-[#7A1818] border-b border-[#8B6914]/40 pb-1 mb-1.5 flex items-center justify-between">
+          <div className="font-bold text-[#7A1818] border-b border-[#4A4032]/40 pb-1 mb-1.5 flex items-center justify-between">
             <span>వర్ష ప్రవేశ ముహూర్తం, ముంథా స్థితి &amp; వర్షేశ్వర (Year Lord) నిర్ణయం</span>
             <span className="text-[#144D3E]">వయస్సు: {varshaphalaReport.runningYearOfLife}వ వర్షం · స్కోరు: {varshaphalaReport.annualOverallScorePct}%</span>
           </div>
@@ -3933,7 +3956,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <strong>వర్షేశ్వరుడు (Year Lord):</strong> {varshaphalaReport.varsheshwaraPlanetTe} · {varshaphalaReport.varsheshwaraPanchavargiyaBala} వి.బలం
             </div>
           </div>
-          <div className="text-[9.5px] leading-snug text-[#2B1E16] border-t border-[#8B6914]/30 pt-1">
+          <div className="text-[9.5px] leading-snug text-[#2B1E16] border-t border-[#4A4032]/30 pt-1">
             <strong>ముంథా ఫలితం:</strong> {varshaphalaReport.munthaDetailedVerdictTe} <strong>వార్షిక తీర్పు:</strong> {varshaphalaReport.annualExecutiveSummaryTe}
           </div>
         </div>
@@ -3951,31 +3974,31 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
           <div className="md:col-span-7 space-y-2">
             <div>
-              <h4 className="text-[10px] font-bold text-[#7A1818] mb-1">
+              <h4 className="grantha-h4 text-[10px] font-bold mb-1">
                 32. 365-రోజుల ముద్ద వింశోత్తరి దశా కాలచక్రం (Mudda Annual Dasha)
               </h4>
-              <table className="w-full border-collapse border border-[#8B6914] text-[8.4px]">
+              <table className="w-full border-collapse border border-[#4A4032] text-[8.4px]">
                 <thead>
                   <tr className="bg-[#7A1818] text-white">
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[20%]">ముద్ద దశ</th>
-                    <th className="py-0.5 px-1.5 text-center border border-[#8B6914] w-[9%]">రోజులు</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[33%]">కాల వ్యవధి</th>
-                    <th className="py-0.5 px-1.5 text-left border border-[#8B6914] w-[38%]">ప్రధాన ఫలితం</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#4A4032] w-[20%]">ముద్ద దశ</th>
+                    <th className="py-0.5 px-1.5 text-center border border-[#4A4032] w-[9%]">రోజులు</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#4A4032] w-[33%]">కాల వ్యవధి</th>
+                    <th className="py-0.5 px-1.5 text-left border border-[#4A4032] w-[38%]">ప్రధాన ఫలితం</th>
                   </tr>
                 </thead>
                 <tbody>
                   {varshaphalaReport.muddaDashas.map((md, idx) => (
                     <tr key={md.lordId} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                      <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                         {md.lordNameTe} ({md.houseInVarsha}వ భా.)
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular">
+                      <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-mono-tabular">
                         {md.daysCount}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular whitespace-nowrap">
+                      <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular whitespace-nowrap">
                         {md.startDate} → {md.endDate}
                       </td>
-                      <td className="py-0.5 px-1.5 border border-[#8B6914]/50 leading-snug">
+                      <td className="py-0.5 px-1.5 border border-[#4A4032]/50 leading-snug">
                         {md.phalamTe}
                       </td>
                     </tr>
@@ -3984,7 +4007,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               </table>
             </div>
 
-            <div className="border border-[#8B6914] bg-[#FBF6E9] p-1.5 text-[9px]">
+            <div className="border border-[#4A4032] bg-[#FBF6E9] p-1.5 text-[9px]">
               <div className="font-bold text-[#7A1818] mb-0.5">
                 33. సప్త సహమములు (7 Tajika Sahams) & తాజిక యోగాలు:
               </div>
@@ -4004,33 +4027,33 @@ export const ClassicalJathakaPdfDocument: React.FC<
           <h3 className="text-xs font-bold text-[#7A1818] uppercase mb-1">
             34. 12-నెలల మాసవారీ సవివర జాతక ఫలితాలు (Month-by-Month 12-Month Forecast)
           </h3>
-          <table className="w-full border-collapse border border-[#8B6914] text-[9px]">
+          <table className="w-full border-collapse border border-[#4A4032] text-[9px]">
             <thead>
               <tr className="bg-[#7A1818] text-white">
-                <th className="py-1 px-1.5 text-left border border-[#8B6914] w-28">మాసం & తేదీలు</th>
-                <th className="py-1 px-1.5 text-center border border-[#8B6914] w-16">రవి సంచారం</th>
-                <th className="py-1 px-1.5 text-center border border-[#8B6914] w-10">స్కోరు</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914]">కెరీర్, ఆర్థికం, కుటుంబం & మాస పరిహారం</th>
-                <th className="py-1 px-1.5 text-left border border-[#8B6914] w-24">శుభ తేదీలు</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032] w-28">మాసం & తేదీలు</th>
+                <th className="py-1 px-1.5 text-center border border-[#4A4032] w-16">రవి సంచారం</th>
+                <th className="py-1 px-1.5 text-center border border-[#4A4032] w-10">స్కోరు</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032]">కెరీర్, ఆర్థికం, కుటుంబం & మాస పరిహారం</th>
+                <th className="py-1 px-1.5 text-left border border-[#4A4032] w-24">శుభ తేదీలు</th>
               </tr>
             </thead>
             <tbody>
               {varshaphalaReport.twelveMonthForecasts.map((m, idx) => (
                 <tr key={m.monthNumber} className={idx % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
                     <div>{m.monthNumber}. {m.calendarMonthLabelTe}</div>
                     <div className="text-[8px] font-mono-tabular text-[#5C3A21] font-normal">{m.dateRangeTe}</div>
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-semibold text-[#144D3E]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-semibold text-[#144D3E]">
                     {m.sunTransitRasiTe.split(' ')[0]}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 text-center font-mono-tabular font-bold text-[#7A1818]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 text-center font-mono-tabular font-bold text-[#7A1818]">
                     {m.fortuneScorePct}%
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 leading-tight">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 leading-tight">
                     <strong>వృత్తి/ధనం:</strong> {m.careerAndWealthTe} <strong>పరిహారం:</strong> {m.monthlyRemedyTe}
                   </td>
-                  <td className="py-0.5 px-1.5 border border-[#8B6914]/50 font-mono-tabular text-[8.5px] text-[#144D3E]">
+                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular text-[8.5px] text-[#144D3E]">
                     {m.auspiciousDatesTe}
                   </td>
                 </tr>
@@ -4047,7 +4070,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(34)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(34)} pageTitleTe="గ్రహ సహాయకులు — ఏ గ్రహం ఏ జీవన రంగానికి తోడ్పడుతుంది" />
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[12%]">గ్రహం</th>
@@ -4079,14 +4102,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-[8.6px]">
           {AREAS.map((a) => (
-            <div key={a.id} className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">
+            <div key={a.id} className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">
               <strong className="text-[#7A1818]">{a.labelTe}</strong> — సగటు {(sahayaka.averages[a.id] ?? 0).toFixed(1)}
               <div className="text-[7.6px]">ప్రధాన భావాలు {a.primaryHouses.join('/')} · కారకుడు {a.karakaTe}</div>
             </div>
           ))}
         </div>
 
-        <div className="mt-1.5 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
+        <div className="mt-1.5 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
           <div><strong className="text-[#7A1818]">రంగాల క్రమం: </strong>{sahayaka.areaRankingTe}</div>
           <div><strong className="text-[#7A1818]">గ్రహాల క్రమం: </strong>{sahayaka.planetRankingTe}</div>
           <div><strong className="text-[#7A1818]">సమన్వయం: </strong>{sahayaka.synthesisTe}</div>
@@ -4101,7 +4124,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(22)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(22)} pageTitleTe="పండిత విచారణ — సప్త-సంప్రదాయ సమన్వయం (Multi-School Convergence)" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-2 text-[10.5px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-2 text-[10.5px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">పద్ధతి: </strong>
           ఒకే భావాన్ని ఏడు స్వతంత్ర సంప్రదాయాలు విడివిడిగా లెక్కించాయి — పారాశరీ (భావేశ స్థానం · క్షేత్రం · నివాసులు),
           అష్టకవర్గ (సర్వాష్టకవర్గ బిందువులు, సగటు 28.08), జైమిని (చర కారకులు AK…DK · రాశి దృష్టి), వింశోత్తరి
@@ -4112,14 +4135,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         <div className="grid grid-cols-4 gap-1 mb-2 text-[9px]">
           {samanyaya.karakas.map((k) => (
-            <div key={k.code} className="border border-[#8B6914]/50 bg-[#FBF6E9] px-1.5 py-1">
+            <div key={k.code} className="border border-[#4A4032]/50 bg-[#FBF6E9] px-1.5 py-1">
               <span className="font-bold text-[#7A1818]">{k.code}</span> · {k.labelTe}
               <div className="text-[#5C3A21]">{k.planetTe} ({k.degreeInSign.toFixed(2)}°)</div>
             </div>
           ))}
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[9.5px]">
+        <table className="w-full border-collapse border border-[#4A4032] text-[9.5px]">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-1 px-1.5 text-left font-bold w-[17%]">భావం (జీవనాంగం)</th>
@@ -4173,11 +4196,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </table>
 
         <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2 text-[9px] leading-relaxed">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">సమగ్ర స్థితి</div>
             {samanyaya.samasyayaTe}
           </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">పద్ధతుల భారం</div>
             {samanyaya.prabhutvaTe}
             <div className="mt-1 text-[8.5px] text-[#5C3A21]">
@@ -4186,7 +4209,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         </div>
 
-        <div className="mt-2 border-t border-[#8B6914] pt-1.5 text-[8.5px] text-[#5C3A21] leading-relaxed">
+        <div className="mt-2 border-t border-[#4A4032] pt-1.5 text-[8.5px] text-[#5C3A21] leading-relaxed">
           ప్రమాణం: ప్రతి తీర్పు వెనుక లెక్క ఉంది (గణన వివరాలు ఇంటరాక్టివ్ గ్రంథంలో); ప్రతి తీర్పుకు గ్రంథ నియమం ఉంది.
           ఇవన్నీ యాంత్రికంగా సరిచూడబడతాయి — స్కోరు పరిధి, ప్రతి తీర్పుకు ఆధారం, సగటు/వ్యాప్తి గణితం,
           కారకుల అనన్యత, చరదశ/తాజిక ఆధారాలు, దశా కిటికీ తేదీలు. జాతకం చెప్పలేని అంశాలు (పేరు, హోదా, ఆయుర్దాయ సంఖ్య, వ్యాధి నిర్ధారణ) ఇక్కడ కల్పించబడవు.
@@ -4200,14 +4223,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(32)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(32)} pageTitleTe={`శుభ ముహూర్తాలు & శుభ దిక్కులు — ${shubhaKala.asOfISO} నుంచి`} />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఏమి ఇస్తుంది: </strong>
           పెళ్లి, గృహప్రవేశం, వ్యాపారం మొదలుపెట్టడానికి ఇక పంచాంగం వెతకాల్సిన అవసరం లేదు —
           ఈ జాతకుడి జన్మ నక్షత్రానికి తారాబలం, చంద్రబలం, తిథి-నక్షత్ర-యోగ శుద్ధి కలిసిన తేదీలు ఇక్కడ ఉన్నాయి.
           <div className="mt-0.5 text-[#5C3A21]">{shubhaKala.summaryTe}</div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[7.8px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[7.8px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[13%]">కార్యం</th>
@@ -4261,7 +4284,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <div className="mt-2 text-[8.6px] font-bold text-[#7A1818] mb-0.5">
           శుభ దిక్కులు — ఈ జాతకానికి ఏ పనికి ఏ ముఖం
         </div>
-        <table className="w-full border-collapse border border-[#8B6914] text-[8px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[20%]">ఏ పనికి</th>
@@ -4283,11 +4306,11 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </table>
 
         <div className="mt-2 grid grid-cols-2 gap-2 text-[7.6px] leading-snug">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">తేదీలు ఎలా తీసుకోబడ్డాయి</div>
             {shubhaKala.methodNoteTe}
           </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">జాగ్రత్తగా చదవండి</div>
             ఇవి <strong>సిద్ధమైన తేదీలు</strong> — తుది ముహూర్తం కాదు. కుటుంబ సంప్రదాయం, పెళ్లి కూటమి,
             స్థలం, పురోహితుడి అనుమతి చూసి తుది నిర్ణయం తీసుకోవాలి. ఒక తేదీ ఇక్కడ లేకపోతే అది
@@ -4302,7 +4325,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {goalMuhurtas.map((g) => (
-              <div key={g.id} className="border border-[#8B6914] bg-[#FBF6E9] p-1.5 text-[8.8px] leading-snug">
+              <div key={g.id} className="border border-[#4A4032] bg-[#FBF6E9] p-1.5 text-[8.8px] leading-snug">
                 <div className="font-bold text-[#7A1818]">{g.titleTe}</div>
                 <div className="text-[8px] text-[#5C3A21] mb-1">
                   ప్రధాన గ్రహాలు: {g.config.primaryGrahamsTe}
@@ -4313,19 +4336,19 @@ export const ClassicalJathakaPdfDocument: React.FC<
                   <table className="w-full border-collapse text-[8.2px]">
                     <thead>
                       <tr className="bg-[#7A1818] text-white">
-                        <th className="py-0.5 px-1 text-left border border-[#8B6914]">తేదీ</th>
-                        <th className="py-0.5 px-1 text-left border border-[#8B6914]">వారం · తిథి · నక్షత్రం</th>
-                        <th className="py-0.5 px-1 text-right border border-[#8B6914]">స్కోరు · తరగతి</th>
+                        <th className="py-0.5 px-1 text-left border border-[#4A4032]">తేదీ</th>
+                        <th className="py-0.5 px-1 text-left border border-[#4A4032]">వారం · తిథి · నక్షత్రం</th>
+                        <th className="py-0.5 px-1 text-right border border-[#4A4032]">స్కోరు · తరగతి</th>
                       </tr>
                     </thead>
                     <tbody>
                       {g.top.map((m, i) => (
                         <tr key={m.date} className={i % 2 === 0 ? 'bg-[#FFFEFA]' : 'bg-[#F9F4E8]'}>
-                          <td className="py-0.5 px-1 border border-[#8B6914]/40 font-mono-tabular font-bold">{m.date}</td>
-                          <td className="py-0.5 px-1 border border-[#8B6914]/40">
+                          <td className="py-0.5 px-1 border border-[#4A4032]/40 font-mono-tabular font-bold">{m.date}</td>
+                          <td className="py-0.5 px-1 border border-[#4A4032]/40">
                             {m.dayNameTe} · {m.tithiNameTe} · {m.nakshatraNameTe}
                           </td>
-                          <td className="py-0.5 px-1 border border-[#8B6914]/40 text-right font-mono-tabular text-[#144D3E]">
+                          <td className="py-0.5 px-1 border border-[#4A4032]/40 text-right font-mono-tabular text-[#144D3E]">
                             {m.shubhaScore}% · {m.gradeTe.split(' ')[0]}
                           </td>
                         </tr>
@@ -4351,14 +4374,14 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(33)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(33)} pageTitleTe={`గోచార ఫలం — ${gochara.asOfISO} నాటి గ్రహ సంచారం (జన్మ రాశి ${gochara.janmaRasiTe} నుంచి) · సాడే సాతి · వేధ`} />
 
-        <div className="mb-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[9.5px] leading-snug text-justify">
+        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9.5px] leading-snug text-justify">
           <strong className="text-[#7A1818]">గోచార నియమం: </strong>
           గోచారం జన్మ రాశి (చంద్ర రాశి) నుంచి లెక్కిస్తారు — లగ్నం నుంచి కాదు.
           జన్మ రాశి <strong>{gochara.janmaRasiTe}</strong>, జన్మ నక్షత్రం <strong>{gochara.janmaNakshatraTe}</strong>.
           <div className="mt-0.5">{gochara.summaryTe}</div>
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[10%]">గ్రహం</th>
@@ -4398,7 +4421,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </table>
 
         <div className="mt-2 grid grid-cols-2 gap-2 text-[8.6px] leading-snug">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">సాడే సాతి (గోచార శని)</div>
             <div className={gochara.sadeSati.active ? 'font-bold text-[#7A1818]' : 'font-bold text-[#144D3E]'}>
               {gochara.sadeSati.active ? `నడుస్తోంది — ${gochara.sadeSati.phaseTe}` : 'ఇప్పుడు లేదు'}
@@ -4410,16 +4433,16 @@ export const ClassicalJathakaPdfDocument: React.FC<
             )}
             <div className="mt-0.5 text-[#5C3A21]">{gochara.sadeSati.noteTe}</div>
             <div className="mt-1 grid grid-cols-2 gap-1">
-              <div className={`border px-1 py-0.5 ${gochara.ashtamaShani ? 'border-[#7A1818] font-bold text-[#7A1818]' : 'border-[#8B6914]/40'}`}>
+              <div className={`border px-1 py-0.5 ${gochara.ashtamaShani ? 'border-[#7A1818] font-bold text-[#7A1818]' : 'border-[#4A4032]/40'}`}>
                 అష్టమ శని: {gochara.ashtamaShani ? 'ఉంది' : 'లేదు'}
               </div>
-              <div className={`border px-1 py-0.5 ${gochara.kantakaShani ? 'border-[#7A1818] font-bold text-[#7A1818]' : 'border-[#8B6914]/40'}`}>
+              <div className={`border px-1 py-0.5 ${gochara.kantakaShani ? 'border-[#7A1818] font-bold text-[#7A1818]' : 'border-[#4A4032]/40'}`}>
                 కంటక శని: {gochara.kantakaShani ? 'ఉంది' : 'లేదు'}
               </div>
             </div>
           </div>
 
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-0.5">రాబోయే రాశి మార్పులు (సంచార క్రమం)</div>
             <ol className="list-decimal ml-4 space-y-0.5">
               {gochara.upcomingIngresses.slice(0, 7).map((u, i) => (
@@ -4431,7 +4454,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
         </div>
 
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.6px] leading-relaxed">
           <strong className="text-[#7A1818]">చదవడం ఎలా: </strong>
           ఇది ఈ రోజు నాటి గోచారం — జన్మ కుండలి శాశ్వతం, గోచారం ప్రతి రోజూ మారుతుంది.
           పై పట్టికలో “భావం” అనేది జన్మ రాశి నుంచి లెక్కించిన స్థానం; వేధ ఉన్న శుభ గోచారం ఫలించదు (ఫలదీపిక 26),
@@ -4447,8 +4470,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(25)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(25)} pageTitleTe="సూక్ష్మ నాడీ విచారం — కేపీ సబ్-లార్డ్ · పరివర్తన · బాధక-మారక" />
 
-        <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">కేపీ (కృష్ణమూర్తి) స్టార్-లార్డ్ · సబ్-లార్డ్ పట్టిక — 249 ఉప-విభాగ క్రమం</h3>
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+        <h3 className="grantha-h4 text-[10px] font-bold mb-1">కేపీ (కృష్ణమూర్తి) స్టార్-లార్డ్ · సబ్-లార్డ్ పట్టిక — 249 ఉప-విభాగ క్రమం</h3>
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left w-[16%]">అంశం</th>
@@ -4475,8 +4498,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         <div className="mt-2 grid grid-cols-1 gap-1.5">
           <div>
-            <h3 className="text-[10px] font-bold text-[#7A1818] mb-1">కేపీ జీవన ఘటనల తీర్పు — కస్ప్ సబ్-లార్డ్ ఆధారంగా</h3>
-            <table className="w-full border-collapse border border-[#8B6914] text-[8.4px] leading-tight">
+            <h3 className="grantha-h4 text-[10px] font-bold mb-1">కేపీ జీవన ఘటనల తీర్పు — కస్ప్ సబ్-లార్డ్ ఆధారంగా</h3>
+            <table className="w-full border-collapse border border-[#4A4032] text-[8.4px] leading-tight">
               <thead>
                 <tr className="bg-[#7A1818] text-white">
                   <th className="py-0.5 px-1 text-left w-[14%]">రంగం</th>
@@ -4501,7 +4524,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </div>
 
           {sookshma.parivartanaYogas.length > 0 && (
-            <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.8px]">
+            <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.8px]">
               <div className="font-bold text-[#7A1818] mb-0.5">పరివర్తన యోగాలు (ఇరువురి గ్రహాలు ఇచ్చిపుచ్చుకున్న స్థానాలు) — {sookshma.parivartanaYogas.length}</div>
               {sookshma.parivartanaYogas.map((p, idx) => (
                 <div key={idx} className="mb-0.5">
@@ -4512,7 +4535,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
             </div>
           )}
 
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.8px] leading-relaxed">
             <div className="font-bold text-[#7A1818] mb-0.5">బాధక · మారక విచారం</div>
             <div>లగ్న స్వభావం: {sookshma.badhakaMarakaDiagnostic.lagnaModalityTe} · బాధక భావం {sookshma.badhakaMarakaDiagnostic.badhakaHouse} ({sookshma.badhakaMarakaDiagnostic.badhakaRasiTe}) · బాధకేశుడు {sookshma.badhakaMarakaDiagnostic.badhakeshPlanetTe} — {sookshma.badhakaMarakaDiagnostic.badhakeshPlacedHouse}వ భావంలో.</div>
             <div>{sookshma.badhakaMarakaDiagnostic.badhakaImpactTe}</div>
@@ -4527,13 +4550,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
       <section id={`grantha-p${pageNumberOf(36)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
         <PageHeaderStrip pageNum={pageNumberOf(36)} pageTitleTe="గణన పద్ధతి — ప్రతి అంకె ఎలా లెక్కించబడింది" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">పద్ధతి: </strong>
           ప్రతి అంకె ఏ సూత్రంతో, ఏ గ్రంథ ప్రమాణంతో వచ్చిందో ఇక్కడ చూపబడింది — సూత్రంలో ప్రవేశించిన సంఖ్యలతో సహా,
           కాబట్టి ఎవరైనా స్వతంత్రంగా తిరిగి లెక్కించి సరిచూసుకోవచ్చు. {granthaPrayogaSummaryTe(granthaPrayoga)}.
         </div>
 
-        <table className="w-full border-collapse border border-[#8B6914] text-[7.4px] leading-tight">
+        <table className="w-full border-collapse border border-[#4A4032] text-[7.4px] leading-tight">
           <thead>
             <tr className="bg-[#7A1818] text-white">
               <th className="py-0.5 px-1 text-left font-bold w-[16%]">అంశం</th>
@@ -4554,7 +4577,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </tbody>
         </table>
 
-        <div className="mt-2 border border-[#8B6914] bg-[#FBF6E9] p-2 text-[8.2px] leading-relaxed">
+        <div className="mt-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[8.2px] leading-relaxed">
           <div className="font-bold text-[#7A1818] mb-0.5">ఈ జాతకం చెప్పలేని అంశాలు (ఊహించబడవు)</div>
           <ul className="list-disc pl-3 space-y-[2px] text-[#4A3B2C]">
             {provenance.unverifiableTe.map((u, i) => (
@@ -4572,8 +4595,8 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <PageHeaderStrip pageNum={pageNumberOf(59)} pageTitleTe="పండితుడి వ్యాఖ్యలు · సిఫారసులు · తదుపరి చర్యలు" />
 
         {/* గణన ఆధారిత సూచనలు — ఈ జాతకానికి మాత్రమే (అందరికీ ఒకటే మాట రాకుండా) */}
-        <div className="border-2 border-[#8B6914] bg-[#FFFDF6] p-2.5 mb-3">
-          <div className="text-[10px] font-bold text-[#7A1818] mb-1">
+        <div className="border-2 border-[#4A4032] bg-[#FFFDF6] p-2.5 mb-3">
+          <div className="grantha-h4 text-[10px] font-bold mb-1">
             గణన ఆధారిత సూచనలు — ఈ జాతకానికి
           </div>
           <ul className="text-[9.4px] leading-relaxed text-justify text-[#241C14] pl-4 list-disc space-y-0.5">
@@ -4597,7 +4620,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           </ul>
         </div>
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఎవరికి: </strong>
           గ్రంథాన్ని అందించే పండితుడు ఈ పుటలో తన స్వంత మాటల్లో — ఈ జాతకుని విషయంలో
           ఏ అంశాన్ని ఎప్పుడు గమనించాలి, ఏ పరిహారం చేయించాలి, ఏ తేదీలు ముఖ్యం — అని రాసుకోవచ్చు.
@@ -4606,7 +4629,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
 
         {panditRemarks.trim() ? (
           <div className="border-2 border-[#7A1818] bg-[#FFFDF6] p-3 mb-3">
-            <div className="text-[10px] font-bold text-[#7A1818] mb-1.5">పండితుడి వ్యాఖ్యలు</div>
+            <div className="grantha-h4 text-[10px] font-bold mb-1.5">పండితుడి వ్యాఖ్యలు</div>
             {panditRemarks
               .split(/\n+/)
               .filter((line) => line.trim())
@@ -4617,30 +4640,30 @@ export const ClassicalJathakaPdfDocument: React.FC<
               ))}
           </div>
         ) : (
-          <div className="border border-[#8B6914]/60 bg-[#FFFDF6] p-3 mb-3">
+          <div className="border border-[#4A4032]/60 bg-[#FFFDF6] p-3 mb-3">
             <div className="text-[9px] text-[#5C3A21] mb-2">రాయడానికి చోటు (చేత్తో రాసుకోవచ్చు):</div>
             {Array.from({ length: 18 }, (_, i) => (
-              <div key={i} className="border-b border-[#8B6914]/35 h-[7.2mm]" />
+              <div key={i} className="border-b border-[#4A4032]/35 h-[7.2mm]" />
             ))}
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[9px]">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-1">గమనించవలసిన 3 అంశాలు</div>
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="border-b border-[#8B6914]/35 h-[6mm]" />
+              <div key={i} className="border-b border-[#4A4032]/35 h-[6mm]" />
             ))}
           </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-1">చేయించవలసిన పరిహారాలు</div>
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="border-b border-[#8B6914]/35 h-[6mm]" />
+              <div key={i} className="border-b border-[#4A4032]/35 h-[6mm]" />
             ))}
           </div>
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-1">తదుపరి సంప్రదింపు తేదీ</div>
-            <div className="border-b border-[#8B6914]/35 h-[6mm]" />
+            <div className="border-b border-[#4A4032]/35 h-[6mm]" />
             <div className="mt-2 text-[8.4px] text-[#5C3A21]">
               సంతకం: ______________________
             </div>
@@ -4654,10 +4677,10 @@ export const ClassicalJathakaPdfDocument: React.FC<
               <img
                 src={referrer.photoDataUrl}
                 alt={referrer?.name ?? 'పండితుడు'}
-                className="w-[34px] h-[34px] rounded-full object-cover border border-[#8B6914] shrink-0"
+                className="w-[34px] h-[34px] rounded-full object-cover border border-[#4A4032] shrink-0"
               />
             ) : (
-              <div className="w-[34px] h-[34px] rounded-full border border-dashed border-[#8B6914]/70 shrink-0" />
+              <div className="w-[34px] h-[34px] rounded-full border border-dashed border-[#4A4032]/70 shrink-0" />
             )}
             <div className="min-w-0 text-[8.6px] leading-tight text-[#4A3B2C]">
               <div className="font-bold text-[#7A1818] truncate">
@@ -4683,7 +4706,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
       >
         <PageHeaderStrip pageNum={pageNumberOf(60)} pageTitleTe="పంచపక్షి — జన్మ పక్షి నిర్ణయం (నక్షత్రం · పక్షం)" />
 
-        <div className="border border-[#8B6914] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
+        <div className="border border-[#4A4032] bg-[#FBF6E9] p-2 mb-2 text-[9px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఏమి ఇస్తుంది: </strong>
           పంచపక్షి శాస్త్రం ప్రకారం ప్రతి మనిషికి జన్మ నక్షత్రం + జన్మ పక్షం ఆధారంగా ఒక పక్షి
           (గద్ధ · గూబ · కాకి · కోడి · నెమలి) నిర్ణయమవుతుంది. ఈ పుటలో ఈ జాతకుని పక్షి, మరియు
@@ -4710,13 +4733,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
         </div>
 
         <div className="text-[9px] font-bold text-[#7A1818] mb-1">ఐదు పక్షుల నక్షత్ర విభజన (పంచపక్షి శాస్త్రం)</div>
-        <table className="w-full border-collapse border border-[#8B6914] text-[8.6px] mb-2.5">
+        <table className="w-full border-collapse border border-[#4A4032] text-[8.6px] mb-2.5">
           <thead>
             <tr className="bg-[#7A1818] text-white">
-              <th className="border border-[#8B6914] py-0.5 px-1 text-left">పక్షి</th>
-              <th className="border border-[#8B6914] py-0.5 px-1 text-left">భూతం</th>
-              <th className="border border-[#8B6914] py-0.5 px-1 text-left">శుక్లపక్షం — నక్షత్రాలు</th>
-              <th className="border border-[#8B6914] py-0.5 px-1 text-left">కృష్ణపక్షం — నక్షత్రాలు</th>
+              <th className="border border-[#4A4032] py-0.5 px-1 text-left">పక్షి</th>
+              <th className="border border-[#4A4032] py-0.5 px-1 text-left">భూతం</th>
+              <th className="border border-[#4A4032] py-0.5 px-1 text-left">శుక్లపక్షం — నక్షత్రాలు</th>
+              <th className="border border-[#4A4032] py-0.5 px-1 text-left">కృష్ణపక్షం — నక్షత్రాలు</th>
             </tr>
           </thead>
           <tbody>
@@ -4731,17 +4754,17 @@ export const ClassicalJathakaPdfDocument: React.FC<
                       : 'bg-[#F9F4E8]'
                 }
               >
-                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.bird.nameTe}</td>
-                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.bird.elementTe}</td>
-                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.shuklaRangeTe}</td>
-                <td className="border border-[#8B6914]/50 py-0.5 px-1">{row.krishnaRangeTe}</td>
+                <td className="border border-[#4A4032]/50 py-0.5 px-1">{row.bird.nameTe}</td>
+                <td className="border border-[#4A4032]/50 py-0.5 px-1">{row.bird.elementTe}</td>
+                <td className="border border-[#4A4032]/50 py-0.5 px-1">{row.shuklaRangeTe}</td>
+                <td className="border border-[#4A4032]/50 py-0.5 px-1">{row.krishnaRangeTe}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[8.8px] leading-relaxed">
-          <div className="border border-[#8B6914] bg-[#FBF6E9] p-2">
+          <div className="border border-[#4A4032] bg-[#FBF6E9] p-2">
             <div className="font-bold text-[#7A1818] mb-1">పద్ధతి (ప్రమాణం)</div>
             <p className="text-justify">{panchaPakshi.methodTe}</p>
             <p className="text-justify mt-1">
@@ -4749,7 +4772,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
               180°–360° ఉంటే కృష్ణపక్షం. ఇది ఈ జాతక చక్రంలోని స్పష్ట గ్రహ స్థానాల నుంచే లెక్కించబడింది.
             </p>
           </div>
-          <div className="border border-[#8B6914] bg-[#FFFDF6] p-2">
+          <div className="border border-[#4A4032] bg-[#FFFDF6] p-2">
             <div className="font-bold text-[#7A1818] mb-1">జాగ్రత్త (నిజాయితీ)</div>
             <p className="text-justify">{panchaPakshi.cautionTe}</p>
             <p className="text-justify mt-1">
