@@ -57,6 +57,7 @@
     "verify:branding": "tsx scripts/verify-branding.ts",
     "verify:reading-path": "tsx scripts/verify-reading-path.ts",
     "verify:print-a4": "tsx scripts/verify-print-a4.ts",
+    "verify:no-secrets": "tsx scripts/verify-no-secrets.ts",
     "audit:grantha": "tsx scripts/audit-grantha-deep.ts",
     "verify:skill-matrix": "tsx scripts/audit-skills-matrix.ts"
   },

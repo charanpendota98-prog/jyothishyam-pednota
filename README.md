@@ -60,7 +60,7 @@ Wi‑Fi/office network can open it (and the dev server's known RCE advisory neve
 `GEMINI_API_KEY` nothing leaves the machine. To put a password in front of the whole app:
 
 ```bash
-JYOTHISHYA_AUTH='user:strong-password' npm run app
+JYOTHISHYA_AUTH='user:<your-strong-password>' npm run app
 ```
 
 `HOST=0.0.0.0` opts into network exposure (only do this behind a firewall/proxy). VM and
