@@ -58,6 +58,11 @@
     "verify:reading-path": "tsx scripts/verify-reading-path.ts",
     "verify:print-a4": "tsx scripts/verify-print-a4.ts",
     "verify:no-secrets": "tsx scripts/verify-no-secrets.ts",
+    "verify:machine-lock": "tsx scripts/verify-machine-lock.ts",
+    "machine:id": "tsx tools/machine-id.ts",
+    "license:keygen": "tsx tools/license/keygen.ts",
+    "license:issue": "tsx tools/license/issue.ts",
+    "package:laptop": "tsx tools/make-package.ts",
     "audit:grantha": "tsx scripts/audit-grantha-deep.ts",
     "verify:skill-matrix": "tsx scripts/audit-skills-matrix.ts"
   },

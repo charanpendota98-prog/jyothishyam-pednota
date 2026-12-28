@@ -222,6 +222,27 @@ if (AUTH_CREDENTIAL) {
   });
 }
 
+/**
+ * machine-lock గేట్ (ఐచ్ఛికం, కానీ జిప్ పంపేటప్పుడు తప్పనిసరి) —
+ * `JYOTHISHYA_LOCK=on` ఉన్నప్పుడు ఈ మెషీన్ కోసం సంతకం చేసిన `license.json` లేకపోతే
+ * సర్వర్ మొదలవ్వదు. దొంగిలించిన జిప్ వేరే ల్యాప్‌టాప్‌లో పనిచేయకుండా ఇదే రక్షణ.
+ * (లోకల్ డెవలప్‌లో ఇది ఆఫ్ — అందుకే స్పష్టంగా env ఇవ్వాలి.)
+ */
+const LOCK_ENABLED = /^(1|on|true|yes|required)$/i.test(process.env.JYOTHISHYA_LOCK?.trim() ?? '');
+if (LOCK_ENABLED) {
+  const { verifyLicenseOnDisk, bootLockMessage } = await import('./src/security/license.ts');
+  const { machineId: readMachineId } = await import('./src/security/machineId.ts');
+  const currentMachineId = readMachineId();
+  const licenseResult = verifyLicenseOnDisk(__dirname, { currentMachineId });
+  if (!licenseResult.ok) {
+    console.error(bootLockMessage(licenseResult, currentMachineId));
+    process.exit(1);
+  }
+  console.log(
+    `[lock] ✓ లైసెన్స్ నిజం — ${licenseResult.license.issuedTo} · గడువు ${licenseResult.license.validUntil}`
+  );
+}
+
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/agents', agentRouter);
 app.use('/api/premium', premiumRouter);
