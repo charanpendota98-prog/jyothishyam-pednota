@@ -1,0 +1,43 @@
+# జ్యోతిష్యం — ఒకే ఆదేశంతో సర్వర్‌లో నడపడానికి
+#
+#   cp .env.example .env        # APP_URL, పాస్‌వర్డ్ మొ. సరిచేయండి
+#   docker compose up -d --build
+#   curl http://localhost:3000/health
+#
+# లోపల ఏమి జరుగుతుంది: Vite బిల్డ్ → Node ప్రొడక్షన్ సర్వర్ (Express + SPA).
+# `data/` వాల్యూమ్‌లో వాడుకరి ప్రొఫైల్‌లు ఉంటాయి — కాంటైనర్ మళ్లీ సృష్టించినా పోవు.
+services:
+  jyothishyam:
+    build: .
+    image: jyothishyam:latest
+    container_name: jyothishyam
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      # ముద్రిత పుస్తకం/సైట్ లింక్‌లు ఈ చిరునామాపై ఆధారపడతాయి (robots, sitemap, షేర్)
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      # ఐచ్ఛికం: తెరిచే ముందు పాస్‌వర్డ్ (ప్రైవేట్ వాడకానికి)
+      JYOTHISHYA_AUTH: ${JYOTHISHYA_AUTH:-}
+      # ఐచ్ఛికం: AI సహాయం (లేకపోతే నిర్ణయాత్మక సాంప్రదాయ సమాధానాలు)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JYOTHISHYA_DATA_DIR: /app/data
+    volumes:
+      - jyothishyam-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  jyothishyam-data:

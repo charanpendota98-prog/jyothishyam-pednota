@@ -25,6 +25,7 @@ import { maskSourceNamesTe } from '../engine/sourceDisclosure.ts';
 import { pageNumberOf } from '../engine/granthaOrder.ts';
 import { buildGranthaProvenance } from '../engine/granthaProvenanceEngine.ts';
 import { formatDatesTe, toDisplayDate } from '../engine/dateFormat.ts';
+import { CORE_READING_PAGES, SECOND_READING_PAGES, isReferencePage, readingPathLineTe } from '../engine/readingPath.ts';
 import { computeYogaVichara } from '../engine/yogaVicharaEngine.ts';
 import { computeAshtakavargaPhala } from '../engine/ashtakavargaPhalaEngine.ts';
 import {
@@ -1271,6 +1272,9 @@ export const ClassicalJathakaPdfDocument: React.FC<
                       {pg.titleTe}
                     </a>
                     <span className="flex-1 min-w-[6px] border-b border-dotted border-[#8B6914]/60" />
+                    {isReferencePage(pg.num) ? (
+                      <span className="text-[7.2px] text-[#8B6914] shrink-0">సూచన</span>
+                    ) : null}
                     <span className="font-mono font-bold text-[#7A1818] w-5 text-right shrink-0">{pg.num}</span>
                   </li>
                 ))}
@@ -1279,11 +1283,19 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ))}
         </div>
 
-        <div className="mt-3 border-t border-[#8B6914] pt-1.5 text-[8.5px] text-[#5C3A21] leading-relaxed">
-          <strong className="text-[#7A1818]">పుటలు: </strong>
-          మొత్తం {TOTAL_PAGES} పుటలు, {granthaPartsTe().length} భాగాలు. ప్రతి పుట శీర్షికపై “పుట n / {TOTAL_PAGES}”
-          ఉంటుంది; ఈ సూచికలోని నంబర్లే ముద్రిత పుటల నంబర్లు. ఏ భాగాన్ని ముందు చదవాలో —
-          ముందుగా మూల కుండలి, తర్వాత బలం, ఆ పైన ఫలం; తొందర ఉంటే గ్రహాలు, భావాలు, దశలు మూడు చాలు.
+        {/* తొందరగా చదివేవారికి — 61 పుటలు కాదు, 18 పుటలు చాలు */}
+        <div className="mt-2 border-2 border-[#7A1818] bg-[#FFFDF6] px-2 py-[3px]" data-core-reading="1">
+          <div className="text-[9px] leading-snug text-[#7A1818]">
+            <strong>తొందర ఉంటే — ఈ {CORE_READING_PAGES.length} పుటలు చాలు: </strong>
+            <span className="font-mono-tabular text-[#181412]">{readingPathLineTe()}</span>
+            <span className="text-[#5C3A21]"> (ముఖచిత్రం · పంచాంగం · 16 అంకెలు · షడ్బలం · భావ సూక్ష్మం · 12 జీవన భావాలు)</span>
+          </div>
+          <div className="text-[8.2px] leading-snug text-[#5C3A21] mt-0.5">
+            <strong>తర్వాత కావాలంటే (పుటలు): </strong>
+            <span className="font-mono-tabular">{readingPathLineTe(SECOND_READING_PAGES)}</span>
+            {' '}· “సూచన” గుర్తు ఉన్నవి వివర పట్టికలు — దాటవచ్చు ·
+            {' '}మొత్తం {TOTAL_PAGES} పుటలు, {granthaPartsTe().length} భాగాలు; ఈ సూచిక నంబర్లే ముద్రిత పుట నంబర్లు.
+          </div>
         </div>
         <ReferrerBrandFooter referrer={referrer} />
       </section>

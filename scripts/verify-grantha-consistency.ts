@@ -15,6 +15,7 @@ import { generateAstroVisionMasterReport } from '../src/engine/astroVisionAndTra
 import { generateSiddhantaAdvancedAppendices } from '../src/engine/siddhantaAdvancedAppendices';
 import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChronicleEngine';
 import { ClassicalJathakaPdfDocument, JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
+import { CORE_READING_PAGES } from '../src/engine/readingPath.ts';
 import { GRANTHA_PAGES, pageNumOf } from '../src/engine/granthaPageMap';
 import { TELUGU_RASIS } from '../src/engine/rasiNames';
 import { toDisplayDate } from '../src/engine/dateFormat';
@@ -163,7 +164,11 @@ for (const { label, input } of CASES) {
   void byId;
 }
 
-// 12) మూలంలోని కఠిన-కోడెడ్ పుట సంఖ్యలు (ఉదా. పాత “46 పుటలు”) తిరిగి రాకూడదు
+// గ్రంథ పొడవు మరియు ముఖ్య పఠన పుటల సంఖ్య — ఒకే మూలం (readingPath) నుంచి.
+const ALLOWED_PAGE_NUMBERS = new Set<number>([JATHAKAM_PDF_PAGES, CORE_READING_PAGES.length]);
+
+// 12) మూలంలోని కఠిన-కోడెడ్ పుట సంఖ్యలు (ఉదా. పాత “46 పుటలు”) తిరిగి రాకూడదు;
+//     “N పుటలు” అనేది ప్రస్తుత గ్రంథ పొడవు లేదా ముఖ్య పఠన పుటల సంఖ్యతో మాత్రమే సరిపోవాలి.
 {
   const fsMod = await import('node:fs');
   const path = await import('node:path');
@@ -179,7 +184,8 @@ for (const { label, input } of CASES) {
     lines.forEach((line, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // వ్యాఖ్యలు మినహా
       for (const m of line.matchAll(/(\d{2,3})\s*(పుటలు|pages)/g)) {
-        if (Number(m[1]) !== JATHAKAM_PDF_PAGES) offenders.push(`${path.basename(file)}:${i + 1} “${m[0]}”`);
+        // “N పుటలు” అనే సంఖ్య ప్రస్తుత గ్రంథ పొడవుకో లేదా ముఖ్య పఠన పుటల సంఖ్యకో సరిపోవాలి.
+        if (!ALLOWED_PAGE_NUMBERS.has(Number(m[1]))) offenders.push(`${path.basename(file)}:${i + 1} “${m[0]}”`);
       }
     });
   }
