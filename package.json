@@ -76,7 +76,8 @@
     "audit:prod": "tsx scripts/audit-production-readiness.ts",
     "verify:prod-blockers": "tsx scripts/audit-production-readiness.ts --strict-p0",
     "verify:at-rest-server": "tsx scripts/verify-at-rest-server.ts",
-    "verify:pdf-quality": "tsx scripts/verify-pdf-quality.ts"
+    "verify:pdf-quality": "tsx scripts/verify-pdf-quality.ts",
+    "verify:personalization": "tsx scripts/verify-personalization.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

@@ -4576,6 +4576,32 @@ export const ClassicalJathakaPdfDocument: React.FC<
       >
         <PageHeaderStrip pageNum={pageNumberOf(59)} pageTitleTe="పండితుడి వ్యాఖ్యలు · సిఫారసులు · తదుపరి చర్యలు" />
 
+        {/* గణన ఆధారిత సూచనలు — ఈ జాతకానికి మాత్రమే (అందరికీ ఒకటే మాట రాకుండా) */}
+        <div className="border-2 border-[#8B6914] bg-[#FFFDF6] p-2.5 mb-3">
+          <div className="text-[10px] font-bold text-[#7A1818] mb-1">
+            గణన ఆధారిత సూచనలు — ఈ జాతకానికి
+          </div>
+          <ul className="text-[9.4px] leading-relaxed text-justify text-[#241C14] pl-4 list-disc space-y-0.5">
+            <li>
+              మొదట శ్రద్ధ పెట్టవలసిన భావం: <strong>{vistaraDeep.weakBhavaTe}</strong> — పరిహారం మొదట ఇక్కడికే.
+            </li>
+            <li>
+              బలహీన గ్రహం: <strong>{vistaraDeep.weakestGrahaTe}</strong> — దీని దశ/అంతర్దశలో నెమ్మది.
+            </li>
+            <li>
+              ఈ జాతకుని బలమైన భావం: <strong>{vistaraDeep.strongBhavaTe}</strong> — ఇక్కడ ఆశించిన ఫలం సిద్ధిస్తుంది.
+            </li>
+            {vistaraDeep.doshas
+              .filter((d) => d.present)
+              .slice(0, 2)
+              .map((d) => (
+                <li key={d.id}>
+                  {d.nameTe}: {d.remedyTe}
+                </li>
+              ))}
+          </ul>
+        </div>
+
         <div className="border border-[#8B6914] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
           <strong className="text-[#7A1818]">ఈ పుట ఎవరికి: </strong>
           గ్రంథాన్ని అందించే పండితుడు ఈ పుటలో తన స్వంత మాటల్లో — ఈ జాతకుని విషయంలో
