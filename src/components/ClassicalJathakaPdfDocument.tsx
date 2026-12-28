@@ -807,18 +807,13 @@ export const ClassicalJathakaPdfDocument: React.FC<
     pageNum,
     pageTitleTe,
   }) => (
-    <header className="grantha-runhead">
-      {/* ముద్రిత గ్రంథం శీర్షిక — రెండు వరుసలు: గ్రంథం పేరు — ఈ పుట విషయం */}
-      <div className="grantha-headline">
-        <span className="grantha-headline-book">శ్రీ సంపూర్ణ దృగ్గణిత తెలుగు జాతక మహాగ్రంథం</span>
-        <span className="grantha-headline-book-sub"> (దృక్ సిద్ధాంత ప్రమాణం) — </span>
-        <span className="grantha-headline-chapter">{pageTitleTe}</span>
-      </div>
-      <div className="grantha-runmeta">
-        జాతకులు: <strong>{chart.input.name}</strong> ({toDisplayDate(chart.input.date)} · {chart.input.time})
-        <span className="grantha-runmeta-sep">|</span>
-        <span className="grantha-folio">పుట {pageNum} / {TOTAL_PAGES}</span>
-      </div>
+    // రిఫరెన్స్ (AstroSuite 118 పుటలు) లో ప్రతి పుట **రన్నింగ్ హెడ్ లేదు** —
+    // పైన ఏమీ ఉండదు, కేవలం అడుగున బ్రాండ్ + పుట సంఖ్య. అందుకే ఇక్కడ
+    // గ్రంథ నామం / జాతకుని వరుస / “పుట n / 61” ఫలకం తీసేశాం; ఈ పుట విషయం
+    // ఒకే చిన్న ఎరుపు వాక్యంగా మిగిలింది (దృష్టి సాగదీయదు).
+    <header className="grantha-runhead grantha-runhead-min">
+      <div className="grantha-headline grantha-headline-min grantha-headline-chapter">{pageTitleTe}</div>
+      <div className="grantha-folio-min">పుట {pageNum} / {TOTAL_PAGES}</div>
     </header>
   );
 

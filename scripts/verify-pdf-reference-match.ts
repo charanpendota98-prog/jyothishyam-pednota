@@ -49,9 +49,9 @@ check(exporter.includes('data-pdf-atomic'), 'బ్లాక్ మధ్యల�
 check(exporter.includes('sheet '), 'అడుగు ఫలకంలో sheet k of m', 'అడుగు ఫలకంలో sheet సమాచారం లేదు');
 
 // శీర్షిక: రిఫరెన్స్ లాగా రెండు వరుసలే (గ్రంథం పేరు — పుట విషయం, తర్వాత జాతకులు | పుట n / 46)
-check(doc.includes('grantha-headline-chapter'), 'శీర్షికలో ఈ పుట విషయం ఉంది', 'శీర్షికలో పుట విషయం లేదు');
+check(doc.includes('grantha-headline-min'), 'పుట పైన ఒకే చిన్న విషయ వాక్యం (రిఫరెన్స్ శైలి)', 'కనిష్ఠ శీర్షిక లేదు');
 check(!doc.includes('grantha-runpart'), 'శీర్షికలో అదనపు “భాగం” పదం లేదు (రిఫరెన్స్ లాగా)', 'శీర్షికలో అదనపు భాగం పదం ఉంది — రిఫరెన్స్ లో లేదు');
-check(/grantha-folio[^>]*>పుట \{pageNum\} \/ \{TOTAL_PAGES\}/.test(doc), 'శీర్షికలో “పుట n / 46” ఫలకం', 'పుట ఫలకం కనిపించలేదు');
+check(/grantha-folio-min/.test(doc) && !/className="grantha-folio"/.test(doc), 'పుట సంఖ్య చిన్న బూడిద అక్షరాలు (పెట్టె ఫలకం లేదు)', 'పాత పెట్టె ఫలకం ఇంకా ఉంది');
 check(doc.includes('grid-cols-1') || !/grantha-toc-list[^>]*grid-cols-2/.test(doc), 'విషయ సూచిక ఒకే నిలువు వరుస', 'విషయ సూచిక రెండు నిలువు వరుసలుగా ఉంది (రిఫరెన్స్: ఒకే వరుస)');
 
 console.log(`\n${failures.length === 0 ? '✓' : '✗'} PDF రిఫరెన్స్ ఒప్పందం: ${pass} తనిఖీలు పాస్, ${failures.length} విఫలం`);

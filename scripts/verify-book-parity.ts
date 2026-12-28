@@ -129,7 +129,7 @@ for (const { label, input } of CASES) {
     const body = chunk;
     const txt = visibleText(body);
     const titleMatch =
-      body.match(/<span class="grantha-headline-chapter">([\s\S]*?)<\/span>/) ??
+      body.match(/<[a-z]+ class="[^"]*grantha-headline-chapter[^"]*">([\s\S]*?)<\/[a-z]+>/) ??
       body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
     stats.set(num, {
       num,

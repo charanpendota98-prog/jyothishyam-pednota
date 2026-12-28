@@ -1091,6 +1091,34 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   text-rendering: optimizeLegibility;
 }
 
+/* ── రన్నింగ్ హెడ్ (కనిష్ఠ) — రిఫరెన్స్ లో పుట పైన శీర్షిక లేదు, అడుగున మాత్రమే ── */
+.grantha-runhead-min {
+  border-bottom: 0.6pt solid #C9B79A;
+  padding-bottom: 0.7mm;
+  margin-bottom: 2.0mm;
+}
+.grantha-runhead-min {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+.grantha-folio-min {
+  font-family: 'Noto Sans Telugu', ui-monospace, monospace;
+  font-size: 6.6pt;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #666666;
+  white-space: nowrap;
+}
+.grantha-headline-min {
+  font-size: 9.2pt;
+  line-height: 1.34;
+  font-weight: 600;
+  color: #7A1818;
+  letter-spacing: 0.01em;
+}
+
 /* ── రన్నింగ్ హెడ్: మాస్ట్‌హెడ్ · అధ్యాయ శీర్షిక · జాతకుని వరుస ───────── */
 .grantha-runhead {
   border-bottom: 1.1pt solid #7A1818;
