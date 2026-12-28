@@ -154,7 +154,7 @@ const KalaRow: React.FC<{ win: KalaWindow; live: boolean }> = ({ win, live }) =>
       <div className={`font-mono-tabular text-[11px] ${tone.text}`}>
         {win.startTime} – {win.endTime}
       </div>
-      {win.noteTe && <div className="text-[9.5px] text-[#EDE8E0]/35 leading-snug mt-0.5">{win.noteTe}</div>}
+      {win.noteTe && <div className="text-[9.5px] text-[#EDE8E0]/55 leading-snug mt-0.5">{win.noteTe}</div>}
     </div>
   );
 };
@@ -294,7 +294,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
             ['సౌర మాసం (సంక్రమణి)', `${day.era.solarMasaTe} · ${day.era.solarMonthTe} · ${day.era.solarMonthDay}వ దినం`],
           ].map(([k, v], idx) => (
             <div key={k} className={`px-3 py-2 ${idx < 3 ? 'border-b border-white/10' : ''} ${idx % 3 !== 2 ? 'border-r border-white/10' : ''}`}>
-              <div className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/35">{k}</div>
+              <div className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/55">{k}</div>
               <div className="text-[#EDE8E0] leading-snug">{v}</div>
             </div>
           ))}
@@ -385,7 +385,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
             యాప్ పోలిక
           </button>
         </div>
-        <span className="text-[10px] text-[#EDE8E0]/35">
+        <span className="text-[10px] text-[#EDE8E0]/55">
           {ayanamsaMode === 'sayana'
             ? 'సాయనం = యాప్ పోలిక కోసం. పండుగలు, ముహూర్తాలు, జాతకం నిరయన (లహిరి) ప్రమాణంలోనే — సాయనంలో దీపావళి 9 అక్టోబరుకు జరిగిపోతుంది.'
             : `అయనాంశం ${day.ayanamsaFormatted}`}
@@ -446,7 +446,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
         />
       </div>
 
-      <div className="text-[10px] text-[#EDE8E0]/35">
+      <div className="text-[10px] text-[#EDE8E0]/55">
         గడియారం (పంచాంగ దినం): ఎడమవైపు = ప్రారంభం, కుడివైపు = ముగింపు · − అంటే నిన్నటి అర్ధరాత్రికి ముందు · * అంటే మరుసటి తేదీలో
       </div>
 
@@ -474,7 +474,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
               ],
             ].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-white/[0.03] px-2.5 py-1.5">
-                <div className="text-[9.5px] text-[#EDE8E0]/35">{k}</div>
+                <div className="text-[9.5px] text-[#EDE8E0]/55">{k}</div>
                 <div className="text-[#EDE8E0] font-mono-tabular text-[12px]">{v}</div>
               </div>
             ))}
@@ -503,7 +503,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
               ['నక్షత్రం', `${day.nakshatra.nameTe} ${day.nakshatra.pada}`],
             ].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-white/[0.03] px-2.5 py-1.5">
-                <div className="text-[9.5px] text-[#EDE8E0]/35">{k}</div>
+                <div className="text-[9.5px] text-[#EDE8E0]/55">{k}</div>
                 <div className="text-[#EDE8E0] font-mono-tabular text-[12px]">{v}</div>
               </div>
             ))}
@@ -517,7 +517,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
             ({taraForMe?.good ? 'శుభం' : 'అశుభం'})
           </div>
           <div className="mt-3">
-            <div className="mb-1 text-[10px] uppercase tracking-wider text-[#EDE8E0]/35">
+            <div className="mb-1 text-[10px] uppercase tracking-wider text-[#EDE8E0]/55">
               పాదము — {day.nakshatra.nameTe} (ఇప్పుడు {day.nakshatra.pada}వ పాదం)
             </div>
             <div className="space-y-0.5 text-[11px]">
@@ -601,7 +601,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
 
         <Card>
           <SectionTitle icon={<Clock className="w-4 h-4" />}>చోఘడియ</SectionTitle>
-          <div className="text-[10px] uppercase tracking-wider text-[#EDE8E0]/35 mb-1">పగలు</div>
+          <div className="text-[10px] uppercase tracking-wider text-[#EDE8E0]/55 mb-1">పగలు</div>
           <div className="grid grid-cols-4 gap-1 mb-2">
             {day.choghadiya.day.map((c) => (
               <div
@@ -617,7 +617,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
               </div>
             ))}
           </div>
-          <div className="text-[10px] uppercase tracking-wider text-[#EDE8E0]/35 mb-1">రాత్రి</div>
+          <div className="text-[10px] uppercase tracking-wider text-[#EDE8E0]/55 mb-1">రాత్రి</div>
           <div className="grid grid-cols-4 gap-1">
             {day.choghadiya.night.map((c) => (
               <div
@@ -637,7 +637,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
 
         <Card>
           <SectionTitle icon={<Timer className="w-4 h-4" />}>హోర (24)</SectionTitle>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-4 gap-1" data-tiny-ok>
             {day.hora.map((h, i) => (
               <div
                 key={h.key}
@@ -646,7 +646,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
               >
                 <div className="text-[9.5px] text-[#EDE8E0]/85">{h.nameTe.replace(' హోర', '').slice(0, 6)}</div>
                 <div className="font-mono-tabular text-[8.5px] text-[#EDE8E0]/40">{h.startTime}</div>
-                <div className="text-[8px] text-[#EDE8E0]/25">{i + 1}</div>
+                <div className="text-[8px] text-[#EDE8E0]/50">{i + 1}</div>
               </div>
             ))}
           </div>
@@ -738,9 +738,9 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1" data-tiny-ok>
           {WEEKDAY_SHORT_TE.map((w) => (
-            <div key={w} className="text-center text-[10px] text-[#EDE8E0]/35 py-1">
+            <div key={w} className="text-center text-[10px] text-[#EDE8E0]/55 py-1">
               {w}
             </div>
           ))}
@@ -778,7 +778,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
           })}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-[#EDE8E0]/35">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-[#EDE8E0]/55">
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#C9A96E]" /> పౌర్ణమి</span>
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#6E8FD0]" /> అమావాస్య</span>
           <span className="flex items-center gap-1"><span className="text-[#E3B05E]">◆</span> పండుగ</span>
@@ -851,7 +851,7 @@ export const HinduCalendarView: React.FC<HinduCalendarViewProps> = ({ chart }) =
                       <span className="font-mono-tabular text-[10px] text-[#9B8FD4]">{e.dateISO}</span>
                     </div>
                     <div className="text-[10.5px] text-[#EDE8E0]/45">{e.detailTe}</div>
-                    <div className="text-[10px] text-[#EDE8E0]/35">
+                    <div className="text-[10px] text-[#EDE8E0]/55">
                       {e.visible ? 'భారతదేశంలో కనిపిస్తుంది' : 'భారతదేశంలో కనిపించదు'} · {e.timeLocal}
                     </div>
                   </div>

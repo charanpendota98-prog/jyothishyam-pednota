@@ -265,7 +265,7 @@ export function buildGranthaProvenance(chart: CompleteChartResult): GranthaProve
   const savMin = sav.indexOf(Math.min(...sav));
   rows.push({
     id: 'sav',
-    subjectTe: 'సర్వాష్టకవర్గం (SAV)',
+    subjectTe: 'సర్వాష్టకవర్గం (సర్వ అష్టకవర్గ బిందువులు)',
     valueTe: `మొత్తం ${chart.ashtakavarga.totalBindus} బిందువులు · అధికం ${savMax + 1}వ రాశి (${sav[savMax]}) · అల్పం ${savMin + 1}వ రాశి (${sav[savMin]})`,
     derivationTe:
       `ఏడు గ్రహాల భిన్నాష్టకవర్గ పట్టికలను రాశుల వారీగా కలిపి: ${sav.join(' + ')} = ` +
@@ -278,12 +278,22 @@ export function buildGranthaProvenance(chart: CompleteChartResult): GranthaProve
   // ── 6. కాల చక్రం ────────────────────────────────────────────────────────
   const curMaha = vim.mahadashas.find((m) => nowMs >= m.startMs && nowMs < m.endMs);
   const curBhukti = curMaha?.children.find((b) => nowMs >= b.startMs && nowMs < b.endMs);
+  // 120 సంవత్సరాల చక్రం ముగిసిన జాతకాలు (ఉదా. 1902 జననం) — “undefined → undefined”
+  // ముద్రించకూడదు; చక్రం ముగిసిన విషయాన్ని నిజాయితీగా చెప్పాలి.
+  const lastMaha = vim.mahadashas[vim.mahadashas.length - 1];
+  const curMahaTextTe = curMaha
+    ? `${curMaha.lordTe} మహాదశ (${curMaha.startLocal.slice(0, 10)} → ${curMaha.endLocal.slice(0, 10)})${
+        curBhukti
+          ? ` · ${curBhukti.lordTe} భుక్తి (${curBhukti.startLocal.slice(0, 10)} → ${curBhukti.endLocal.slice(0, 10)})`
+          : ''
+      }`
+    : `— (వింశోత్తరి 120 సంవత్సరాల చక్రం ${
+        lastMaha ? lastMaha.endLocal.slice(0, 10) : '—'
+      } తో ముగిసింది; ఇప్పుడు 121వ సంవత్సరం నడుస్తోంది)`;
   rows.push({
     id: 'vimshottari',
     subjectTe: 'వింశోత్తరి — నడుస్తున్న మహాదశ / భుక్తి',
-    valueTe: `${curMaha?.lordTe ?? '—'} మహాదశ (${curMaha?.startLocal.slice(0, 10)} → ${curMaha?.endLocal.slice(0, 10)})${
-      curBhukti ? ` · ${curBhukti.lordTe} భుక్తి (${curBhukti.startLocal.slice(0, 10)} → ${curBhukti.endLocal.slice(0, 10)})` : ''
-    }`,
+    valueTe: curMahaTextTe,
     derivationTe:
       `జన్మ నక్షత్రం ${vim.janmaNakshatraTe}-${vim.janmaNakshatraPada}; నక్షత్రాధిపతి దశ ${vim.balance.lordTe}, ` +
       `జననానికి మిగిలిన భాగం ${vim.balance.textTe}. ఒక్కో దశా సంవత్సరం = 365.25 రోజులు; ` +

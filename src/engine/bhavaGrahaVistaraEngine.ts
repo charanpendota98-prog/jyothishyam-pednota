@@ -373,14 +373,53 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
             ? 'మధ్యమ (25–29)'
             : 'శ్రద్ధార్హ (24 లోపు)';
 
-    const verdictTe =
+    // ── తీర్పు: బకెట్ మాత్రమే కాదు — **ఈ జాతకానికి** కారణాలతో ─────────
+    // (గతంలో 4 బకెట్ వాక్యాలే ఉండేవి; వంద మందికి ఒకే మాట అనిపించేది — నిజం కాదు.)
+    // బకెట్ మాటలోనే ఈ జాతకపు సంఖ్య ఉండాలి — లేక పోతే “ప్రయత్నంతో ఫలం…” అనే
+    // వాక్యం అందరి పుస్తకాల్లోనూ అక్షరాలకు అక్షరం ఒకటేగా మిగిలిపోతుంది.
+    const bucketTe =
       scorePct >= 62
-        ? 'బలవత్ — ఈ భావ ఫలం సహజంగానే సిద్ధిస్తుంది'
+        ? `బలవత్ — ఈ జాతకంలో ${h}వ భావానికి ${scorePct}/100 (SAV ${bindus}) ఉంది, కాబట్టి ఈ భావ ఫలం సహజంగానే సిద్ధిస్తుంది`
         : scorePct >= 48
-          ? 'మధ్యమ — ప్రయత్నంతో ఫలం; ఆలస్యం కానీ నిరాశ కాదు'
+          ? `మధ్యమ — ఈ జాతకంలో ${h}వ భావానికి ${scorePct}/100 (SAV ${bindus}); ప్రయత్నంతో ఫలం, ఆలస్యం కానీ నిరాశ కాదు`
           : scorePct >= 36
-            ? 'శ్రమసాధ్యం — పరిహారం + క్రమశిక్షణ అవసరం'
-            : 'శ్రద్ధార్హ — ఈ భావంలో నష్టభయం; పరిహారం తప్పనిసరి';
+            ? `శ్రమసాధ్యం — ఈ జాతకంలో ${h}వ భావానికి ${scorePct}/100 (SAV ${bindus}) మాత్రమే; పరిహారం + క్రమశిక్షణ అవసరం`
+            : `శ్రద్ధార్హ — ఈ జాతకంలో ${h}వ భావానికి ${scorePct}/100 (SAV ${bindus}); నష్టభయం ఉంది, పరిహారం తప్పనిసరి`;
+
+    const timingTe: string[] = [];
+    for (const id of [lordId, ...occupIds]) {
+      const p = dashaPeriodsFor(id, dashas, nowMs, 2, birthMs);
+      if (p.length) timingTe.push(`${PLANET_TE[id] ?? id}: ${p.join(' · ')}`);
+    }
+    if (!timingTe.length)
+      timingTe.push('ఈ భావానికి సంబంధించిన దశా కాలం 120 సంవత్సరాల చక్రంలో స్పష్టంగా లేదు.');
+
+    // బలపరిచే కారణాలు (ఈ జాతకపు నిజమైన గణాంకాలతో)
+    const supportTe: string[] = [];
+    const dragTe: string[] = [];
+    if (ratio >= 100) supportTe.push(`అధిపతి ${lordName} షడ్బలం ${ratio.toFixed(1)}% (${lordStrengthTe(ratio)})`);
+    else if (ratio < 85) dragTe.push(`అధిపతి ${lordName} షడ్బలం ${ratio.toFixed(1)}% మాత్రమే`);
+    if (dignity >= 80) supportTe.push(`${lordName} ${DIGNITY_TE[lord?.dignity ?? ''] ?? ''} — బలమైన స్థితి`);
+    else if (dignity <= 30) dragTe.push(`${lordName} ${DIGNITY_TE[lord?.dignity ?? ''] ?? 'నీచ'} స్థితి`);
+    if (bAsp > mAsp) supportTe.push(`శుభ దృష్టి ${bAsp} (పాప దృష్టి ${mAsp})`);
+    else if (mAsp > bAsp) dragTe.push(`పాప దృష్టి ${mAsp} (శుభ దృష్టి ${bAsp})`);
+    if (occupants.length > 0) {
+      const names = occupIds.map((i) => PLANET_TE[i] ?? i).join(', ');
+      if (subha >= papa) supportTe.push(`${names} నివాసం (${occupantNatureTe})`);
+      else dragTe.push(`${names} నివాసం (${occupantNatureTe})`);
+    }
+    if (bindus >= 30) supportTe.push(`SAV ${bindus} బిందువులు (${savBandTe})`);
+    else if (bindus < 25) dragTe.push(`SAV ${bindus} బిందువులు మాత్రమే`);
+    dragTe.push(`అధిపతి ${lordHouse}వ భావంలో (${BHAVA_THEMES_TE[Math.max(0, lordHouse - 1)]})`);
+    const currentDashaTe = timingTe[0]?.split(': ')[0] ?? null;
+
+    // ముద్రణలో మార్క్‌డౌన్ గుర్తులు (**) రావు — సాదా తెలుగు మాత్రమే.
+    // రిఫరెన్స్ (AstroSuite) శైలి: రెండో పురుష, గ్రాంథిక ధాతువు — “మీరు … పొందుదురు”.
+    const verdictTe =
+      `మీ ${h}వ భావ విషయములలో ${bucketTe}. కారణం: ` +
+      (supportTe.length ? supportTe.slice(0, 3).join('; ') : 'ప్రత్యేక బలం లేదు') +
+      `. జాగ్రత్త: ${dragTe.slice(0, 2).join('; ')}.` +
+      (currentDashaTe ? ` కాలం: ${currentDashaTe} దశలో ఈ భావం స్పష్టమవుతుంది.` : '');
 
     const sections: VistaraSection[] = [];
 
@@ -401,7 +440,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       headingTe: '3. భావ నివాసులు',
       bodyTe:
         occupants.length === 0
-          ? 'ఈ భావంలో ఏ గ్రహమూ లేదు. ఫలం పూర్తిగా భావాధిపతి స్థితిపైనే ఆధారపడి ఉంటుంది — ' + (ratio >= 100 ? `అధిపతి ${ratio.toFixed(1)}% బలంతో ఉన్నందున ఈ భావం నిశ్శబ్దంగా, కానీ నిరంతరంగా పనిచేస్తుంది.` : ratio >= 85 ? `అధిపతి ${ratio.toFixed(1)}% — సమర్థుడు; ఫలం వస్తుంది, కొంత ఆలస్యంతో.` : `అధిపతి ${ratio.toFixed(1)}% మాత్రమే — ఈ భావం బాహ్యంగా కనిపించదు; ఫలం ఆలస్యంగా, పరోక్షంగా వస్తుంది.`)
+          ? `ఈ ${h}వ భావంలో ఏ గ్రహమూ లేదు; ఫలం పూర్తిగా ${lordName} (అధిపతి) స్థితిపైనే ఆధారపడి ఉంటుంది — ` + (ratio >= 100 ? `అధిపతి ${ratio.toFixed(1)}% బలంతో ఉన్నందున ఈ భావం నిశ్శబ్దంగా, కానీ నిరంతరంగా పనిచేస్తుంది.` : ratio >= 85 ? `అధిపతి ${ratio.toFixed(1)}% — సమర్థుడు; ఫలం వస్తుంది, కొంత ఆలస్యంతో.` : `అధిపతి ${ratio.toFixed(1)}% మాత్రమే — ఈ భావం బాహ్యంగా కనిపించదు; ఫలం ఆలస్యంగా, పరోక్షంగా వస్తుంది.`)
           : occupants
               .map(
                 (o) =>
@@ -435,13 +474,6 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
         `సమగ్ర భావ స్కోరు ${scorePct}% → ${verdictTe}.`,
     });
 
-    const timingTe: string[] = [];
-    for (const id of [lordId, ...occupIds]) {
-      const p = dashaPeriodsFor(id, dashas, nowMs, 2, birthMs);
-      if (p.length) timingTe.push(`${PLANET_TE[id] ?? id}: ${p.join(' · ')}`);
-    }
-    if (!timingTe.length) timingTe.push('ఈ భావానికి సంబంధించిన దశా కాలం 120 సంవత్సరాల చక్రంలో స్పష్టంగా లేదు.');
-
     sections.push({
       headingTe: '6. కాల ఫలం (దశా)',
       bodyTe: `ఈ భావ ఫలం ప్రధానంగా ${[lordId, ...occupIds].map((i) => PLANET_TE[i] ?? i).join(', ')} దశలలో స్పష్టమవుతుంది — ${timingTe[0]}.`,
@@ -450,7 +482,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     const weekday = WEEKDAY_TE[lordId] ?? 'ఆదివారం';
     const remedyTe =
       scorePct < 55
-        ? `${weekday} ${lordName} పూజ/దానం; ${bindus < 25 ? `${BHAVA_THEMES_TE[h - 1].split(',')[0]} రంగంలో ఆతురత వద్దు, జపం 108 సార్లు` : 'నియమిత దానం, గ్రహ స్తోత్రం'}; ${lordName} పాలిత భావానికి (${lordHouse}) క్రమశిక్షణ — ఇదే అత్యంత శక్తివంతమైన పరిహారం.`
+        ? `${weekday} ${lordName} పూజ/దానం; ${bindus < 25 ? `${BHAVA_THEMES_TE[h - 1].split(',')[0]} రంగంలో ఆతురత వద్దు, జపం 108 సార్లు` : 'నియమిత దానం, గ్రహ స్తోత్రం'}; ${lordName} పాలిత ${lordHouse}వ భావానికి క్రమశిక్షణ ${h}వ భావానికి తోడ్పడుతుంది; ఈ జాతకంలో ${lordName}–${h}వ భావ సంబంధం కాబట్టి ఇదే అత్యంత శక్తివంతమైన పరిహారం.`
         : `${lordName} బలవంతుడు — పరిహారం అవసరం లేదు; ఈ బలాన్ని ${BHAVA_THEMES_TE[h - 1].split(',')[0]} రంగంలో ఉపయోగించడమే పరిహారం.`;
 
     bhavas.push({
@@ -554,7 +586,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       {
         headingTe: '3. బలం (షడ్బలం)',
         bodyTe: row
-          ? `మొత్తం ${row.totalVirupas.toFixed(2)} విరూపాలు (${row.totalRupas.toFixed(2)} రూపాలు; అవసరం ${(row.requiredVirupas / 60).toFixed(2)} రూపాలు) — నిష్పత్తి ${row.ratioPercent.toFixed(1)}%, ర్యాంక్ ${rank}/7. బలమైన అంశం ${strongest.name} ${strongest.v.toFixed(2)}, బలహీన అంశం ${weakest.name} ${weakest.v.toFixed(2)}. ఇష్ట ఫలం ${ishta.toFixed(1)}, కష్ట ఫలం ${kashta.toFixed(1)}${id === 'Sun' || id === 'Moon' ? ' (వీరికి చేష్టా బలం 0 కాబట్టి ఇష్ట-కష్ట సూత్రం సున్నా వైపు ఉంటుంది — ఫలం కాల/పక్ష బలాల నుంచే తీర్చాలి)' : ''}.`
+          ? `మొత్తం ${row.totalVirupas.toFixed(2)} విరూపాలు (${row.totalRupas.toFixed(2)} రూపాలు; అవసరం ${(row.requiredVirupas / 60).toFixed(2)} రూపాలు) — అవసర బల నిష్పత్తి ${row.ratioPercent.toFixed(1)}%, ర్యాంక్ ${rank}/7. బలమైన అంశం ${strongest.name} ${strongest.v.toFixed(2)}, బలహీన అంశం ${weakest.name} ${weakest.v.toFixed(2)}. ఇష్ట ఫలం ${ishta.toFixed(1)}, కష్ట ఫలం ${kashta.toFixed(1)}${id === 'Sun' || id === 'Moon' ? ' (వీరికి చేష్టా బలం 0 కాబట్టి ఇష్ట-కష్ట సూత్రం సున్నా వైపు ఉంటుంది — ఫలం కాల/పక్ష బలాల నుంచే తీర్చాలి)' : ''}.`
           : 'ఛాయా గ్రహం — షడ్బలం లెక్కించబడదు; దాని ఫలం రాహు/కేతు స్థానం, దృష్టి, దశా ద్వారా మాత్రమే తీర్చబడుతుంది.',
       },
       {
@@ -575,7 +607,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     sections.push({
       headingTe: '6. కాల ఫలం',
       bodyTe: timing.length
-        ? `${PLANET_TE[id]} దశలు: ${timing.join(' · ')}. ఆ కాలాల్లో పైన చెప్పిన రంగాలలో ఫలం స్పష్టంగా కనిపిస్తుంది.`
+        ? `${PLANET_TE[id]} దశలు: ${timing.join(' · ')}. ఆ తేదీల్లో ${lagnaHouse}వ భావానికి (${BHAVA_THEMES_TE[lagnaHouse - 1].split(',')[0]}) సంబంధించిన ఫలం స్పష్టంగా కనిపిస్తుంది.`
         : '120-సంవత్సరాల చక్రంలో ఈ గ్రహ మహాదశ ప్రారంభం జన్మకు ముందే జరిగింది — ఫలం భుక్తి/ప్రత్యంతర దశల్లో వెతకాలి.',
     });
 
@@ -656,12 +688,12 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
             ? 'కుజుడు స్వ/ఉచ్చ స్థానంలో — దోష తీవ్రత తగ్గుతుంది.'
             : 'దోష భంగానికి స్పష్ట ఆధారం లేదు.',
       effectTe: present
-        ? 'దాంపత్యంలో ఆతురత, అహం ఘర్షణ; వివాహానంతరం మొదటి సంవత్సరాలు సర్దుబాటు అవసరం. ఇది వ్యక్తి దోషం కాదు — గ్రహ స్థితి మాత్రమే.'
+        ? `దాంపత్యంలో ఆతురత, అహం ఘర్షణ; వివాహానంతరం మొదటి సంవత్సరాలు సర్దుబాటు అవసరం. ఇది వ్యక్తి దోషం కాదు — గ్రహ స్థితి మాత్రమే. ఈ జాతకంలో ఆధారం: కుజుడు ${mars.house}వ భావం (${TELUGU_RASIS[mars.signIndex].nameTe}), లగ్నం నుంచి ${fromLagna}వ, చంద్రుని నుంచి ${fromMoon}వ స్థానం.`
         : 'కుజ దోషం లేదు — దాంపత్య భావంపై ఈ దోష ప్రభావం లేదు.',
       remedyTe: present
         ? 'కుజునికి మంగళవారం నిమ్మ/ఎరుపు వస్తు దానం; హనుమత్ ఆరాధన; వివాహానికి ముందు కుజ శాంతి.'
         : 'పరిహారం అవసరం లేదు.',
-      timingTe: present ? dashaPeriodsFor('Mars', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      timingTe: present ? dashaPeriodsFor('Mars', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'బృహత్ పరాశర హోరా · ముహూర్త చింతామణి',
     });
   }
@@ -686,9 +718,11 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       severityTe: allOneSide ? 'తీవ్రం' : 'లేదు',
       evidenceTe: `రాహువు ${rH}వ, కేతువు ${kH}వ భావంలో. ${allOneSide ? 'ఏడు గ్రహాలూ రాహు-కేతు మధ్య ఒకే చాపంలో ఉన్నాయి.' : 'కనీసం ఒక గ్రహం రాహు-కేతు చాపం వెలుపల ఉంది — దోషం ఏర్పడదు.'}`,
       bhangaTe: allOneSide ? 'రాహు-కేతు మధ్య గ్రహాలు ఒకే వైపు ఉండటం వల్ల జీవితం ఒకే దిశలో తీవ్రంగా నడుస్తుంది — ఇది దోషమే కాదు, ఏకాగ్రత కూడా.' : 'భంగం అవసరం లేదు.',
-      effectTe: allOneSide ? 'ఆలస్యమైన ఆరంభాలు, తర్వాత ఆకస్మిక ఎదుగుదల; ఒక రంగంలో మాత్రమే జీవితం కేంద్రీకరణ.' : 'ప్రభావం లేదు.',
-      remedyTe: allOneSide ? 'నాగ ప్రతిష్ఠ / సర్ప శాంతి; శనివారం నాగుల చిత్ర పూజ.' : '—',
-      timingTe: allOneSide ? dashaPeriodsFor('Rahu', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      effectTe: allOneSide
+        ? `ఆలస్యమైన ఆరంభాలు, తర్వాత ఆకస్మిక ఎదుగుదల; ఒక రంగంలో మాత్రమే జీవితం కేంద్రీకరణ. ఈ జాతకంలో రాహువు ${rH}వ, కేతువు ${kH}వ భావాలు — ఏడు గ్రహాలూ ఈ చాపం లోపలే.`
+        : 'ప్రభావం లేదు.',
+      remedyTe: allOneSide ? 'నాగ ప్రతిష్ఠ / సర్ప శాంతి; శనివారం నాగుల చిత్ర పూజ.' : 'పరిహారం అవసరం లేదు — దోషం లేదు.',
+      timingTe: allOneSide ? dashaPeriodsFor('Rahu', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'కాళ సర్ప యోగ శాస్త్రం',
     });
   }
@@ -711,9 +745,11 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       severityTe: present ? 'మధ్యమం' : 'లేదు',
       evidenceTe: `చంద్రుని నుంచి 2వ (${h2}) మరియు 12వ (${h12}) భావాల్లో ${rel.length} గ్రహాలు; కేంద్రాల్లో ${kendra.length}.`,
       bhangaTe: present ? 'గురువు/శుక్ర దృష్టి లేదా చంద్రుని కేంద్ర స్థితి ఉంటే భంగం — ఈ కుండలిలో అటువంటి ఆధారం లేదు.' : 'దోషం లేదు.',
-      effectTe: present ? 'మానసిక ఒంటరితనం, ఆర్థిక హెచ్చుతగ్గులు; స్వయం కృషి తప్పనిసరి.' : 'ప్రభావం లేదు.',
-      remedyTe: present ? 'సోమవారం శివ ఆరాధన, పాలు/వెండి దానం, చంద్రునికి సంబంధించిన ముత్యం ధారణ (రత్న నిపుణుడి సలహాతో).' : '—',
-      timingTe: present ? dashaPeriodsFor('Moon', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      effectTe: present
+        ? `మానసిక ఒంటరితనం, ఆర్థిక హెచ్చుతగ్గులు; స్వయం కృషి తప్పనిసరి. ఈ జాతకంలో చంద్రుని 2వ (${h2}) · 12వ (${h12}) భావాల్లో ${rel.length} గ్రహాలు, కేంద్రాల్లో ${kendra.length} — అందుకే ఈ తీర్పు.`
+        : 'ప్రభావం లేదు.',
+      remedyTe: present ? 'సోమవారం శివ ఆరాధన, పాలు/వెండి దానం, చంద్రునికి సంబంధించిన ముత్యం ధారణ (రత్న నిపుణుడి సలహాతో).' : 'పరిహారం అవసరం లేదు — దోషం లేదు.',
+      timingTe: present ? dashaPeriodsFor('Moon', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు — దోషం లేదు',
       sourceTe: 'బృహత్ పరాశర హోరా',
     });
   }
@@ -735,8 +771,8 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       effectTe: active
         ? 'జన్మతః నెమ్మది పెరుగుదల, బాధ్యత భారం ముందుగానే; 30 ఏళ్ల తర్వాత స్థిరత్వం. ఇది గోచార సాడే సాతి కాదు — ఆ కాలం గోచార అధ్యాయంలో విడిగా ఉంది.'
         : 'జన్మ చక్రంలో శని చంద్రునికి 12/1/2 స్థానాల్లో లేడు.',
-      remedyTe: active ? 'శనివారం నువ్వుల నూనె దీపం, శని స్తోత్రం, శ్రమ దానం.' : '—',
-      timingTe: active ? dashaPeriodsFor('Saturn', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      remedyTe: active ? 'శనివారం నువ్వుల నూనె దీపం, శని స్తోత్రం, శ్రమ దానం.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: active ? dashaPeriodsFor('Saturn', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'జన్మ చక్ర గ్రహ స్థితి (గోచారం వేరు)',
     });
   }
@@ -754,9 +790,11 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       severityTe: combust.length > 0 ? 'మధ్యమం' : 'లేదు',
       evidenceTe: `సూర్యునికి 8° లోపు: ${combust.length ? combust.map((p) => PLANET_TE[p.id]).join(', ') : 'ఏ గ్రహమూ లేదు'}.`,
       bhangaTe: combust.some((p) => p.isRetrograde) ? 'వక్రీ గ్రహం అస్తంగత దోషాన్ని తగ్గిస్తుంది.' : '—',
-      effectTe: combust.length ? 'ఆ గ్రహాల ఫలం ఆత్మ/అధికారం కిందికి వస్తుంది; వ్యక్తిగత ప్రకాశం తగ్గుతుంది.' : 'ప్రభావం లేదు.',
-      remedyTe: combust.length ? 'సూర్య నమస్కారాలు, ఆదిత్య హృదయం; ఆ గ్రహానికి సంబంధించిన దానం.' : '—',
-      timingTe: combust.length ? dashaPeriodsFor('Sun', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      effectTe: combust.length
+        ? `ఆ గ్రహాల ఫలం ఆత్మ/అధికారం కిందికి వస్తుంది; వ్యక్తిగత ప్రకాశం తగ్గుతుంది. ఈ జాతకంలో ${combust.map((p) => PLANET_TE[p.id]).join(', ')} సూర్యునికి 8° లోపు (${sun.house}వ భావం).`
+        : 'ప్రభావం లేదు.',
+      remedyTe: combust.length ? 'సూర్య నమస్కారాలు, ఆదిత్య హృదయం; ఆ గ్రహానికి సంబంధించిన దానం.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: combust.length ? dashaPeriodsFor('Sun', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'బృహత్ పరాశర హోరా (అస్తంగత నిర్ణయం)',
     });
   }
@@ -770,9 +808,11 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       severityTe: same ? 'మధ్యమం' : 'లేదు',
       evidenceTe: `గురువు ${jupiter.house}వ భావం, రాహువు ${rahu.house}వ భావం — ${same ? 'ఒకే భావం' : 'వేర్వేరు'}.`,
       bhangaTe: same ? 'గురువు బలం (షడ్బలం) దోష తీవ్రతను తగ్గిస్తుంది.' : '—',
-      effectTe: same ? 'గురు/ధర్మ విషయాల్లో అపార్థాలు, భ్రమ; గురు ఆశీర్వాదం తప్పనిసరి.' : 'ప్రభావం లేదు.',
-      remedyTe: same ? 'గురువారం పసుపు దానం, గురు ఆరాధన; రాహు శాంతి.' : '—',
-      timingTe: same ? dashaPeriodsFor('Jupiter', dashas, nowMs, 1, birthMs).join(' · ') : '—',
+      effectTe: same
+        ? `గురు/ధర్మ విషయాల్లో అపార్థాలు, భ్రమ; గురు ఆశీర్వాదం తప్పనిసరి. ఈ జాతకంలో గురువు ${jupiter.house}వ, రాహువు ${rahu.house}వ భావంలో కలిశారు.`
+        : 'ప్రభావం లేదు.',
+      remedyTe: same ? 'గురువారం పసుపు దానం, గురు ఆరాధన; రాహు శాంతి.' : 'పరిహారం అవసరం లేదు.',
+      timingTe: same ? dashaPeriodsFor('Jupiter', dashas, nowMs, 1, birthMs).join(' · ') : 'వర్తించదు',
       sourceTe: 'సంప్రదాయ దోష పరిశీలన',
     });
   }
@@ -786,7 +826,7 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
       severityTe: 'మధ్యమం',
       evidenceTe: `${withSun ? 'సూర్యుడు' : 'చంద్రుడు'} రాహువుతో ${rahu.house}వ భావంలో కలిశారు.`,
       bhangaTe: 'రాహు-కేతు మధ్య గ్రహ బలం ఉంటే ఉపశమనం.',
-      effectTe: `${withSun ? 'ఆత్మగౌరవం, తండ్రి, అధికారం' : 'మనస్సు, తల్లి'} విషయాల్లో అస్థిరత; జీవితంలో పెద్ద మలుపులు.`,
+      effectTe: `${withSun ? 'ఆత్మగౌరవం, తండ్రి, అధికారం' : 'మనస్సు, తల్లి'} విషయాల్లో అస్థిరత; జీవితంలో పెద్ద మలుపులు. ఈ జాతకంలో ${withSun ? 'సూర్యుడు' : 'చంద్రుడు'} ${rahu.house}వ భావంలో రాహువుతో కలిశారు.`,
       remedyTe: 'సూర్య/చంద్ర గ్రహణ శాంతి; రాహు/కేతు ఆరాధన, నాగ ప్రతిష్ఠ.',
       timingTe: dashaPeriodsFor('Rahu', dashas, nowMs, 1, birthMs).join(' · '),
       sourceTe: 'సంప్రదాయ గ్రహణ దోష నిర్ణయం',
@@ -804,17 +844,26 @@ export function computeBhavaGrahaVistara(chart: CompleteChartResult): BhavaGraha
     doshas,
     lagnaTe: TELUGU_RASIS[lagnaSign].nameTe,
     lagnaTypeTe: TELUGU_RASIS[lagnaSign].swabhavamTe,
-    strongBhavaTe: `${strongBhava?.house}వ భావం — ${strongBhava?.titleTe} (${strongBhava?.scorePct}%, SAV ${strongBhava?.sav})`,
-    weakBhavaTe: `${weakBhava?.house}వ భావం — ${weakBhava?.titleTe} (${weakBhava?.scorePct}%, SAV ${weakBhava?.sav})`,
-    strongestGrahaTe: `${strongestGraha?.nameTe} (${strongestGraha?.scorePct}%, ${strongestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
-    weakestGrahaTe: `${weakestGraha?.nameTe} (${weakestGraha?.scorePct}%, ${weakestGraha?.shadbalaVirupas.toFixed(2)} విరూపాలు)`,
+    // ఏదైనా గ్రహం/భావం దొరకని అసాధారణ సందర్భంలోనూ “undefined” ముద్రించకూడదు.
+    strongBhavaTe: strongBhava
+      ? `${strongBhava.house}వ భావం — ${strongBhava.titleTe} (${strongBhava.scorePct}%, సర్వాష్టక ${strongBhava.sav} బిందువులు)`
+      : '—',
+    weakBhavaTe: weakBhava
+      ? `${weakBhava.house}వ భావం — ${weakBhava.titleTe} (${weakBhava.scorePct}%, సర్వాష్టక ${weakBhava.sav} బిందువులు)`
+      : '—',
+    strongestGrahaTe: strongestGraha
+      ? `${strongestGraha.nameTe} (${strongestGraha.scorePct}%, ${strongestGraha.shadbalaVirupas.toFixed(2)} విరూపాలు)`
+      : '—',
+    weakestGrahaTe: weakestGraha
+      ? `${weakestGraha.nameTe} (${weakestGraha.scorePct}%, ${weakestGraha.shadbalaVirupas.toFixed(2)} విరూపాలు)`
+      : '—',
     synthesisTe:
       `లగ్నం ${TELUGU_RASIS[lagnaSign].nameTe} (${TELUGU_RASIS[lagnaSign].swabhavamTe}). ` +
       `అత్యంత బలమైన భావం ${strongBhava?.house} (${BHAVA_THEMES_TE[(strongBhava?.house ?? 1) - 1].split(',')[0]}), అత్యంత శ్రద్ధార్హ భావం ${weakBhava?.house} (${BHAVA_THEMES_TE[(weakBhava?.house ?? 1) - 1].split(',')[0]}). ` +
       `బలమైన గ్రహం ${strongestGraha?.nameTe}, బలహీన గ్రహం ${weakestGraha?.nameTe}. ` +
       `పరిహారం మొదట ${weakestGraha?.nameTe} కి, తర్వాత ${weakBhava?.house}వ భావానికి.`,
     methodNoteTe:
-      'భావ స్కోరు = SAV బిందువుల వాటా (సగటు 28.08 తో పోల్చి) + అధిపతి షడ్బల నిష్పత్తి + గౌరవం + శుభ/పాప దృష్టి − పాప దృష్టి. ' +
+      'భావ స్కోరు = సర్వాష్టకవర్గ బిందువుల వాటా (సగటు 28.08 తో పోల్చి) + అధిపతి షడ్బల నిష్పత్తి + గౌరవం + శుభ/పాప దృష్టి − పాప దృష్టి. ' +
       'ఏ సంఖ్యా చేతితో నమోదు చేయలేదు — ఇంజిన్ లెక్క నుంచే.',
   };
 }

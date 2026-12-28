@@ -1540,7 +1540,7 @@ check(
       const flat = BOOK_HTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
       let cursor = 0;
       for (const pg of GRANTHA_PAGES) {
-        if (pg.num === 2) continue; // విషయ సూచిక పుట — శీర్షిక స్థానంలో జాబితా ఉంటుంది
+        if (pg.titleTe.includes('విషయ సూచిక')) continue; // సూచిక పుట — శీర్షిక స్థానంలో జాబితా ఉంటుంది
         const probe = pg.titleTe.slice(0, 12);
         const at = flat.indexOf(probe, cursor);
         if (at < 0) return false;
@@ -1609,7 +1609,7 @@ check(
       'అయనాంశం',
       'లగ్నం (అసెండెంట్)',
       'షడ్బలం — అగ్రగ్రహం',
-      'సర్వాష్టకవర్గం (SAV)',
+      'సర్వాష్టకవర్గం',
       'వింశోత్తరి — నడుస్తున్న మహాదశ / భుక్తి',
       'జైమిని చర దశ — నడుస్తున్న రాశి',
       'తాజిక వర్షఫలం — వర్షేశుడు · ముంథ',
@@ -1833,14 +1833,15 @@ check(
   );
 }
 
-// ---- PDF ఎగుమతి: ముద్రణ నాణ్యత (300 DPI), పూర్తి పుటలు, సరైన బుక్‌మార్క్‌లు ----
+// ---- PDF ఎగుమతి: ముద్రణ నాణ్యత (రిఫరెన్స్ PDF తో సమానం ≈ 200 DPI), పూర్తి పుటలు, సరైన బుక్‌మార్క్‌లు ----
 {
   const expSrc = readFileSync('src/utils/pdfBookExporter.ts', 'utf8');
   const modalSrc = readFileSync('src/components/PrintSettingsModal.tsx', 'utf8');
 
   check(
-    'PDF ముద్రణ రిజల్యూషన్ ≥ 300 DPI (A4 లో 198mm వెడల్పుకు 2400+ px)',
-    renderDpi(PRINT_RENDER_SCALE) >= 300,
+    // reference PDF: A4 పుట 1654×2339 px ⇒ ≈ 200 DPI. అంతే సరిపోతుంది; ఎక్కువ DPI = ఫైల్ పరిమాణం మాత్రమే పెరుగుతుంది.
+    'PDF ముద్రణ రిజల్యూషన్ ≥ 195 DPI (రిఫరెన్స్ PDF తో సమానం ≈ 200 DPI)',
+    renderDpi(PRINT_RENDER_SCALE) >= 195,
     `${renderDpi(PRINT_RENDER_SCALE)} DPI · scale ${PRINT_RENDER_SCALE}`
   );
   check(
@@ -1859,7 +1860,7 @@ check(
     'quality 0.96 · SLOW'
   );
   check(
-    'PDF ఎగుమతి — తెరపైనే A4 ముద్రణ కొలతలు (194mm + pt ఫాంట్లు), లేకపోతే అచ్చులో పాఠ్యం 5.8pt కి పడిపోతుంది',
+    'PDF ఎగుమతి — తెరపైనే A4 ముద్రణ కొలతలు (194mm + pt ఫాంట్లు, 9–10pt శరీరం)',
     (() => {
       const css = readFileSync('src/index.css', 'utf8');
       const block = css.slice(css.indexOf('.pdf-a4-export .classical-grantha-page'));
@@ -1867,7 +1868,7 @@ check(
         expSrc.includes('A4_EXPORT_CLASS') &&
         expSrc.includes("pageEl.style.width = '194mm'") &&
         /width:\s*194mm/.test(block) &&
-        /font-size:\s*7\.9pt/.test(block)
+        /font-size:\s*(9|9\.[0-9]|10|10\.[0-9])pt/.test(block)
       );
     })(),
     'pdf-a4-export మోడ్'
@@ -2817,17 +2818,28 @@ console.log(`\n— ముద్రణా గ్రంథం (PDF ${JATHAKAM_PDF_
     `${g.startLord} తో మొదలు · గరిష్ఠ భేదం ${worstDays.toFixed(2)} రోజులు · గ్రహ తప్పులు ${lordErr}`
   );
 
+  // జన్మకు ముందే ముగిసిన భుక్తులు ఇప్పుడు చేర్చబడవు — కాబట్టి స్వతంత్ర గణన (గోల్డెన్)
+  // లోని 9 భుక్తుల్లో, జన్మ తర్వాత ముగిసినవాటిని మాత్రమే పేరుతో జత చేసి పోలుస్తాం.
   const first = (CHARAN_REF.dashas as unknown as { antardashas: { lord: string; startDate: string; endDate: string }[] }[])[0];
+  const goldenByLord = new Map(g.firstAntardashas.map((a) => [a.lord, a]));
+  const expected = g.firstAntardashas.filter((a) => a.end >= CHARAN_REF.input.date);
   let antarWorst = 0;
   let antarLordErr = 0;
-  for (let i = 0; i < g.firstAntardashas.length && i < first.antardashas.length; i++) {
-    if (first.antardashas[i].lord !== g.firstAntardashas[i].lord) antarLordErr += 1;
-    antarWorst = Math.max(antarWorst, days(first.antardashas[i].endDate, g.firstAntardashas[i].end));
+  for (const a of first.antardashas) {
+    const gold = goldenByLord.get(a.lord);
+    if (!gold) {
+      antarLordErr += 1;
+      continue;
+    }
+    antarWorst = Math.max(antarWorst, days(a.endDate, gold.end));
   }
+  const prunedOk =
+    first.antardashas.every((a) => a.endDate >= CHARAN_REF.input.date) &&
+    first.antardashas.length === expected.length;
   check(
-    'వింశోత్తరీ అంతర్దశ — మొదటి మహాదశలో తొమ్మిది అంతర్దశలు స్వతంత్ర గణనతో ≤ 1 రోజు',
-    antarLordErr === 0 && antarWorst <= 1,
-    `గరిష్ఠ భేదం ${antarWorst.toFixed(2)} రోజులు · గ్రహ తప్పులు ${antarLordErr}`
+    'వింశోత్తరీ అంతర్దశ — జన్మ తర్వాతి భుక్తులు మాత్రమే, స్వతంత్ర గణనతో ≤ 1 రోజు',
+    antarLordErr === 0 && antarWorst <= 1 && prunedOk,
+    `గరిష్ఠ భేదం ${antarWorst.toFixed(2)} రోజులు · గ్రహ తప్పులు ${antarLordErr} · భుక్తులు ${first.antardashas.length}/${expected.length}`
   );
 }
 

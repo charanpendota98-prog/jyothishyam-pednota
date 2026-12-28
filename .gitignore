@@ -22,3 +22,23 @@ data/
 
 # local and CI quality diagnostics
 .quality/
+
+# screenshot / debug scratch (never committed)
+shot-*.mjs
+shoot-*.mjs
+peek*
+diag*
+dbg*
+f-*.png
+fm-*.png
+*.png
+pdf-out/
+batch-*.pdf
+
+# రూట్‌లో ఒకసారి వాడే స్క్రీన్‌షాట్లు / తనిఖీ స్క్రిప్టులు (ట్రాక్ చేయము)
+/*.png
+/*.mjs
+/*.py
+
+# యూజర్ ఇచ్చిన రిఫరెన్స్ గ్రంథం (88 MB — రెపోలో పెట్టము)
+/jathakam-charan-pendota-final.pdf

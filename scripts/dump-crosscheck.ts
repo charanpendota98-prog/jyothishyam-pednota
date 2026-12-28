@@ -18,7 +18,7 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { name: 'Charan', date: '1998-05-14', time: '08:45', lat: 17.385, lng: 78.4867, tz: 5.5 },
+  { name: 'Reference chart', date: '1998-05-14', time: '08:45', lat: 17.385, lng: 78.4867, tz: 5.5 },
   { name: 'A', date: '1975-01-01', time: '00:05', lat: 13.0827, lng: 80.2707, tz: 5.5 },
   { name: 'B', date: '2003-07-19', time: '23:50', lat: 19.076, lng: 72.8777, tz: 5.5 },
   { name: 'C', date: '2026-10-22', time: '10:30', lat: 17.385, lng: 78.4867, tz: 5.5 },

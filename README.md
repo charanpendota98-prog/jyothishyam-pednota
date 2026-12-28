@@ -55,12 +55,12 @@ Downloads folder — nothing leaves the machine.
 
 ### Privacy — one person, one machine (ప్రైవేట్, ఒక్కరే వాడేది)
 
-Production mode binds to **127.0.0.1** only, so nobody else on your Wi‑Fi/office network can
-open it. Everything (charts, dashas, PDF rendering) runs in your browser; without
+Both `npm run app` and `npm run dev` bind to **127.0.0.1** only, so nobody else on your
+Wi‑Fi/office network can open it (and the dev server's known RCE advisory never applies). Everything (charts, dashas, PDF rendering) runs in your browser; without
 `GEMINI_API_KEY` nothing leaves the machine. To put a password in front of the whole app:
 
 ```bash
-JYOTHISHYA_AUTH='user:strong-password' npm run app
+JYOTHISHYA_AUTH='user:<your-strong-password>' npm run app
 ```
 
 `HOST=0.0.0.0` opts into network exposure (only do this behind a firewall/proxy). VM and
@@ -110,6 +110,26 @@ daily at 03:00 UTC.
 - **Family profiles** — session-scoped saved profiles (server-side, atomic writes, limits).
 - **Telugu-first UI** with English toggle everywhere.
 
+## Agents & skills (in-app, deterministic)
+
+The Agent Studio runs **9 agents · 21 skills · 11 workflows** on the existing
+calculation engines. No model computes positions or dates; every finding cites
+an evidence id, and a review skill checks the run before it is shown.
+
+| New in v1.3.0 | What it does |
+|---|---|
+| ముహూర్త నిపుణుడు (`muhurta`) | Panchanga/muhurta windows for a purpose and place; “no suitable window” is a valid answer |
+| సలహా నిపుణుడు (`guidance`) | Optional, source-backed remedies plus prashna, naming and vastu — never fills in missing inputs |
+| తెలుగు వివరణకర్త (`explainer`) | Plain Telugu/fact-only sentences (one evidence id per sentence) and a WhatsApp/PDF share summary |
+
+`ఆధార సమీక్షకుడు` also runs a **safety review**: certainty claims, death/disease
+predictions and purchase pressure are flagged in Telugu and English, with safer
+wording; a high-severity flag blocks the share text. Share text excludes birth
+details unless the reader ticks the option.
+
+Reports: `docs/AGENTS-SKILLS-AUDIT.md` (audit + expansion) and
+`docs/P1-DEPLOY.md` (container bind + rate limits).
+
 ## Architecture
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — directory map, data flow
@@ -131,7 +151,7 @@ profiles in production).
 
 ```bash
 docker build -t jyotishyam .
-docker run -p 3000:3000 -v jyotishyam-data:/var/lib/jyotishyam jyotishyam
+docker run -p 3000:3000 -v jyotishyam-data:/app/data jyotishyam
 ```
 
 ## Quality bar

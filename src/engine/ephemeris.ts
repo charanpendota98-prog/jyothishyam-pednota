@@ -1308,29 +1308,31 @@ export function calculateVimshottariDasha(
         const pratDurationMs = (antarDurationMs * pratInfo.years) / 120;
         const pratStartMs = pratCursorMs;
         const pratEndMs = pratStartMs + pratDurationMs;
-        const effectivePratStartMs =
-          pratEndMs > birthMs ? Math.max(birthMs, pratStartMs) : pratStartMs;
-        pratyantardashas.push({
-          lord: pratInfo.lord,
-          startDate: fmtLocalDate(effectivePratStartMs),
-          endDate: fmtLocalDate(pratEndMs),
-          isCurrent: afterBirth && refMs >= pratStartMs && refMs < pratEndMs,
-        });
+        // జన్మకు ముందే ముగిసిన ప్రత్యంతర్దశలు ఈ జాతకంలో లేవు — వాటిని చేర్చకూడదు
+        // (చేర్చితే "మహాదశ 1998 నుంచి" అని చూపుతూ లోపల 1995 తేదీలు కనిపిస్తాయి = తప్పు).
+        if (pratEndMs > birthMs) {
+          const effectivePratStartMs = Math.max(birthMs, pratStartMs);
+          pratyantardashas.push({
+            lord: pratInfo.lord,
+            startDate: fmtLocalDate(effectivePratStartMs),
+            endDate: fmtLocalDate(pratEndMs),
+            isCurrent: afterBirth && refMs >= pratStartMs && refMs < pratEndMs,
+          });
+        }
         pratCursorMs = pratEndMs;
       }
 
-      // Only clamp startDate to birthMs if the Antardasha ends AFTER birthMs (so startDate <= endDate always holds)
-      const effectiveAntarStartMs =
-        antarEndMs > birthMs ? Math.max(birthMs, antarStartMs) : antarStartMs;
-
-      antardashas.push({
-        lord: antarInfo.lord,
-        startDate: fmtLocalDate(effectiveAntarStartMs),
-        endDate: fmtLocalDate(antarEndMs),
-        durationMonths: Number((antarYears * 12).toFixed(1)),
-        isCurrent: afterBirth && refMs >= antarStartMs && refMs < antarEndMs,
-        pratyantardashas,
-      });
+      // జన్మకు ముందే ముగిసిన భుక్తులు చేర్చబడవు; జన్మలో నడుస్తున్నది జన్మ తేదీ నుంచి.
+      if (antarEndMs > birthMs) {
+        antardashas.push({
+          lord: antarInfo.lord,
+          startDate: fmtLocalDate(Math.max(birthMs, antarStartMs)),
+          endDate: fmtLocalDate(antarEndMs),
+          durationMonths: Number((antarYears * 12).toFixed(1)),
+          isCurrent: afterBirth && refMs >= antarStartMs && refMs < antarEndMs,
+          pratyantardashas,
+        });
+      }
 
       antarCursorMs = antarEndMs;
     }

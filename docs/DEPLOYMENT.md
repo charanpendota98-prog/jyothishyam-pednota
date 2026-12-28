@@ -13,14 +13,28 @@ Express API (`server.ts`) from one Node process.
 
 ```bash
 npm ci
-npm run lint          # tsc --noEmit
-npm run build         # vite build → dist/
-npm start             # NODE_ENV=production node server.ts
+npm run lint                     # tsc --noEmit
+npm run verify:production        # build + ప్రొడక్షన్ స్మోక్ (gzip, cache, CSP, SPA, /health)
+npm start                        # NODE_ENV=production node server.ts
+```
+
+`npm run verify:production` మొదట `dist/` ఉందా చూస్తుంది — లేకపోతే
+`npm run build` నడపమని చెబుతుంది. లాంచ్‌కు ముందు కనీసం ఇవి తప్పక పాస్ కావాలి:
+
+```bash
+npm run lint && npm run build && npm run verify:production
+npm run verify:book-hygiene      # 4 జాతకాల పుస్తకంలో ఉపరితల లోపాలు సున్నా
+npm run verify:grantha-consistency
 ```
 
 The server:
 
 - serves the built SPA from `dist/` with an SPA fallback;
+- gzip-compresses text responses above 1 kB (`compression`; ~1.5 MB బండిల్ →
+  ~410 kB వైర్‌పై), skipping woff2/jpeg/png and `text/event-stream`;
+- caches content-hashed `/assets/*` for one year (`immutable`) while
+  `index.html` and other files revalidate (`max-age=0, must-revalidate`) —
+  కాబట్టి కొత్త డిప్లాయ్ వెంటనే కనిపిస్తుంది;
 - exposes `GET /health` and `GET /api/health` (`{status:"ok"}`) for probes;
 - serves `GET /robots.txt` (with a `Sitemap:` line when `APP_URL` is set)
   and `GET /sitemap.xml`;
@@ -28,7 +42,8 @@ The server:
 - applies security headers on every response (`nosniff`, `X-Frame-Options:
   DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP; plus a strict
   CSP and HSTS when `NODE_ENV=production`);
-- binds `0.0.0.0:$PORT` (default 3000), shuts down gracefully on
+- binds `127.0.0.1:$PORT` by default (set `HOST=0.0.0.0` deliberately for
+  containers / LAN — the image sets it), shuts down gracefully on
   SIGINT/SIGTERM (10 s force-exit), and exits with a clear message when the
   port is busy.
 

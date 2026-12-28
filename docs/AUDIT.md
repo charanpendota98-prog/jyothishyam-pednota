@@ -222,7 +222,7 @@ python3 scripts/crosscheck-swisseph.py # exits 1 on any tolerance breach
 ### 9.1 Results (7 charts, 1998–2026, four cities)
 
 ```
-✓ Charan  asc Δ  8.5" · ayanāṃśa 23.83425° · nak Jyeshtha · tithi 18 · yoga 21 · SAVΣ 337
+✓ reference chart  asc Δ  8.5" · ayanāṃśa 23.83425° · nak Jyeshtha · tithi 18 · yoga 21 · SAVΣ 337
 ✓ A       asc Δ 16.9" · ayanāṃśa 23.50787° · nak Ashlesha · tithi 19 · yoga  1 · SAVΣ 337
 ✓ B       asc Δ 13.2" · ayanāṃśa 23.90663° · nak U.Bhadrapada · tithi 22 · yoga 6 · SAVΣ 337
 ✓ C       asc Δ  8.2" · ayanāṃśa 24.23156° · nak Shatabhisha · tithi 11 · yoga 11 · SAVΣ 337
@@ -314,7 +314,7 @@ the engine against two *printed* worked examples:
 | **Dṛk bala** | ad-hoc piecewise curve | Parāśara sphuṭa dṛṣṭi table with Saturn/Mars/Jupiter special aspects, ÷ 4 by benefic/malefic |
 | **Benefic/malefic set** | fixed list | Mercury flips with its company (BPHS ch. 3); a kṛṣṇa-pakṣa Moon is a malefic |
 
-Effect on a real chart (Charan, 1998-05-14 08:45): the Moon's total ṣaḍbala moved
+Effect on a real chart (reference chart, 1998-05-14 08:45): the Moon's total ṣaḍbala moved
 from 391.8 to 348.6 virūpas, Saturn's from 217.9 to 179.2 — i.e. the earlier
 numbers were not merely imprecise, they ranked planets in the wrong order.
 
@@ -378,7 +378,7 @@ Reference implementations used, all cloned and run locally:
 
 ## Appendix B — Ṣaḍbala, reconciled virūpa-by-virūpa with PyJHora (23 Oct 2026)
 
-A second chart (Charan, 1998-05-14 08:45, Hyderabad) was pushed through
+A second chart (reference chart, 1998-05-14 08:45, Hyderabad) was pushed through
 PyJHora's `strength.shad_bala` component by component. Sthana, dig and dṛk
 agree exactly; kāla and cheṣṭā do not. Rather than "close the gap", every
 virūpa of the gap was attributed to one of four causes — three of them

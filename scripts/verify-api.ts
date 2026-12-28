@@ -216,7 +216,7 @@ try {
   check(deleteByB.status === 404, 'other session cannot delete the profile');
   const deleteAnon = await fetch(`${base}/api/profiles/mine-alpha`, { method: 'DELETE' });
   check(deleteAnon.status === 403, 'anonymous delete is 403');
-  const deleteSeed = await fetch(`${base}/api/profiles/charan-telugu-jathakam`, {
+  const deleteSeed = await fetch(`${base}/api/profiles/demo-1`, {
     method: 'DELETE',
     headers: headersA,
   });

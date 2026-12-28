@@ -151,14 +151,16 @@ export function mahadashaPhala(input: MahadashaPhalaInput): MahadashaPhala {
   const houses = housesRuledBy(lagnaSign, lordId);
   const rulingSignificant = houses.filter((h) => [1, 2, 4, 5, 7, 9, 10, 11].includes(h));
 
+  // అవసర బలం శాతం: 100%కి మించడం సహజం (అవసరం కంటే ఎక్కువ బలం) — అందుకే "అవసర బలంలో" అని స్పష్టీకరణ
+  const strengthPctTe = `${shadbalaRupas.toFixed(2)} రూపాలు — అవసర బలం ${requiredRupas.toFixed(2)} రూపాలలో ${(ratio * 100).toFixed(0)}%`;
   const strengthTe =
     ratio >= 1.1
-      ? `${strengthBasisTe} ${shadbalaRupas.toFixed(2)} రూపాలు (అవసరం ${requiredRupas.toFixed(2)} — ${(ratio * 100).toFixed(0)}%) — బలవత్`
+      ? `${strengthBasisTe} ${strengthPctTe} — బలవత్`
       : ratio >= 0.95
-        ? `${strengthBasisTe} ${shadbalaRupas.toFixed(2)} రూపాలు (${(ratio * 100).toFixed(0)}%) — సమర్థం`
+        ? `${strengthBasisTe} ${strengthPctTe} — సమర్థం`
         : ratio >= 0.8
-          ? `${strengthBasisTe} ${shadbalaRupas.toFixed(2)} రూపాలు (${(ratio * 100).toFixed(0)}%) — మధ్యమం`
-          : `${strengthBasisTe} ${shadbalaRupas.toFixed(2)} రూపాలు (${(ratio * 100).toFixed(0)}%) — దుర్బలం`;
+          ? `${strengthBasisTe} ${strengthPctTe} — మధ్యమం`
+          : `${strengthBasisTe} ${strengthPctTe} — దుర్బలం`;
 
   const placementTe = `${lordNameTe} ${house}వ భావంలో (${dignityTe}, ${nakshatraTe} నక్షత్రం)`;
   const lordshipTe =

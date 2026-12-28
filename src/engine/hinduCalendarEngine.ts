@@ -2456,7 +2456,11 @@ export function getYearOverview(
   const sankrantis: SankrantiEntry[] = [];
   for (let sign = 0; sign < 12; sign++) {
     const jd = sankrantiJd(gregorianYear, sign, mode);
-    const dateISO = civilDateAt(jd, tz);
+    // మకర సంక్రమణానికి పర్వ దిన నియమం ఒక్కటే (దిన వీక్షణతో సరిపోవాలి) —
+    // లేకపోతే సంవత్సర జాబితాలో ఒక తేదీ, రోజు వీక్షణలో మరో తేదీ వచ్చి
+    // ఒకే పర్వం రెండు రోజులు కనిపిస్తుంది.
+    const dateISO =
+      sign === 9 ? makaraSankrantiDayISO(jd, geo.lat, geo.lng, tz) : civilDateAt(jd, tz);
     if (Number(dateISO.slice(0, 4)) !== gregorianYear) continue;
     sankrantis.push({
       signIndex: sign,

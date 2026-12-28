@@ -332,7 +332,7 @@ export function ReaderBirthDetails({
               maxLength={120}
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder={t('e.g. Charan Pendota', 'ఉదా. చరణ్ పెందోట')}
+              placeholder={t('e.g. Ramu Kumar', 'ఉదా. రాము కుమార్')}
               className="birth-input"
             />
           </label>

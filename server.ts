@@ -1,6 +1,9 @@
 // Environment must be loaded before any module body reads process.env.
 import 'dotenv/config';
+import { reviewSafetyText } from './src/agents/careSkills.ts';
+import { readSealedFile, resolveKey, writeSealedFile } from './src/security/atRest.ts';
 import express from 'express';
+import compression from 'compression';
 import type { NextFunction, Request, Response } from 'express';
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -84,10 +87,39 @@ export function rateLimit(options: { windowMs: number; max: number; prefix: stri
   };
 }
 
+/**
+ * గణన-భారం ఉన్న చార్ట్/పంచాంగ మార్గాలకు ఒక ఉమ్మడి per-IP బడ్జెట్ (P1).
+ * ఇది ప్రక్రియలో ఉండే సాధారణ పరిమితి మాత్రమే — distributed limiter లేదా
+ * authentication boundary కాదు. రేట్ పరిమితి లేని భారీ మార్గం ఉండకూడదు.
+ */
+const calcRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.CALC_RATE_LIMIT_PER_MIN ?? 120),
+  prefix: 'calc',
+});
+const ragRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: Number(process.env.RAG_RATE_LIMIT_PER_MIN ?? 90),
+  prefix: 'rag',
+});
+
+/**
+ * ఫ్రేమ్ అనుమతి. డిఫాల్ట్: ఎవరూ embed చేయలేరు (`none` / DENY) — ఇదే సురక్షితం.
+ * ప్రీవ్యూ/డెమో హోస్ట్ కోసం మాత్రమే `FRAME_ANCESTORS` ఇవ్వాలి, ఉదా:
+ *   FRAME_ANCESTORS="https://*.e2b.app"
+ * ఆ విలువ ఇచ్చినప్పుడు మాత్రమే ఫ్రేమ్ తెరుచుకుంటుంది — లేకపోతే మార్పు లేదు.
+ */
+const FRAME_ANCESTORS = (process.env.FRAME_ANCESTORS ?? '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter((value) => value === "'self'" || /^https:\/\/[A-Za-z0-9.*:_-]+$/.test(value))
+  .join(' ');
+
 /** Baseline response headers for every request. */
 function securityHeaders(_req: Request, res: Response, next: NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  // CSP ఉన్నప్పుడు బ్రౌజర్లు X-Frame-Options ను పట్టించుకోవు; రెండూ ఒకే అర్థంలో ఉంచుతాం.
+  if (!FRAME_ANCESTORS) res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -99,7 +131,7 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
-        "frame-ancestors 'none'",
+        `frame-ancestors ${FRAME_ANCESTORS || "'none'"}`,
         "form-action 'self'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",
@@ -138,6 +170,23 @@ export const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(securityHeaders);
+/**
+ * gzip/brotli-ish text compression. The Telugu book JS bundle is ~1.5 MB raw but
+ * ~410 kB gzipped — on 3G/4G in India that is the difference between 1 s and 4 s.
+ * JSON API responses benefit too. Already-compressed types (woff2, jpg, png) are
+ * skipped by the library's default filter.
+ */
+app.use(
+  compression({
+    threshold: 1024,
+    // SSE/streaming endpoints must not be buffered.
+    filter: (req, res) => {
+      const type = String(res.getHeader('Content-Type') ?? '');
+      if (type.includes('text/event-stream')) return false;
+      return compression.filter(req, res);
+    },
+  })
+);
 
 /**
  * ప్రైవేట్ యాక్సెస్ గేట్ (ఐచ్ఛికం) — `JYOTHISHYA_AUTH="user:password"` ఇచ్చినప్పుడు
@@ -174,20 +223,45 @@ if (AUTH_CREDENTIAL) {
   });
 }
 
+/**
+ * machine-lock గేట్ (ఐచ్ఛికం, కానీ జిప్ పంపేటప్పుడు తప్పనిసరి) —
+ * `JYOTHISHYA_LOCK=on` ఉన్నప్పుడు ఈ మెషీన్ కోసం సంతకం చేసిన `license.json` లేకపోతే
+ * సర్వర్ మొదలవ్వదు. దొంగిలించిన జిప్ వేరే ల్యాప్‌టాప్‌లో పనిచేయకుండా ఇదే రక్షణ.
+ * (లోకల్ డెవలప్‌లో ఇది ఆఫ్ — అందుకే స్పష్టంగా env ఇవ్వాలి.)
+ */
+const LOCK_ENABLED = /^(1|on|true|yes|required)$/i.test(process.env.JYOTHISHYA_LOCK?.trim() ?? '');
+if (LOCK_ENABLED) {
+  const { verifyLicenseOnDisk, bootLockMessage } = await import('./src/security/license.ts');
+  const { machineId: readMachineId } = await import('./src/security/machineId.ts');
+  const currentMachineId = readMachineId();
+  const licenseResult = verifyLicenseOnDisk(__dirname, { currentMachineId });
+  if (!licenseResult.ok) {
+    console.error(bootLockMessage(licenseResult, currentMachineId));
+    process.exit(1);
+  }
+  console.log(
+    `[lock] ✓ లైసెన్స్ నిజం — ${licenseResult.license.issuedTo} · గడువు ${licenseResult.license.validUntil}`
+  );
+}
+
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/agents', agentRouter);
 app.use('/api/premium', premiumRouter);
 
 /**
- * జెమినీ మోడల్ ఎంపిక.
- * `gemini-3.8-flash` అనే మోడల్ Google API లో లేదు — అలాంటి పేరుతో పిలిస్తే
- * ప్రతిసారి 404 వచ్చి, నిశ్శబ్దంగా స్థిర (static) సమాధానం ఇవ్వబడేది.
- * ఇప్పుడు నిజంగా ఉన్న మోడల్‌లు మాత్రమే, వరుసగా ప్రయత్నిస్తాము.
+ * జెమినీ మోడల్ ఎంపిక — **ఊహించిన పేర్లు వాడకూడదు**.
+ *
+ * నియమం: ఇక్కడ ఉన్న ప్రతి పేరు Google API లో నిజంగా ఉన్నదై ఉండాలి. పేరు తప్పితే
+ * ప్రతిసారి 404 వస్తుంది; అప్పుడు శాస్త్ర గణన (classical) మార్గానికి మారి, అది
+ * యూజర్‌కి స్పష్టంగా చెప్పాలి (నిశ్శబ్ద ఫాల్‌బ్యాక్ కూడదు).
+ *
+ * `gemini-2.0-flash` తీసేశాం — 2026-06-01 నుంచి మూసివేయబడింది. `gemini-2.5-flash`
+ * మాత్రమే ఇక్కడ నిర్ధారితం. కొత్త మోడల్ వచ్చినప్పుడు `GEMINI_MODEL` env ద్వారా
+ * ఇవ్వండి (మోడల్ పేరు Google deprecation/models పేజీలో సరిచూసిన తర్వాత మాత్రమే).
  */
 const GEMINI_MODELS: string[] = [
   process.env.GEMINI_MODEL,
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
 ].filter((m): m is string => Boolean(m && m.trim()));
 
 /** మోడల్ ఒకటి పని చేయకపోతే తదుపరిది ప్రయత్నించి, పనిచేసిన దాన్ని గుర్తుపెట్టుకుంటాము. */
@@ -245,11 +319,33 @@ interface ProfileStore {
   sessions: Record<string, BirthInput[]>;
 }
 
+/**
+ * డేటా కీ (AES-256-GCM) — మొదటిసారి వాడినప్పుడు మాత్రమే లోడ్/సృష్టి.
+ * `JYOTHISHYA_DATA_KEY` ఇస్తే అది; లేకపోతే `<dataDir>/store.key` (0600).
+ */
+let dataKeyCache: Buffer | null = null;
+function dataKey(): Buffer {
+  if (!dataKeyCache) dataKeyCache = resolveKey(PROFILE_STORE_DIR);
+  return dataKeyCache;
+}
+
 function loadProfileStore(): ProfileStore {
   try {
-    if (!fs.existsSync(PROFILE_STORE_FILE)) return { version: 2, sessions: {} };
-    const raw = fs.readFileSync(PROFILE_STORE_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
+    type StoredProfiles = BirthInput[] | { version?: number; sessions?: Record<string, BirthInput[]> };
+    const sealed = readSealedFile<StoredProfiles>(PROFILE_STORE_FILE, dataKey());
+    if (!sealed) return { version: 2, sessions: {} };
+    const parsed = sealed.value;
+    if (!sealed.encrypted) {
+      // పాత సాదా ఫైలు — వెంటనే ఎన్‌క్రిప్ట్ చేసి రాసేస్తాము (ఇక సాదాగా ఉండదు)
+      console.warn('[profiles] పాత సాదా నిల్వ కనబడింది — ఇప్పుడు ఎన్‌క్రిప్ట్ చేస్తున్నాం');
+      setTimeout(() => {
+        try {
+          if (parsed && typeof parsed === 'object') writeSealedFile(PROFILE_STORE_FILE, parsed, dataKey());
+        } catch (err) {
+          console.warn('[profiles] ఎన్‌క్రిప్షన్ అప్‌గ్రేడ్ విఫలం:', err);
+        }
+      }, 0);
+    }
     if (Array.isArray(parsed)) {
       const legacy = parsed.filter((p: any) => p && typeof p.name === 'string') as BirthInput[];
       return legacy.length ? { version: 2, sessions: { legacy } } : { version: 2, sessions: {} };
@@ -266,35 +362,56 @@ function loadProfileStore(): ProfileStore {
 function persistProfileStore(store: ProfileStore) {
   try {
     fs.mkdirSync(PROFILE_STORE_DIR, { recursive: true });
-    const tmp = `${PROFILE_STORE_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
-    fs.renameSync(tmp, PROFILE_STORE_FILE);
+    // డిస్క్‌లో ఎప్పుడూ ఎన్‌క్రిప్టెడ్ (AES-256-GCM) + అణు రీతి (tmp → rename)
+    writeSealedFile(PROFILE_STORE_FILE, store, dataKey());
   } catch (err) {
     console.warn('[profiles] నిల్వ చేయలేకపోయాం:', err);
   }
 }
 
 // Pre-populated Astrologer Workspace Client Profiles (Telugu & International)
+/**
+ * ఉదాహరణ (DEMO) ప్రొఫైల్స్ — **పూర్తిగా కల్పితం**.
+ *
+ * ఈ రిపోజిటరీ పబ్లిక్; ఇక్కడ ఏ నిజమైన వ్యక్తి పేరు, పుట్టిన తేదీ, సమయం ఉండకూడదు.
+ * (గతంలో ఒక నిజమైన జాతకం సీడ్‌గా ఉండేది — git history లో అది ఇంకా ఉంది;
+ *  క్లోన్ చేసిన వారు పాత కమిట్‌లు చూడగలరు.) ఈ డేటా ఎవరి జాతకమూ కాదు.
+ * Demo profiles are entirely fictitious: no real person's birth details.
+ */
 const SEED_PROFILES: BirthInput[] = [
   {
-    id: 'charan-telugu-jathakam',
-    name: 'చరణ్ పెందోట (Charan Pendota)',
-    date: '1998-05-14',
-    time: '08:45',
-    lat: 17.3850,
+    id: 'demo-1',
+    name: 'ఉదాహరణ జాతకం 1 — రాము కుమార్ (Demo 1)',
+    date: '1990-01-01',
+    time: '12:00',
+    lat: 17.385,
     lng: 78.4867,
     tzOffsetHours: 5.5,
     city: 'హైదరాబాద్ (Hyderabad)',
     country: 'తెలంగాణ, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'సంపూర్ణ తెలుగు జాతక చక్రం — ద్వాదశ భావ ఫలితాలు, వింశోత్తరి దశా-అంతర్దశలు, మరియు రాజయోగ పరిశీలన.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — మీ సొంత జన్మ వివరాలు ఇవ్వండి.',
   },
   {
-    id: 'srinivas-visakhapatnam',
-    name: 'డా. శ్రీనివాస రావు (Dr. Srinivasa Rao)',
-    date: '1991-11-08',
-    time: '06:42',
+    id: 'demo-2',
+    name: 'ఉదాహరణ జాతకం 2 — సీతా లక్ష్మి (Demo 2)',
+    date: '1985-06-15',
+    time: '06:30',
+    lat: 16.5062,
+    lng: 80.648,
+    tzOffsetHours: 5.5,
+    city: 'విజయవాడ (Vijayawada)',
+    country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
+    ayanamsa: 'lahiri',
+    houseSystem: 'whole_sign',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — ఉదయం జననం.',
+  },
+  {
+    id: 'demo-3',
+    name: 'ఉదాహరణ జాతకం 3 — వెంకట్ రావు (Demo 3)',
+    date: '1978-11-20',
+    time: '20:45',
     lat: 17.6868,
     lng: 83.2185,
     tzOffsetHours: 5.5,
@@ -302,35 +419,21 @@ const SEED_PROFILES: BirthInput[] = [
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'దశాంశ (D10) ఉద్యోగ-రాజయోగ పరిశీలన మరియు గురు-శని అంతర్దశ విశ్లేషణ.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — రాత్రి జననం.',
   },
   {
-    id: 'lakshmi-vijayawada',
-    name: 'శ్రీమతి లక్ష్మీ ప్రసన్న (Smt. Lakshmi Prasanna)',
-    date: '1995-08-14',
-    time: '09:30',
-    lat: 16.5062,
-    lng: 80.6480,
+    id: 'demo-4',
+    name: 'ఉదాహరణ జాతకం 4 — అనన్య (Demo 4)',
+    date: '2001-03-08',
+    time: '09:15',
+    lat: 13.6288,
+    lng: 79.4192,
     tzOffsetHours: 5.5,
-    city: 'ఎన్టీఆర్ జిల్లా - విజయవాడ (NTR District)',
+    city: 'తిరుపతి (Tirupati)',
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'నవాంశ (D9) వివాహ పొందిక, అష్టకూట గుణ నిర్ణయం మరియు శుక్ర మహాదశ ఫలితాలు.',
-  },
-  {
-    id: 'swami-vivekananda-archive',
-    name: 'స్వామి వివేకానంద (Swami Vivekananda)',
-    date: '1863-01-12',
-    time: '06:33',
-    lat: 22.5726,
-    lng: 88.3639,
-    tzOffsetHours: 5.5,
-    city: 'కోల్‌కతా (Kolkata)',
-    country: 'భారతదేశం',
-    ayanamsa: 'lahiri',
-    houseSystem: 'whole_sign',
-    notes: 'ధనుర్లగ్న ఆదర్శ జాతక చక్రం — హంస మహాపురుష యోగం & రాజయోగ ప్రమాణం.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — 2000ల తర్వాత జననం.',
   },
 ];
 
@@ -385,6 +488,38 @@ function birthInputError(value: unknown, label = 'input'): string | null {
   if (!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) {
     return `${label}.time must be HH:mm or HH:mm:ss`;
   }
+  // పేరు — ఐచ్ఛికం, కానీ 120 అక్షరాలకు మించకూడదు (ముద్రణలో పుట చిరగకుండా).
+  if (record.name !== undefined && record.name !== null && String(record.name).length > 120) {
+    return `${label}.name must be 120 characters or fewer`;
+  }
+  // అక్షాంశం/రేఖాంశం — ఇవి లేకుండా కుండలి లెక్కించలేం; పరిధి బయట ఉంటే
+  // ephemeris లోపల దిగువ లైబ్రరీ (astronomy-engine) క్రాష్ అవుతుంది — ఇక్కడే ఆపడం.
+  const lat = Number(record.lat);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return `${label}.lat must be a number between -90 and 90`;
+  }
+  const lng = Number(record.lng);
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return `${label}.lng must be a number between -180 and 180`;
+  }
+  if (record.tzOffsetHours !== undefined && record.tzOffsetHours !== null && String(record.tzOffsetHours) !== '') {
+    const offset = Number(record.tzOffsetHours);
+    if (!Number.isFinite(offset) || offset < -12 || offset > 14) {
+      return `${label}.tzOffsetHours must be between -12 and 14`;
+    }
+  }
+  const AYANAMSAS = ['lahiri', 'sayana', 'raman', 'kp', 'fagan_bradley', 'yukteshwar', 'true_citra', 'pushya'];
+  if (record.ayanamsa !== undefined && record.ayanamsa !== null && String(record.ayanamsa) !== '') {
+    if (!AYANAMSAS.includes(String(record.ayanamsa).toLowerCase())) {
+      return `${label}.ayanamsa must be one of: ${AYANAMSAS.join(', ')}`;
+    }
+  }
+  const HOUSE_SYSTEMS = ['whole_sign', 'equal', 'placidus', 'sripati'];
+  if (record.houseSystem !== undefined && record.houseSystem !== null && String(record.houseSystem) !== '') {
+    if (!HOUSE_SYSTEMS.includes(String(record.houseSystem).toLowerCase())) {
+      return `${label}.houseSystem must be one of: ${HOUSE_SYSTEMS.join(', ')}`;
+    }
+  }
   return null;
 }
 
@@ -431,7 +566,7 @@ export function parseGeo(
 }
 
 /** Full panchanga for one civil day. `GET /api/panchanga?date=2026-10-22&lat=..&lng=..&tz=5.5` */
-app.get('/api/panchanga', (req, res) => {
+app.get('/api/panchanga', calcRateLimit, (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -452,7 +587,7 @@ app.get('/api/panchanga', (req, res) => {
 });
 
 /** Same input, POST body (for long place names / clients that avoid query strings). */
-app.post('/api/panchanga', (req, res) => {
+app.post('/api/panchanga', calcRateLimit, (req, res) => {
   try {
     const date = String(req.body?.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -467,7 +602,7 @@ app.post('/api/panchanga', (req, res) => {
 });
 
 /** Month grid. `GET /api/calendar/month?year=2026&month=10` */
-app.get('/api/calendar/month', (req, res) => {
+app.get('/api/calendar/month', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     const month = Number(req.query.month);
@@ -488,7 +623,7 @@ app.get('/api/calendar/month', (req, res) => {
 });
 
 /** Year overview: months, sankrantis, eclipses, festivals, era. */
-app.get('/api/calendar/year', (req, res) => {
+app.get('/api/calendar/year', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -500,7 +635,7 @@ app.get('/api/calendar/year', (req, res) => {
 });
 
 /** Upcoming festivals. `GET /api/festivals/upcoming?from=2026-10-22&count=12` */
-app.get('/api/festivals/upcoming', (req, res) => {
+app.get('/api/festivals/upcoming', calcRateLimit, (req, res) => {
   try {
     const from = String(req.query.from ?? todayISO());
     if (!isValidISODate(from)) return res.status(400).json({ error: 'from must be YYYY-MM-DD' });
@@ -517,7 +652,7 @@ app.get('/api/festivals/upcoming', (req, res) => {
  * Accepts either a full birth `input` (moon sign derived) or an explicit
  * `moonSignIndex` (0 = Mesha) + `moonNakshatraIndex`.
  */
-app.post('/api/gochara', (req, res) => {
+app.post('/api/gochara', calcRateLimit, (req, res) => {
   try {
     const body = req.body ?? {};
     let moonSignIndex: number;
@@ -619,7 +754,7 @@ app.get('/api/sources', (req, res) => {
 });
 
 // 1. Calculate Natal / Divisional Chart API
-app.post('/api/chart/calculate', (req, res) => {
+app.post('/api/chart/calculate', calcRateLimit, (req, res) => {
   try {
     const { input, tradition = 'vedic' } = req.body as {
       input: BirthInput;
@@ -635,7 +770,7 @@ app.post('/api/chart/calculate', (req, res) => {
 });
 
 // 2. Calculate Synastry & Ashta Koota API
-app.post('/api/chart/synastry', (req, res) => {
+app.post('/api/chart/synastry', calcRateLimit, (req, res) => {
   try {
     const { inputA, inputB, tradition = 'vedic' } = req.body as {
       inputA: BirthInput;
@@ -732,7 +867,7 @@ function v1Settings(input: any = {}, extra: Record<string, unknown> = {}) {
 }
 
 /** GET /v1/panchang?date=YYYY-MM-DD&lat=&lng=&tz= */
-app.get('/v1/panchang', (req, res) => {
+app.get('/v1/panchang', calcRateLimit, (req, res) => {
   try {
     const date = String(req.query.date ?? '').trim();
     if (!isValidISODate(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
@@ -758,7 +893,7 @@ app.get('/v1/panchang', (req, res) => {
 });
 
 /** GET /v1/panchang/month?year=&month=&lat=&lng=&tz= */
-app.get('/v1/panchang/month', (req, res) => {
+app.get('/v1/panchang/month', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     const month = Number(req.query.month);
@@ -783,7 +918,7 @@ app.get('/v1/panchang/month', (req, res) => {
 });
 
 /** GET /v1/festivals?year=&lat=&lng=&tz= */
-app.get('/v1/festivals', (req, res) => {
+app.get('/v1/festivals', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -807,7 +942,7 @@ app.get('/v1/festivals', (req, res) => {
 });
 
 /** GET /v1/eclipses?year=&lat=&lon=&timezone= */
-app.get('/v1/eclipses', (req, res) => {
+app.get('/v1/eclipses', calcRateLimit, (req, res) => {
   try {
     const year = Number(req.query.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2200) return res.status(400).json({ error: 'year out of range' });
@@ -830,7 +965,7 @@ app.get('/v1/eclipses', (req, res) => {
 });
 
 /** POST /v1/chart — accepts {input, tradition}; no birth details are stored. */
-app.post('/v1/chart', (req, res) => {
+app.post('/v1/chart', calcRateLimit, (req, res) => {
   try {
     const input = (req.body?.input ?? req.body) as BirthInput | undefined;
     const dateTime = String((input as any)?.datetime_local ?? '');
@@ -889,7 +1024,7 @@ app.post('/v1/match', (req, res) => {
 });
 
 // 3. Classical Text RAG Search API
-app.post('/api/rag/search', (req, res) => {
+app.post('/api/rag/search', ragRateLimit, (req, res) => {
   try {
     const { input, tradition = 'vedic', query = '' } = req.body as {
       input?: BirthInput;
@@ -980,6 +1115,8 @@ app.post('/api/ai/interpret', aiRateLimit, async (req, res) => {
         report: baseline,
         passages,
         engineMode: 'classical-rag-synthesis',
+        // నిశ్శబ్ద ఫాల్‌బ్యాక్ కాదు — UI ఈ కారణాన్ని యూజర్‌కి చూపిస్తుంది.
+        aiFallbackReason: 'no-api-key',
       });
     }
 
@@ -1048,6 +1185,7 @@ ${planetSummary}`;
       report: baseline,
       passages,
       engineMode: 'classical-rag-synthesis',
+      aiFallbackReason: 'empty-model-response',
     });
   } catch (err: any) {
     // The primary calculation already failed once (invalid input) or a later
@@ -1082,6 +1220,7 @@ ${planetSummary}`;
         },
         passages,
         engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'model-error',
         notice: err?.message,
       });
     } catch (fallbackErr: any) {
@@ -1121,6 +1260,8 @@ app.post('/api/ai/chat', aiRateLimit, async (req, res) => {
       return res.json({
         answer: fallbackReply,
         citations: passages.slice(0, 3).map((p) => p.reference),
+        engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'no-api-key',
       });
     }
 
@@ -1144,10 +1285,15 @@ User Question: ${question}
 Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing specific Rasis, Bhavas, Nakshatras, Dashas, and classical texts (బృహత్ పరాశర హోరా శాస్త్రం / ఫలదీపిక) from the chart above.`,
     });
 
+    // ఆధార సమీక్షకుడి భద్రతా తనిఖీ: AI రాసిన వచనంలో భయ భాష/గ్యారంటీ ఉంటే
+    // సురక్షిత మాటకు మార్చి, ఏమి మార్చామో క్లయింట్‌కు చెబుతాము.
+    const safety = reviewSafetyText(answerText || teJathakam.currentDashaPhalamTe.phalamTe, 'te');
     return res.json({
-      answer: answerText || teJathakam.currentDashaPhalamTe.phalamTe,
+      answer: safety.saferText,
+      safety: { ok: safety.ok, flagged: safety.flagged.map((f) => ({ phrase: f.phrase, severity: f.severity, safer: f.safer })) },
       citations: passages.slice(0, 3).map((p) => p.reference),
       model: answerModel,
+      engineMode: 'gemini-rag-synthesis',
     });
   } catch {
     // Defensive fallback: if chart calculation itself failed, answer with a
@@ -1159,6 +1305,8 @@ Respond in clear, scholarly TELUGU (తెలుగు భాషలో) citing s
       return res.json({
         answer: `${teJathakam.currentDashaPhalamTe.phalamTe}\n\nపరిహారం: ${teJathakam.currentDashaPhalamTe.pariharamTe}`,
         citations: ['బృహత్ పరాశర హోరా శాస్త్రం అధ్యాయం 46'],
+        engineMode: 'classical-rag-synthesis',
+        aiFallbackReason: 'model-error',
       });
     } catch (fallbackErr: any) {
       return res
@@ -1322,11 +1470,11 @@ app.use(errorHandler);
 
 export async function startServer() {
   const PORT = Number(process.env.PORT ?? 3000);
-  // ప్రైవేట్ డిఫాల్ట్: ప్రొడక్షన్‌లో ఈ కంప్యూటర్ నుంచి మాత్రమే (127.0.0.1) తెరుచుకుంటుంది —
-  // అదే నెట్‌వర్క్‌లో ఉన్న ఇతరులకు కనిపించదు. నెట్‌వర్క్‌కు తెరవాలంటే HOST=0.0.0.0 ఇవ్వండి.
-  const HOST =
-    process.env.HOST?.trim() ||
-    (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0');
+  // ప్రైవేట్ డిఫాల్ట్: dev మరియు production — రెండూ ఈ కంప్యూటర్ నుంచి మాత్రమే
+  // (127.0.0.1) తెరుచుకుంటాయి. Dev server బయటికి తెరిచి ఉంటే (0.0.0.0) అదే నెట్‌వర్క్‌లో
+  // ఉన్న ఎవరైనా కోడ్ నడిపించగలరు — vite dev server RCE హెచ్చరిక (GHSA) అందుకే.
+  // నెట్‌వర్క్/ప్రివ్యూకి తెరవాలంటే స్పష్టంగా HOST=0.0.0.0 ఇవ్వండి.
+  const HOST = process.env.HOST?.trim() || '127.0.0.1';
   const httpServer = createServer(app);
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -1352,9 +1500,26 @@ export async function startServer() {
       );
       process.exit(1);
     }
-    app.use(express.static(distPath));
+    // Vite emits content-hashed filenames → safe to cache for a year, immutable.
+    // Everything else (index.html, manifest, icons) must revalidate so a deploy
+    // is visible immediately.
+    app.use(
+      express.static(distPath, {
+        index: false,
+        etag: true,
+        lastModified: true,
+        setHeaders: (res, filePath) => {
+          if (/[\\/]assets[\\/]/.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          }
+        },
+      })
+    );
     // SPA fallback for page routes; /api and /v1 already answered 404 above.
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

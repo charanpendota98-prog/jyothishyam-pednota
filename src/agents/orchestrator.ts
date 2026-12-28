@@ -7,6 +7,7 @@ import { auditJathakaQuality, checkChartIntegrity } from '../engine/jathakaQuali
 import { retrieveAgentSources } from './sourceRetrieval.ts';
 import { AGENT_CATALOG, SKILLS, WORKFLOWS, type SkillId } from './catalog.ts';
 import { executeSkills, type ExecutableSkill, type SkillStep } from './runtime.ts';
+import { careSkillImplementations, type CareSkillData } from './careSkills.ts';
 import { parseAgentRequest, type AgentRequest } from './validation.ts';
 
 export interface Evidence {
@@ -25,7 +26,7 @@ export interface SkillOutput {
   evidence: Evidence[];
   warnings: string[];
   checks?: ReviewCheck[];
-  data?: AdvancedSkillData;
+  data?: AdvancedSkillData | CareSkillData;
 }
 export interface AgentRun {
   version: string;
@@ -52,8 +53,16 @@ function implementations(context: Context): Record<SkillId, ExecutableSkill<Cont
   const t = (en: string, te: string) => r.lang === 'te' ? te : en;
   const chart = () => { if (!context.chart) throw new Error('Chart unavailable'); return context.chart; };
   const vedicOnly = () => ({ ...out(t('Not applicable in this tradition.', 'ఈ సంప్రదాయానికి వర్తించదు.'), [], [], [t('Vedic-only skill omitted for a tropical chart. Choose Vedic to use this skill.', 'ట్రాపికల్ చక్రంలో వైదిక skill అమలు చేయలేదు. వైదిక సంప్రదాయాన్ని ఎంచుకోండి.')]), coverage: 'not_applicable' as const });
+  const care = careSkillImplementations(r, chart);
   return {
     ...advancedSkillImplementations(r, chart, context.signal),
+    // App skills take the dependency snapshot instead of the chart context.
+    panchanga_muhurta: (_c, steps) => care.panchanga_muhurta(steps),
+    remedies: (_c, steps) => care.remedies(steps),
+    prashna_naming_vastu: (_c, steps) => care.prashna_naming_vastu(steps),
+    plain_explanation: (_c, steps) => care.plain_explanation(steps),
+    safety_review: (_c, steps) => care.safety_review(steps),
+    share_summary: (_c, steps) => care.share_summary(steps),
     chart: () => {
       const c = calculateChart(r.input, r.tradition, new Date(`${r.asOf}T12:00:00Z`));
       context.chart = c;
@@ -175,10 +184,26 @@ export async function runAgentWorkflow(raw: unknown, signal?: AbortSignal): Prom
   const selected = WORKFLOWS.find((w) => w.id === request.workflow)!;
   const ids: SkillId[] = ['chart', ...selected.skills, 'synthesis', 'review'];
   const handlers = implementations(context);
+  const inPlan = new Set(ids);
+  // Depends-on-everything skills are resolved per workflow: the catalog cannot
+  // express “all siblings” without creating a cycle with synthesis.
+  const dependencyOverride: Partial<Record<SkillId, SkillId[]>> = {
+    synthesis: ['chart', ...selected.skills],
+    review: ids.filter((s) => s !== 'review'),
+    plain_explanation: ['chart', ...selected.skills.filter((s) => !['plain_explanation', 'safety_review', 'share_summary'].includes(s))],
+    safety_review: ['chart', ...selected.skills.filter((s) => !['safety_review', 'share_summary'].includes(s))],
+    share_summary: ['chart', ...selected.skills.filter((s) => s !== 'share_summary')],
+  };
+  const acceptsPartial = new Set<SkillId>(['synthesis', 'review', 'safety_review', 'share_summary']);
   const plan: ExecutableSkill<Context>[] = ids.map((id) => {
     const meta = SKILLS.find((s) => s.id === id)!;
-    return { id, agent: meta.agent, dependencies: id === 'synthesis' ? ['chart', ...selected.skills] : id === 'review' ? ids.filter((s) => s !== 'review') : meta.dependencies,
-      acceptsPartial: id === 'synthesis' || id === 'review', execute: handlers[id] };
+    const dependencies = dependencyOverride[id] ?? meta.dependencies;
+    return {
+      id, agent: meta.agent,
+      dependencies: [...new Set(dependencies)].filter((d) => d !== id && inPlan.has(d)),
+      acceptsPartial: acceptsPartial.has(id),
+      execute: (c, steps) => handlers[id](c, steps),
+    };
   });
   const steps = await executeSkills(plan, context, signal) as SkillStep<SkillOutput>[];
   const checks = steps.find((s) => s.id === 'review')?.output?.checks ?? [];

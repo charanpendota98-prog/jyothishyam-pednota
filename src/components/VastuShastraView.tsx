@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { VastuPlotPlannerPanel } from './VastuPlotPlannerPanel.tsx';
+import { VastuThreePlansPanel } from './VastuThreePlansPanel.tsx';
 import {
   Compass,
   Grid3x3,
@@ -839,6 +840,13 @@ export function VastuShastraView({
         isTe={isTe}
       />
 
+      {/* మూడు ప్రణాళికలు (A · B · C) — ఒకే ప్లాట్, మూడు ముఖాలు, పూర్తి వివరాలు */}
+      <VastuThreePlansPanel
+        defaultName={personName}
+        defaultVillage={place ? (isTe ? place.labelTe : place.label) : defaultPlaceName ?? ''}
+        isTe={isTe}
+      />
+
       {/* Advanced engineering + Vastu plan */}
       <div className="rounded-2xl border border-[#66CBBF]/25 bg-gradient-to-br from-[#0C1A1E] to-[#0B0F1E] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1014,9 +1022,9 @@ export function VastuShastraView({
             <div className="flex items-center gap-2 text-[10px] font-mono-tabular">
               <span className="text-[#EDE8E0]/50">{isTe ? 'ఇప్పుడు' : 'now'}</span>
               <span className="text-[#C9A96E]">{plan.scoreProjection.current}</span>
-              <span className="text-[#EDE8E0]/30">→</span>
+              <span className="text-[#EDE8E0]/50">→</span>
               <span className="text-[#66CBBF]">{plan.scoreProjection.afterPhase1}</span>
-              <span className="text-[#EDE8E0]/30">→</span>
+              <span className="text-[#EDE8E0]/50">→</span>
               <span className="text-[#5BBFB5]">{plan.scoreProjection.afterPhase2}</span>
               <span className="text-[#EDE8E0]/50">/100</span>
             </div>

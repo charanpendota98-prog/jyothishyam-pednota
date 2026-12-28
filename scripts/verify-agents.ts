@@ -7,6 +7,7 @@ import { executeSkills, validateSkillGraph, type ExecutableSkill } from '../src/
 import { parseAgentRequest, AgentValidationError } from '../src/agents/validation.ts';
 import { runAgentWorkflow } from '../src/agents/orchestrator.ts';
 import { retrieveAgentSources } from '../src/agents/sourceRetrieval.ts';
+import { reviewSafetyText, SAFETY_RULES } from '../src/agents/careSkills.ts';
 import { agentRouter } from '../src/agents/router.ts';
 import { calculateChart, calculateSynastryComparison, calculateVimshottariDasha, type BirthInput } from '../src/engine/ephemeris.ts';
 
@@ -76,9 +77,22 @@ check(!JSON.stringify(failed).includes('PRIVATE DETAILS'), 'Errors do not leak i
 await assert.rejects(executeSkills(parallelPlan, null, AbortSignal.abort())); assertions++;
 
 // Every shipped workflow must produce valid, resolvable evidence.
+// Workflows that need extra user inputs get them explicitly; nothing is invented by a skill.
+const workflowExtras: Record<string, Record<string, unknown>> = {
+  relationship: { partner },
+  muhurta: { topic: 'వివాహం' },
+  guidance: {
+    topic: 'ఉపాయం',
+    prashna: { question: 'నా ఉద్యోగ ప్రయత్నం ఫలిస్తుందా?', category: 'job_career', number: 42 },
+    naming: { gender: 'female', name: 'లిపి' },
+    vastu: { placeName: 'Hyderabad', lat: 17.385, lng: 78.4867 },
+    share: { includeBirthDetails: false },
+  },
+  explain: { share: { includeBirthDetails: false } },
+};
 const before = JSON.stringify({ input, partner });
 for (const workflow of WORKFLOWS) {
-  const run = await runAgentWorkflow({ ...request, workflow: workflow.id, ...(workflow.id === 'relationship' ? { partner } : {}) });
+  const run = await runAgentWorkflow({ ...request, workflow: workflow.id, ...(workflowExtras[workflow.id] ?? {}) });
   check(run.status === 'completed', `${workflow.id}: completed`);
   check(run.checks.length >= 16 && run.checks.every((c) => c.ok), `${workflow.id}: integrity checks pass`);
   check(run.steps.filter((s) => s.id === 'chart').length === 1, `${workflow.id}: one shared chart skill`);
@@ -89,6 +103,76 @@ for (const workflow of WORKFLOWS) {
   check(!JSON.stringify(run).includes('API_KEY'), `${workflow.id}: no provider credentials`);
 }
 check(before === JSON.stringify({ input, partner }), 'No mutation of caller profiles');
+
+/* ---------------- v1.3 app skills: honest behaviour gates ---------------- */
+// guidance without its own inputs must say so, not guess them.
+const bareGuidance = await runAgentWorkflow({ ...request, workflow: 'guidance' });
+const pnv = bareGuidance.steps.find((s) => s.id === 'prashna_naming_vastu');
+check(pnv?.output?.coverage === 'unavailable', 'guidance without inputs: prashna/naming/vastu is unavailable, never invented');
+check(bareGuidance.status !== 'completed', 'guidance without inputs is not reported as complete');
+check(/never fills in missing inputs|ఎప్పుడూ ఊహించదు/.test((pnv?.output?.warnings ?? []).join(' ')), 'missing-input refusal is stated in the output');
+
+// safety_review must catch fear language and guarantees in Telugu AND English.
+for (const [text, lang] of [['మీకు మరణం తప్పదు. పెళ్లి విడాకులు తప్పవు.', 'te'], ['This is guaranteed; you will die soon.', 'en']] as const) {
+  const review = reviewSafetyText(text, lang);
+  check(!review.ok, `safety_review blocks fear/guarantee text (${lang})`);
+  check(review.flagged.length > 0, `safety_review reports the flagged phrase (${lang})`);
+  check(review.saferText !== text, `safety_review offers safer wording (${lang})`);
+}
+for (const [text, lang] of [['గురు దశలో ఉద్యోగ ప్రయత్నానికి అనుకూల సూచన ఉంది.', 'te'], ['The chart shows an indication of steady effort paying off.', 'en']] as const) {
+  check(reviewSafetyText(text, lang).ok, `safety_review passes neutral wording (${lang})`);
+}
+check(SAFETY_RULES.length >= 6, 'safety rule set is non-trivial');
+
+// muhurta windows come from the panchanga engine and are internally consistent.
+const muhurtaRun = await runAgentWorkflow({ ...request, workflow: 'muhurta', topic: 'వివాహం' });
+const muhurtaStep = muhurtaRun.steps.find((s) => s.id === 'panchanga_muhurta');
+const muhurtaData = muhurtaStep?.output?.data as { kind: 'muhurta'; windows: { date: string; score: number }[]; scannedDays: number } | undefined;
+check(muhurtaStep?.output?.coverage === 'available', 'muhurta skill always answers (a window or an explicit “none”)');
+check(muhurtaData?.kind === 'muhurta', 'muhurta skill returns muhurta data');
+check(muhurtaStep?.output?.findings.every((f) => f.evidenceIds.length > 0), 'every muhurta finding cites evidence');
+check((muhurtaData?.windows ?? []).every((w) => w.score >= 70 && /^\d{4}-\d{2}-\d{2}$/.test(w.date)), 'listed windows pass the stated threshold');
+check(muhurtaRun.steps.some((s) => s.id === 'safety_review' && s.status === 'completed'), 'muhurta workflow runs the safety review');
+check(muhurtaRun.warnings.some((w) => /pandit|పండితుడు/.test(w)), 'muhurta output asks for pandit confirmation of the final date');
+
+// plain explanation: every sentence must carry a resolvable evidence id, and no AI is claimed.
+const explainRun = await runAgentWorkflow({ ...request, workflow: 'explain', share: { includeBirthDetails: false } });
+const explainStep = explainRun.steps.find((s) => s.id === 'plain_explanation');
+const allIds = new Set(explainRun.steps.flatMap((s) => s.output?.evidence.map((e) => e.id) ?? []));
+const sentences = (explainStep?.output?.data as { kind: 'explanation'; sentences: { text: string; evidenceIds: string[] }[] } | undefined)?.sentences ?? [];
+check(sentences.length > 0, 'plain explanation produces sentences');
+check(sentences.every((sen) => sen.text.trim().length > 0 && sen.evidenceIds.length > 0), 'every plain sentence has an evidence id');
+check(sentences.every((sen) => sen.evidenceIds.every((id) => allIds.has(id))), 'plain sentences reference evidence in the same run');
+check(!/AI (wrote|generated) this/i.test(JSON.stringify(explainRun)), 'no AI authorship is claimed for template text');
+
+// share summary: birth details excluded unless opted in; blocked when the safety review fails.
+const shareStep = explainRun.steps.find((s) => s.id === 'share_summary');
+const shareText = (shareStep?.output?.data as { kind: 'share'; whatsapp: string; includesBirthDetails: boolean } | undefined);
+check(shareText?.kind === 'share' && shareText.includesBirthDetails === false, 'share text excludes birth details by default');
+check(!shareText?.whatsapp.includes('08:45'), 'share text does not leak birth time');
+check(!shareText?.whatsapp.includes(input.date), 'share text does not leak birth date');
+const optedShare = await runAgentWorkflow({ ...request, workflow: 'explain', share: { includeBirthDetails: true } });
+const optedText = (optedShare.steps.find((s) => s.id === 'share_summary')?.output?.data as { kind: 'share'; whatsapp: string } | undefined)?.whatsapp ?? '';
+check(optedText.includes(input.date), 'share text includes birth date only after explicit opt-in');
+
+// remedies: optional, cheap-first, no purchase pressure.
+const guidanceRun = await runAgentWorkflow({ ...request, workflow: 'guidance', ...(workflowExtras.guidance as object) });
+const remedyStep = guidanceRun.steps.find((s) => s.id === 'remedies');
+const remedyText = JSON.stringify(remedyStep?.output ?? {});
+check(remedyStep?.output?.coverage === 'available', 'remedies skill returns source-backed content');
+check(/ఐచ్ఛికం|optional/i.test(remedyText), 'remedies are labelled optional');
+check(remedyStep?.output?.findings.some((f) => /మొదట చేయవలసినది|Do first/.test(f.title)), 'remedies lead with the no-cost option');
+check(!reviewSafetyText(remedyText, 'te').flagged.length, 'remedies text passes the safety rules');
+
+// catalog integrity for the expansion.
+check(AGENT_CATALOG.version === '1.3.0', 'catalog version bumped for the app skills');
+check(AGENT_CATALOG.agents.length === 9, 'nine agents are published');
+check(AGENT_CATALOG.skills.length === 21, 'twenty-one skills are published');
+check(AGENT_CATALOG.workflows.length === 11, 'eleven workflows are published');
+check(['muhurta', 'guidance', 'explainer'].every((id) => AGENT_CATALOG.agents.some((a) => a.id === id)), 'new agents are published');
+check(['panchanga_muhurta', 'remedies', 'prashna_naming_vastu', 'plain_explanation', 'safety_review', 'share_summary'].every((id) => AGENT_CATALOG.skills.some((sk) => sk.id === id)), 'new skills are published');
+check(AGENT_CATALOG.skills.every((sk) => sk.name.te && sk.name.en && sk.description.te && sk.description.en), 'every skill has Telugu and English wording');
+check(AGENT_CATALOG.workflows.every((w) => w.name.te && w.description.te), 'every workflow has Telugu wording');
 
 const run = await runAgentWorkflow(request);
 const chart = calculateChart(input);

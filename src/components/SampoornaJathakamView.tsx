@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { GRANTHA_PAGE_COUNT } from '../engine/granthaPageMap.ts';
 import {
   Printer,
   Scale,
@@ -76,6 +77,8 @@ interface SampoornaJathakamProps {
   selectedPlanetId: string | null;
   onSelectPlanet: (planet: PlanetPosition) => void;
   externalPdfTrigger?: number;
+  /** సులభ పఠనం నుంచి ఒకే నొక్కుడుతో పూర్తి గ్రంథం డౌన్‌లోడ్ (పుటల సంఖ్య JATHAKAM_PDF_PAGES నుంచే) */
+  externalFullExport?: number;
 }
 
 const VARGA_TABS: { code: VargaDivision; labelTe: string; subtitleTe: string }[] = [
@@ -97,6 +100,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   selectedPlanetId,
   onSelectPlanet,
   externalPdfTrigger = 0,
+  externalFullExport = 0,
 }) => {
   const jathakam = useMemo(() => generateTeluguSampoornaJathakam(chart), [chart]);
   const provenance = useMemo(() => buildGranthaProvenance(chart), [chart]);
@@ -148,6 +152,48 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
   const [activeChapter, setActiveChapter] = useState<JathakamChapter>('all');
   const [selectedVarga, setSelectedVarga] = useState<VargaDivision>('D10');
   const [isPrintBookMode, setIsPrintBookMode] = useState<boolean>(false);
+
+  /** పండితుడి వ్యాఖ్యలు — జాతకానికి జోడించి localStorage లో నిల్వ (పుట 59 లో ముద్రణ). */
+  const remarksStorageKey = React.useMemo(
+    () => `jyotishyam:panditRemarks:${chart.input.name}|${chart.input.date}|${chart.input.time}`,
+    [chart.input.name, chart.input.date, chart.input.time]
+  );
+  const [panditRemarks, setPanditRemarks] = useState<string>("");
+  const [isRemarksOpen, setIsRemarksOpen] = useState<boolean>(false);
+
+  /** పఠన స్థాయి (స్క్రీన్&nbsp;పై పుస్తక పుటలను పెద్దగా చూడటానికి) — PDF ఎగుమతిపై ఎటువంటి ప్రభావం లేదు. */
+  const READER_ZOOMS = [1, 1.25, 1.5, 2] as const;
+  const [readerZoom, setReaderZoom] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('jyotishyam:granthaZoom') ?? '0');
+      return READER_ZOOMS.includes(saved as 1 | 1.25 | 1.5 | 2) ? saved : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const setReaderZoomPersist = (value: number) => {
+    setReaderZoom(value);
+    try {
+      window.localStorage.setItem('jyotishyam:granthaZoom', String(value));
+    } catch {
+      /* నిల్వ సాధ్యం కాకపోయినా ఈ సెషన్‌లో పనిచేస్తుంది */
+    }
+  };
+  useEffect(() => {
+    try {
+      setPanditRemarks(window.localStorage.getItem(remarksStorageKey) ?? "");
+    } catch {
+      setPanditRemarks("");
+    }
+  }, [remarksStorageKey]);
+  const handleRemarksChange = (value: string) => {
+    setPanditRemarks(value);
+    try {
+      window.localStorage.setItem(remarksStorageKey, value);
+    } catch {
+      /* నిల్వ సాధ్యం కాకపోయినా టైప్ చేసినది పుస్తకంలో కనిపిస్తుంది */
+    }
+  };
   const [remedySubFilter, setRemedySubFilter] = useState<
     'all' | 'mantra_dana' | 'ratna_rudraksha' | 'pancha_upaya'
   >('all');
@@ -171,10 +217,24 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
     // Switch to the Classical Book view so selected pages are rendered in DOM
     setIsPrintBookMode(true);
 
-    // Wait a short moment for DOM layout to settle
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // పుటలన్నీ DOM లోకి వచ్చేవరకు నిదానంగా ఎదురుచూడు — ఎప్పుడూ 46 పుటలే ఎగుమతి కావాలి.
+    for (let i = 0; i < 40; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const mounted = pdfBookContainerRef.current?.querySelectorAll('.classical-grantha-page').length ?? 0;
+      if (mounted >= GRANTHA_PAGE_COUNT) break;
+    }
 
     if (!pdfBookContainerRef.current) return;
+    const mountedPages = pdfBookContainerRef.current.querySelectorAll('.classical-grantha-page').length;
+    if (mountedPages < GRANTHA_PAGE_COUNT) {
+      setPdfProgress({
+        isExporting: false,
+        currentPage: 0,
+        totalPages: GRANTHA_PAGE_COUNT,
+        statusMessageTe: `పుస్తక పుటలు సిద్ధం కాలేదు (${mountedPages}/${GRANTHA_PAGE_COUNT}). మళ్లీ ప్రయత్నించండి.`,
+      });
+      return;
+    }
     try {
       await exportClassicalJathakaToPdf(
         pdfBookContainerRef.current,
@@ -185,12 +245,15 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       );
     } catch (err) {
       console.error('PDF export error:', err);
+      // గ్లిఫ్/ఫాంట్ లోపాలు స్పష్టమైన తెలుగు సందేశంతో వస్తాయి — అవి అలాగే చూపుతాము.
+      const message = err instanceof Error && /ఫాంట్|అక్షరాలు/.test(err.message)
+        ? err.message
+        : 'PDF డౌన్‌లోడ్‌లో అంతరాయం కలిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.';
       setPdfProgress({
         isExporting: false,
         currentPage: 0,
         totalPages: selectedPages.length,
-        statusMessageTe:
-          'PDF డౌన్‌లోడ్‌లో అంతరాయం కలిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.',
+        statusMessageTe: message,
       });
     }
   };
@@ -232,6 +295,13 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       setIsPrintSettingsOpen(true);
     }
   }, [externalPdfTrigger]);
+
+  // సులభ పఠనం → "పూర్తి గ్రంథం PDF": సెట్టింగ్స్ అడగకుండా నేరుగా 46 పుటలన్నీ ఎగుమతి.
+  useEffect(() => {
+    if (externalFullExport > 0) {
+      void handleConfirmPdfExport([]);
+    }
+  }, [externalFullExport]);
 
   const chapters = JATHAKAM_CHAPTERS;
 
@@ -320,7 +390,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={handleDownloadRealPdfBook}
+              onClick={() => void handleConfirmPdfExport([])}
               disabled={pdfProgress?.isExporting}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A96E] text-[#090C18] text-xs font-bold hover:bg-[#d8b97e] transition-colors cursor-pointer shadow-lg disabled:opacity-60"
             >
@@ -329,7 +399,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              సంపూర్ణ జాతక గ్రంథం — పూర్తి PDF డౌన్‌లోడ్ ({JATHAKAM_PDF_PAGES} పుటలు, A4)
+              పూర్తి గ్రంథం PDF — {JATHAKAM_PDF_PAGES} పుటలు (ఒకే నొక్కుడు)
             </button>
             <button
               onClick={() => setIsPrintSettingsOpen(true)}
@@ -355,7 +425,81 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
           </div>
         </div>
 
-        <div ref={pdfBookContainerRef} className="classical-pdf-preview-wrapper">
+        {isRemarksOpen && (
+          <div className="no-print mb-4 border border-[#C9A96E]/50 bg-[#10152A] rounded-xl p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-xs font-bold text-[#C9A96E]">
+                పండితుడి వ్యాఖ్యలు — పుస్తకం చివరి పుటలో ({JATHAKAM_PDF_PAGES}వ పుట) ముద్రణ అవుతాయి
+              </div>
+              <button
+                onClick={() => setIsRemarksOpen(false)}
+                className="text-[11px] px-2 py-1 rounded border border-[#C9A96E]/40 text-[#C9A96E] cursor-pointer"
+              >
+                మూసివేయి
+              </button>
+            </div>
+            <textarea
+              value={panditRemarks}
+              onChange={(e) => handleRemarksChange(e.target.value)}
+              rows={6}
+              placeholder="ఉదా: ఈ జాతకునికి 2027 శని గోచారం కీలకం. శనివారం పెద్దలతో నిర్ణయాలు తీసుకోవద్దు. 2027 మార్చిలో గృహప్రవేశం మంచిది…"
+              className="w-full bg-[#090C18] text-[#E8E2D0] text-[13px] leading-relaxed rounded-lg border border-[#C9A96E]/30 p-2.5 focus:outline-none focus:border-[#C9A96E]"
+              aria-label="పండితుడి వ్యాఖ్యలు"
+            />
+            <div className="text-[11px] text-[#9AA0B5] mt-1.5">
+              టైప్ చేసిన వెంటనే ఈ బ్రౌజర్‌లో ఈ జాతకానికి నిల్వ అవుతుంది · PDF డౌన్‌లోడ్‌లో కనిపిస్తుంది.
+            </div>
+          </div>
+        )}
+
+        <div className="no-print mb-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="text-[#C9A96E] font-bold">పఠన స్థాయి:</span>
+          <button
+            onClick={() => {
+              const i = READER_ZOOMS.indexOf(readerZoom as 1 | 1.25 | 1.5 | 2);
+              setReaderZoomPersist(READER_ZOOMS[Math.max(0, i - 1)]);
+            }}
+            className="min-w-[44px] min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/50 bg-[#090C18] text-[#C9A96E] font-bold cursor-pointer disabled:opacity-40"
+            disabled={readerZoom === READER_ZOOMS[0]}
+            aria-label="చిన్నగా చేయి"
+          >
+            A−
+          </button>
+          <span className="font-mono-tabular font-bold text-[#E8E2D0] min-w-[52px] text-center">
+            {Math.round(readerZoom * 100)}%
+          </span>
+          <button
+            onClick={() => {
+              const i = READER_ZOOMS.indexOf(readerZoom as 1 | 1.25 | 1.5 | 2);
+              setReaderZoomPersist(READER_ZOOMS[Math.min(READER_ZOOMS.length - 1, i + 1)]);
+            }}
+            className="min-w-[44px] min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/50 bg-[#090C18] text-[#C9A96E] font-bold cursor-pointer disabled:opacity-40"
+            disabled={readerZoom === READER_ZOOMS[READER_ZOOMS.length - 1]}
+            aria-label="పెద్దగా చేయి"
+          >
+            A+
+          </button>
+          {readerZoom !== 1 && (
+            <button
+              onClick={() => setReaderZoomPersist(1)}
+              className="min-h-[44px] px-3 rounded-lg border border-[#C9A96E]/30 text-[#9AA0B5] cursor-pointer"
+            >
+              సాధారణం (100%)
+            </button>
+          )}
+          <span className="text-[#9AA0B5] hidden sm:inline">
+            · డౌన్‌లోడ్ PDF ఎప్పుడూ 1:1 (A4) · ఇది కేవలం స్క్రీన్‌పై చదవడానికి
+          </span>
+        </div>
+
+        <div
+          ref={pdfBookContainerRef}
+          className="classical-pdf-preview-wrapper"
+          style={{
+            zoom: isPrintBookMode || pdfProgress?.isExporting ? undefined : readerZoom,
+            overflowX: 'auto',
+          }}
+        >
           <ClassicalJathakaPdfDocument
             chart={chart}
             jathakam={jathakam}
@@ -365,6 +509,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
             advancedAppendices={siddhantaAppendices}
             lifeChronicle={lifeChronicle}
             referrer={referrerBrand}
+            panditRemarks={panditRemarks}
           />
         </div>
       </div>
@@ -411,7 +556,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
 
           <div className="no-print pt-3 flex flex-wrap items-center justify-center gap-2.5">
             <button
-              onClick={handleDownloadRealPdfBook}
+              onClick={() => void handleConfirmPdfExport([])}
               disabled={pdfProgress?.isExporting}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A96E] text-[#090C18] text-xs sm:text-sm font-bold hover:bg-[#d8b97e] transition-colors cursor-pointer shadow-lg disabled:opacity-60"
             >
@@ -420,7 +565,16 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
               ) : (
                 <Download className="w-4 h-4 shrink-0" />
               )}
-              సంపూర్ణ జాతక గ్రంథం PDF ({JATHAKAM_PDF_PAGES} పుటలు · పూర్తి పుస్తకం)
+              PDF డౌన్‌లోడ్ — పూర్తి పుస్తకం ({JATHAKAM_PDF_PAGES} పుటలు · ఒకే నొక్కుడు)
+            </button>
+
+            <button
+              onClick={() => setIsRemarksOpen((v) => !v)}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer bg-[#090C18] text-[#C9A96E] border-[#C9A96E]/50 hover:bg-[#141932]"
+              title="పండితుడి వ్యాఖ్యలు — పుస్తకం చివరి పుటలో ముద్రణ అవుతాయి"
+            >
+              <FileText className="w-4 h-4 shrink-0" />
+              పండితుడి వ్యాఖ్యలు {panditRemarks.trim() ? '✓' : ''}
             </button>
 
             <button
@@ -806,7 +960,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-[10.5px]">
                         <thead>
-                          <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/35">
+                          <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/55">
                             <th className="text-left font-normal pb-1 w-20">పద్ధతి</th>
                             <th className="text-right font-normal pb-1 w-14">స్కోరు</th>
                             <th className="text-left font-normal pb-1 pl-3">గణన (సంఖ్యలతో)</th>
@@ -822,7 +976,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                               </td>
                               <td className="py-1.5 pl-3 text-[#EDE8E0]/70 leading-relaxed">
                                 {v.evidenceTe}
-                                <div className="text-[9.5px] text-[#EDE8E0]/30 mt-0.5">{v.ruleTe}</div>
+                                <div className="text-[9.5px] text-[#EDE8E0]/50 mt-0.5">{v.ruleTe}</div>
                               </td>
                             </tr>
                           ))}
@@ -849,7 +1003,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     )}
 
                     {d.pariseelanaTe.map((p, i) => (
-                      <p key={i} className="text-[9.5px] text-[#EDE8E0]/35 leading-relaxed">◦ {p}</p>
+                      <p key={i} className="text-[9.5px] text-[#EDE8E0]/55 leading-relaxed">◦ {p}</p>
                     ))}
                   </div>
                 </div>
@@ -4066,7 +4220,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   {sahayaka.rows.map((r) => (
                     <tr key={r.id} className="border-b border-white/5">
                       <td className="py-1.5 pr-2 text-[#EDE8E0] font-sans font-semibold whitespace-nowrap">
-                        {r.nameTe} <span className="text-[8.5px] text-[#EDE8E0]/35">{r.dignityTe}</span>
+                        {r.nameTe} <span className="text-[8.5px] text-[#EDE8E0]/55">{r.dignityTe}</span>
                       </td>
                       <td className="py-1.5 px-1 text-center text-[#EDE8E0]/50">{r.house}</td>
                       {SAHAYAKA_AREAS.map((a) => {

@@ -99,7 +99,7 @@ export function buildGranthaPrayoga(chart: CompleteChartResult): GranthaPrayogaR
     {
       granthaId: 'jataka-parijata',
       prayogaTe: 'భావాధిపతి స్థితి నుంచి భావ ఫలం, కారకత్వం',
-      phalaTe: `బలమైన భావం ${savMaxBhava} (SAV ${savMax}) · బలహీన భావం ${savMinBhava} (SAV ${savMin})`,
+      phalaTe: `బలమైన భావం ${savMaxBhava} (సర్వాష్టక ${savMax} బిందువులు) · బలహీన భావం ${savMinBhava} (సర్వాష్టక ${savMin} బిందువులు)`,
       applicable: true,
     },
     {

@@ -191,7 +191,7 @@ export const JathakamBookShell: React.FC<JathakamBookShellProps> = ({
                     <span
                       className={
                         'mt-[1px] w-[16px] shrink-0 font-mono-tabular text-[9.5px] ' +
-                        (active ? 'text-[#E4C68C]' : 'text-[#EDE8E0]/30')
+                        (active ? 'text-[#E4C68C]' : 'text-[#EDE8E0]/50')
                       }
                     >
                       {String(i + 1).padStart(2, '0')}
@@ -253,12 +253,12 @@ export const JathakamBookShell: React.FC<JathakamBookShellProps> = ({
             {tocOpen && (
               <div className="px-4 py-3.5 sm:px-5">
                 <div className="relative mb-2.5">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#EDE8E0]/35" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#EDE8E0]/55" />
                   <input
                     value={query}
                     onChange={(ev) => setQuery(ev.target.value)}
                     placeholder="అధ్యాయం లేదా విషయం వెతకండి (ఉదా. వివాహం, షడ్బల, దశ)"
-                    className="w-full rounded-lg border border-white/12 bg-[#070A14] py-2 pl-8 pr-3 text-[11.5px] text-[#EDE8E0] placeholder:text-[#EDE8E0]/30 focus:border-[#D9B97B]/60 focus:outline-none"
+                    className="w-full rounded-lg border border-white/12 bg-[#070A14] py-2 pl-8 pr-3 text-[11.5px] text-[#EDE8E0] placeholder:text-[#EDE8E0]/50 focus:border-[#D9B97B]/60 focus:outline-none"
                   />
                 </div>
                 <ol className="grid gap-1 sm:grid-cols-2">
@@ -286,7 +286,7 @@ export const JathakamBookShell: React.FC<JathakamBookShellProps> = ({
                             <button
                               type="button"
                               onClick={() => setOpenSubs((m) => ({ ...m, [e.id]: !m[e.id] }))}
-                              className="flex w-7 items-center justify-center border-l border-white/[0.06] text-[#EDE8E0]/35 hover:text-[#E4C68C]"
+                              className="flex w-7 items-center justify-center border-l border-white/[0.06] text-[#EDE8E0]/55 hover:text-[#E4C68C]"
                               title="ఉపాంశాలు"
                             >
                               <ChevronRight

@@ -63,7 +63,7 @@ export default function YoginiDashaPanel({ chart }: { chart: CompleteChartResult
         ))}
       </div>
 
-      <div className="text-[10px] text-[#EDE8E0]/35 leading-snug">{report.sourceTe}</div>
+      <div className="text-[10px] text-[#EDE8E0]/55 leading-snug">{report.sourceTe}</div>
     </section>
   );
 }

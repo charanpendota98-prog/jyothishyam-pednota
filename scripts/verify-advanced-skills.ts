@@ -20,7 +20,8 @@ function data<K extends AdvancedSkillData['kind']>(output: SkillOutput, kind: K)
 const input: BirthInput = { name: 'Synthetic advanced fixture', date: '1998-05-14', time: '08:45:00', lat: 17.385, lng: 78.4867, tzOffsetHours: 5.5, timezone: 'Asia/Kolkata', city: 'Hyderabad', country: 'India', ayanamsa: 'lahiri', houseSystem: 'whole_sign' };
 const request = { input, asOf: '2026-12-20', lang: 'en', tradition: 'vedic', workflow: 'complete' };
 const reference = new Date('2026-12-20T12:00:00Z');
-check(AGENT_CATALOG.version === '1.2.0' && SKILLS.length === 15 && WORKFLOWS.length === 8, 'Public version and capabilities updated');
+// కేటలాగ్ పెరిగినప్పుడు ఈ సంఖ్యలు కూడా పెరగాలి — తగ్గితే skill/ఏజెంట్ తొలగించినట్లు.
+check(AGENT_CATALOG.version === '1.3.0' && SKILLS.length === 21 && WORKFLOWS.length === 11, 'Public version and capabilities updated');
 check(new Set(SKILLS.map((skill) => skill.id)).size === SKILLS.length, 'Registry IDs unique');
 for (const workflow of WORKFLOWS) {
   const ids = ['chart', ...workflow.skills, 'synthesis', 'review'];

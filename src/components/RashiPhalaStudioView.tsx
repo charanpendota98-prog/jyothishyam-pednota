@@ -512,7 +512,7 @@ export default function RashiPhalaStudioView({ chart, lang = 'te' }: Props) {
               </div>
             </div>
 
-            <div className="text-[10px] text-[#EDE8E0]/35 leading-snug">{day.sourceNoteTe}</div>
+            <div className="text-[10px] text-[#EDE8E0]/55 leading-snug">{day.sourceNoteTe}</div>
           </>
         )}
 

@@ -943,7 +943,18 @@ function computeRiseSet(
 ): RiseSetTimes {
   const midnightJd = localMidnightJd(dateISO, tzOffsetHours);
   const sunriseJd = searchEvent(Astronomy.Body.Sun, +1, midnightJd, lat, lng, 1.5, convention);
-  const sunsetJd = searchEvent(Astronomy.Body.Sun, -1, midnightJd, lat, lng, 1.5, convention);
+  // సూర్యాస్తమయం సూర్యోదయం తర్వాతే వెతకాలి. అర్ధరాత్రి నుంచి వెతికితే — స్థానిక
+  // అర్ధరాత్రి తర్వాత మొదటి అస్తమయం *మునుపటి* పగటికి చెందినదై ఉండవచ్చు (అక్షాంశం/
+  // టైమ్‌జోన్ సరిపోని చోట); అప్పుడు "పగలు 4 గంటలు" లాంటి అసంభవ విలువ వస్తుంది.
+  const sunsetJd = searchEvent(
+    Astronomy.Body.Sun,
+    -1,
+    sunriseJd ?? midnightJd,
+    lat,
+    lng,
+    1.5,
+    convention
+  );
   // చంద్రోదయ/చంద్రాస్తమయం — పంచాంగ దినం (సూర్యోదయం → మరుసటి సూర్యోదయం)
   // లోని మొదటి ఘటన. డ్రిక్ పంచాంగం కూడా ఇదే గీతను వాడుతుంది (drik-panchanga
   // `_moon_event_in_window`). సూర్యోదయానికి కొన్ని నిమిషాల ముందు/తర్వాత

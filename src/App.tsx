@@ -1,5 +1,4 @@
 import { CUSTOMER_WORKSPACES } from './reports/readerNavigation.ts';
-import { ReaderJathakamView } from './components/ReaderJathakamView.tsx';
 import { ReaderBirthDetails } from './components/ReaderBirthDetails.tsx';
 import { HomeView } from './components/HomeView.tsx';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
@@ -29,6 +28,7 @@ import {
   SouthIndianKundaliSvg,
 } from './components/ChartsSvg.tsx';
 import { JATHAKAM_SECTION_COUNT } from './components/jathakaBookMeta.tsx';
+import { JATHAKAM_PDF_PAGES } from './components/ClassicalJathakaPdfDocument.tsx';
 import { JathakamBookShell } from './components/JathakamBookShell.tsx';
 import { HinduCalendarView } from './components/HinduCalendarView.tsx';
 import { AccuracyLedgerPanel } from './components/AccuracyLedgerPanel.tsx';
@@ -96,6 +96,7 @@ const RoyalWhatsAppSummaryModal = lazy(() =>
   import('./components/RoyalWhatsAppSummaryModal.tsx').then((m) => ({ default: m.RoyalWhatsAppSummaryModal }))
 );
 import BirthTimeInput from './components/BirthTimeInput';
+import { describeChartErrorTe } from './engine/chartErrorTe.ts';
 
 const SampoornaJathakamView = lazy(() =>
   import('./components/SampoornaJathakamView.tsx').then((m) => ({ default: m.SampoornaJathakamView }))
@@ -230,14 +231,18 @@ const PROFILE_SESSION_HEADERS: Record<string, string> = {
   'X-Profile-Session': resolveProfileSessionId(),
 };
 
+/**
+ * ఉదాహరణ (DEMO) ప్రొఫైల్స్ — **పూర్తిగా కల్పితం**. ఇవి సర్వర్ సీడ్‌లతో ఒకేలా ఉంటాయి.
+ * పబ్లిక్ రిపోజిటరీలో ఏ నిజమైన వ్యక్తి పేరు/తేదీ/సమయం ఉండకూడదు.
+ */
 const INITIAL_PROFILES: BirthInput[] = [
   {
-    id: 'charan-telugu-jathakam',
-    name: 'చరణ్ పెందోట (Charan Pendota)',
+    id: 'demo-1',
+    name: 'ఉదాహరణ జాతకం 1 — రాము కుమార్ (Demo 1)',
     gender: 'male',
-    date: '1998-05-14',
-    time: '08:45:00',
-    lat: 17.3850,
+    date: '1990-01-01',
+    time: '12:00:00',
+    lat: 17.385,
     lng: 78.4867,
     tzOffsetHours: 5.5,
     timezone: 'Asia/Kolkata',
@@ -245,14 +250,30 @@ const INITIAL_PROFILES: BirthInput[] = [
     country: 'తెలంగాణ, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'సంపూర్ణ తెలుగు జాతక చక్రం — ద్వాదశ భావ ఫలితాలు, వింశోత్తరి దశా-అంతర్దశలు, మరియు రాజయోగ పరిశీలన.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — మీ సొంత జన్మ వివరాలు ఇవ్వండి.',
   },
   {
-    id: 'srinivas-visakhapatnam',
-    name: 'డా. శ్రీనివాస రావు (Dr. Srinivasa Rao)',
+    id: 'demo-2',
+    name: 'ఉదాహరణ జాతకం 2 — సీతా లక్ష్మి (Demo 2)',
+    gender: 'female',
+    date: '1985-06-15',
+    time: '06:30:00',
+    lat: 16.5062,
+    lng: 80.648,
+    tzOffsetHours: 5.5,
+    timezone: 'Asia/Kolkata',
+    city: 'విజయవాడ (Vijayawada)',
+    country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
+    ayanamsa: 'lahiri',
+    houseSystem: 'whole_sign',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — ఉదయం జననం.',
+  },
+  {
+    id: 'demo-3',
+    name: 'ఉదాహరణ జాతకం 3 — వెంకట్ రావు (Demo 3)',
     gender: 'male',
-    date: '1991-11-08',
-    time: '06:42',
+    date: '1978-11-20',
+    time: '20:45:00',
     lat: 17.6868,
     lng: 83.2185,
     tzOffsetHours: 5.5,
@@ -261,40 +282,23 @@ const INITIAL_PROFILES: BirthInput[] = [
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'దశాంశ (D10) ఉద్యోగ-రాజయోగ పరిశీలన మరియు గురు-శని అంతర్దశ విశ్లేషణ.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — రాత్రి జననం.',
   },
   {
-    id: 'lakshmi-vijayawada',
-    name: 'శ్రీమతి లక్ష్మీ ప్రసన్న (Smt. Lakshmi Prasanna)',
+    id: 'demo-4',
+    name: 'ఉదాహరణ జాతకం 4 — అనన్య (Demo 4)',
     gender: 'female',
-    date: '1995-08-14',
-    time: '09:30',
-    lat: 16.5062,
-    lng: 80.6480,
+    date: '2001-03-08',
+    time: '09:15:00',
+    lat: 13.6288,
+    lng: 79.4192,
     tzOffsetHours: 5.5,
     timezone: 'Asia/Kolkata',
-    city: 'ఎన్టీఆర్ జిల్లా (Vijayawada)',
+    city: 'తిరుపతి (Tirupati)',
     country: 'ఆంధ్రప్రదేశ్, భారతదేశం',
     ayanamsa: 'lahiri',
     houseSystem: 'whole_sign',
-    notes: 'నవాంశ (D9) వివాహ పొందిక, అష్టకూట గుణ నిర్ణయం మరియు శుక్ర మహాదశ ఫలితాలు.',
-  },
-  {
-    id: 'swami-vivekananda-archive',
-    name: 'స్వామి వివేకానంద (Swami Vivekananda)',
-    gender: 'male',
-    date: '1863-01-12',
-    time: '06:33',
-    lat: 22.5726,
-    lng: 88.3639,
-    // Historical birth-time convention is unverified; keep the legacy offset
-    // rather than silently assuming IANA local-mean-time conversion.
-    tzOffsetHours: 5.5,
-    city: 'కోల్‌కతా (Kolkata)',
-    country: 'భారతదేశం',
-    ayanamsa: 'lahiri',
-    houseSystem: 'whole_sign',
-    notes: 'ధనుర్లగ్న ఆదర్శ జాతక చక్రం — హంస మహాపురుష యోగం & రాజయోగ ప్రమాణం.',
+    notes: 'కల్పిత ఉదాహరణ ప్రొఫైల్ — 2000ల తర్వాత జననం.',
   },
 ];
 
@@ -323,7 +327,11 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isMobileBirthFormOpen, setIsMobileBirthFormOpen] = useState<boolean>(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [externalPdfTrigger, setExternalPdfTrigger] = useState<number>(0);
+  // సులభ పఠనం → పూర్తి గ్రంథం (పుటల సంఖ్య JATHAKAM_PDF_PAGES నుంచే) ఒకే నొక్కుడుతో
+  const [granthaFullExport, setGranthaFullExport] = useState<number>(0);
+  // డీప్-లింక్: `?pdf=1` తెరిచినప్పుడు నేరుగా సంపూర్ణ జాతకం తెరిచి, పూర్తి గ్రంథ PDF ఎగుమతి మొదలుపెడుతుంది
+  // (పంచుకోగల లింక్ + ఆటోమేటిక్ తనిఖీ కోసం; సాధారణ వినియోగంలో ఏమీ మారదు).
+  const autoPdfStarted = useRef(false);
   const [isRoyalCardOpen, setIsRoyalCardOpen] = useState<boolean>(false);
   const [isToolDirectoryOpen, setIsToolDirectoryOpen] = useState<boolean>(false);
   const [toolQuery, setToolQuery] = useState('');
@@ -338,10 +346,19 @@ export default function App() {
     currentInputJson !== lastAppliedJson.current &&
     currentInputJson !== fabSnoozeJson;
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('pdf') !== '1') return;
+    if (autoPdfStarted.current) return;
+    autoPdfStarted.current = true;
+    setActiveTab('jathaka_book');
+    setGranthaFullExport((n) => n + 1);
+  }, []);
+
   const handleTriggerFullPdfDownload = () => {
     setActiveTab('jathaka_book');
     setIsMobileMenuOpen(false);
-    setExternalPdfTrigger((prev) => prev + 1);
+    setGranthaFullExport((prev) => prev + 1);
   };
 
   useEffect(() => {
@@ -531,7 +548,7 @@ export default function App() {
   }[] = [
     { id: 'home', labelTe: 'హోమ్', shortTe: 'హోమ్', labelEn: 'Home', icon: <Home className="w-5 h-5" /> },
     { id: 'birth_details', labelTe: 'జన్మ వివరాలు', shortTe: 'జన్మ వివరాలు', labelEn: 'Birth details', icon: <Compass className="w-5 h-5" /> },
-    { id: 'technical_book', labelTe: 'సంపూర్ణ జాతక గ్రంథం (46 పుటలు · PDF)', shortTe: 'గ్రంథం 46', labelEn: 'Complete Jathaka Grantha (46 pages)', icon: <Layers className="w-5 h-5" /> },
+    { id: 'technical_book', labelTe: `సంపూర్ణ జాతక గ్రంథం (${JATHAKAM_PDF_PAGES} పుటలు · PDF)`, shortTe: `గ్రంథం ${JATHAKAM_PDF_PAGES}`, labelEn: `Complete Jathaka Grantha (${JATHAKAM_PDF_PAGES} pages)`, icon: <Layers className="w-5 h-5" /> },
     {
       id: 'premium',
       labelTe: 'ప్రీమియం సంప్రదింపు స్టూడియో',
@@ -548,9 +565,9 @@ export default function App() {
     },
     {
       id: 'jathaka_book',
-      labelTe: 'సులభ పఠనం (సంక్షిప్త జాతకం)',
-      shortTe: 'సులభ పఠనం',
-      labelEn: 'Simple reading (summary)',
+      labelTe: `సంపూర్ణ జాతకం (${JATHAKAM_PDF_PAGES} పుటల పూర్తి పుస్తకం)`,
+      shortTe: 'సంపూర్ణ జాతకం',
+      labelEn: 'Complete horoscope (full book)',
       icon: <BookOpen className="w-5 h-5" />,
     },
     {
@@ -689,6 +706,19 @@ export default function App() {
   ];
 
   const primaryNavItems = CUSTOMER_WORKSPACES.map((id) => navItems.find((item) => item.id === id)!);
+  // ఏ పుట తెరిచినా ఒకే “పేజీ రైల్”: పేరు + జాతక వివరాలు (ప్రతి పుటకు ఒకే నమూనా)
+  // దిగువ నావిగేషన్: 5 స్థానాలు, ప్రతి లేబుల్ 5 అక్షరాల లోపు (ఫోన్‌లో కత్తిరించబడదు)
+  const bottomNavLabels: Record<string, { te: string; en: string }> = {
+    home: { te: 'హోమ్', en: 'Home' },
+    jathaka_book: { te: 'జాతకం', en: 'Chart' },
+    birth_details: { te: 'జననం', en: 'Birth' },
+    hindu_calendar: { te: 'పంచాంగం', en: 'Panchangam' },
+  };
+  const activePageLabel = (() => {
+    const hit = navItems.find((item) => item.id === activeTab);
+    if (hit) return lang === 'te' ? hit.labelTe : hit.labelEn;
+    return activeTab === 'home' ? (lang === 'te' ? 'హోమ్' : 'Home') : activeTab;
+  })();
   const readerMode = activeTab === 'jathaka_book' || activeTab === 'birth_details';
 
   return (
@@ -778,7 +808,7 @@ export default function App() {
 
       {/* Mobile Slide-Down Full Menu Drawer (Phone & Tablet) */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden sticky top-[57px] z-30 bg-[#0F1326] border-b-2 border-[#C9A96E]/50 px-4 py-4 space-y-4 shadow-2xl no-print">
+        <div className="lg:hidden sticky top-[57px] z-30 max-h-[72vh] overflow-y-auto overscroll-contain bg-[#0F1326] border-b-2 border-[#C9A96E]/50 px-4 py-4 space-y-4 shadow-2xl no-print">
           <div className="text-[11px] font-mono-tabular uppercase tracking-wider text-[#C9A96E] font-semibold">
             ప్రధాన విభాగాలు (Main Navigation Menu)
           </div>
@@ -811,7 +841,7 @@ export default function App() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#C9A96E] text-[#090C18] rounded-lg shadow-md hover:bg-[#d8b97e] transition-colors cursor-pointer"
             >
               <Printer className="w-5 h-5" />
-              సంపూర్ణ జాతక గ్రంథం PDF (46 పుటలు)
+              {`సంపూర్ణ జాతక గ్రంథం PDF (${JATHAKAM_PDF_PAGES} పుటలు)`}
             </button>
 
             <div className="flex items-center bg-[#090C18] p-1 rounded-lg border border-white/10">
@@ -841,6 +871,10 @@ export default function App() {
       <div className="kpi-band px-3 sm:px-5 lg:px-7 py-2.5 no-print">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <div className="kpi-chip kpi-chip--page">
+              <span className="kpi-label">పుట</span>
+              <span className="kpi-value gold">{activePageLabel}</span>
+            </div>
             <div className="kpi-chip">
               <span className="kpi-label">జాతకుడు</span>
               <span className="kpi-value max-w-[150px]">{chart.input.name}</span>
@@ -886,7 +920,7 @@ export default function App() {
           <div className="hidden sm:flex flex-wrap items-center gap-2">
             <button onClick={handleTriggerFullPdfDownload} className="gold-btn cursor-pointer">
               <Printer className="w-5 h-5" />
-              గ్రంథం PDF (46 పుటలు)
+              {`గ్రంథం PDF (${JATHAKAM_PDF_PAGES} పుటలు)`}
             </button>
 
             <button
@@ -920,8 +954,16 @@ export default function App() {
       </div>
       )}
 
+      {/* కీబోర్డ్/స్క్రీన్ రీడర్ వాడేవారికి — నేరుగా ప్రధాన భాగానికి దూకే లింక్ */}
+      <a
+        href="#main-workspace"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[#C9A96E] focus:text-[#05060E] focus:font-bold focus:text-sm"
+      >
+        ప్రధాన విషయానికి దూకండి
+      </a>
+
       {/* Main Workspace Container */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+      <main id="main-workspace" tabIndex={-1} className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
         <WorkspaceBoundary>
         <Suspense fallback={<ViewLoadingFallback />}>
         {activeTab === 'home' && (
@@ -943,7 +985,22 @@ export default function App() {
             onNavigate={(id) => setActiveTab(id as ActiveWorkspaceTab)}
           />
         )}
-        {activeTab === 'jathaka_book' && <ReaderJathakamView input={birthInput} tradition={tradition} lang={lang} onLang={setLang} onEdit={() => setActiveTab('birth_details')} onUpdate={(input) => { setBirthInput(input); setSaveNotice(null); }} externalPdfTrigger={externalPdfTrigger} onPdfTriggerHandled={() => setExternalPdfTrigger(0)} />}
+        {activeTab === 'jathaka_book' && (
+          <div className="pt-2">
+            <JathakamBookShell
+              titleTe="సంపూర్ణ జాతక గ్రంథం — పూర్తి పుస్తకం"
+              subtitleTe={`${chart.input.name || 'జాతకుడు'} · ${chart.input.date} ${chart.input.time} · 12 భాగాలు · ${JATHAKAM_SECTION_COUNT} అధ్యాయాలు ఇక్కడే. పైన ‘పూర్తి గ్రంథం PDF’ బటన్ నొక్కితే ${JATHAKAM_PDF_PAGES} పుటల పుస్తకం డౌన్‌లోడ్ అవుతుంది.`}
+            >
+              <SampoornaJathakamView
+                chart={chart}
+                selectedPlanetId={selectedPlanetId}
+                onSelectPlanet={(p) => setSelectedPlanetId(p.id)}
+                lang={lang}
+                externalFullExport={granthaFullExport}
+              />
+            </JathakamBookShell>
+          </div>
+        )}
         {activeTab === 'birth_details' && <ReaderBirthDetails input={birthInput} tradition={tradition} lang={lang} savedProfiles={savedProfiles} onSave={handleSaveProfile} onDelete={handleDeleteProfile} onLoadProfile={(p) => setBirthInput(p)} onApply={(input, nextTradition) => { setBirthInput(input); setTradition(nextTradition); setActiveTab('jathaka_book'); }} onCancel={() => setActiveTab('jathaka_book')} />}
 
         {activeTab === 'premium' && (
@@ -1346,7 +1403,7 @@ export default function App() {
                   </div>
                   {chartCalculation.error && (
                     <p role="alert" className="text-xs text-amber-300 bg-amber-950/30 border border-amber-400/30 rounded-lg px-3 py-2">
-                      జనన సమయాన్ని లెక్కించలేకపోయాం: {chartCalculation.error}. సరైన UTC offset ఎంచుకోండి లేదా స్థానిక సమయాన్ని సరిచేయండి.
+                      జనన సమయాన్ని లెక్కించలేకపోయాం. {describeChartErrorTe(chartCalculation.error)}
                     </p>
                   )}
 
@@ -1967,6 +2024,7 @@ export default function App() {
                 selectedPlanetId={selectedPlanetId}
                 onSelectPlanet={(p) => setSelectedPlanetId(p.id)}
                 lang={lang}
+                externalFullExport={granthaFullExport}
               />
             </JathakamBookShell>
           </div>
@@ -2181,7 +2239,7 @@ export default function App() {
             Jyotishyam · {lang === 'te' ? 'మీ వ్యక్తిగత జాతకం' : 'Your personal horoscope'}
           </span>
           <div className="flex flex-wrap items-center gap-4">
-            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'సులభ పఠనం' : 'Simple reading'}</button>
+            <button onClick={() => setActiveTab('jathaka_book')}>{lang === 'te' ? 'సంపూర్ణ జాతకం' : 'Complete horoscope'}</button>
             <button onClick={() => setActiveTab('birth_details')}>{lang === 'te' ? 'జన్మ వివరాలు' : 'Birth details'}</button>
           </div>
         </div>
@@ -2208,7 +2266,7 @@ export default function App() {
                 </h2>
                 <p className="mt-1 text-xs text-[#EDE8E0]/55">
                   {lang === 'te'
-                    ? 'సులభ పఠనానికి ‘సులభ పఠనం’ చాలు. పూర్తి 46-పుటల పుస్తకం — సంపూర్ణ జాతక గ్రంథం — ఇక్కడ ఉంది.'
+                    ? 'పూర్తి 46-పుటల పుస్తకం — సంపూర్ణ జాతక గ్రంథం — మొదటి ట్యాబ్‌లో ఉంది.'
                     : 'The complete horoscope is the main reading. Optional research and calculation references are kept here.'}
                 </p>
               </div>
@@ -2228,7 +2286,7 @@ export default function App() {
                   value={toolQuery}
                   onChange={(event) => setToolQuery(event.target.value)}
                   placeholder={lang === 'te' ? 'జాతకం, పంచాంగం, వివాహం, వాస్తు… వెతకండి' : 'Search chart, panchanga, matching, vastu…'}
-                  className="w-full bg-transparent text-sm text-[#F4F0E8] outline-none placeholder:text-[#EDE8E0]/35"
+                  className="w-full bg-transparent text-sm text-[#F4F0E8] outline-none placeholder:text-[#EDE8E0]/55"
                 />
               </label>
             </div>
@@ -2308,8 +2366,8 @@ export default function App() {
                   >
                     {item.icon}
                   </span>
-                  <span className="text-[9.5px] leading-tight truncate max-w-full font-medium">
-                    {lang === 'te' ? item.shortTe : item.labelEn}
+                  <span className="max-w-full text-center text-[11px] font-medium leading-tight">
+                    {lang === 'te' ? bottomNavLabels[item.id]?.te ?? item.shortTe : bottomNavLabels[item.id]?.en ?? item.labelEn}
                   </span>
                 </button>
               );

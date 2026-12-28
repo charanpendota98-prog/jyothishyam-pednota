@@ -64,6 +64,12 @@ export const ClassicalAiView: React.FC<ClassicalAiViewProps> = ({
   const [engineBadge, setEngineBadge] = useState<string>(
     'బృహత్ పరాశర హోరా శాస్త్రం · ఫలదీపిక · సారావళి ప్రమాణం'
   );
+  /**
+   * AI అందుబాటులో లేకపోతే ఏమి జరిగిందో యూజర్‌కి స్పష్టంగా చెప్పాలి.
+   * (నిశ్శబ్దంగా శాస్త్ర గణనకు మారితే, ఆ వచనం AI రాసినదా, గణన నుంచి వచ్చినదా అనే
+   *  సందేహం మిగులుతుంది.) ఇక్కడ ఉన్నివి మాత్రమే కారణాలు — ఊహించినవి కావు.
+   */
+  const [aiFallbackNotice, setAiFallbackNotice] = useState<string | null>(null);
 
   const [chatQuestion, setChatQuestion] = useState('');
   const [isAsking, setIsAsking] = useState(false);
@@ -96,11 +102,25 @@ export const ClassicalAiView: React.FC<ClassicalAiViewProps> = ({
         const data = await res.json();
         if (data.report) setReportData(data.report);
         if (data.passages) setPassages(data.passages);
-        setEngineBadge(
-          data.engineMode === 'gemini-rag-synthesis'
-            ? 'Gemini 3.8 Flash · తెలుగు జ్యోతిష్య శాస్త్ర విశ్లేషణ'
-            : 'బృహత్ పరాశర హోరా శాస్త్ర ప్రమాణం'
-        );
+        // మోడల్ పేరు సర్వర్ చెప్పినదే చూపిస్తాము — ఊహించిన/ఉనికిలో లేని పేర్లు కాదు.
+        if (data.engineMode === 'gemini-rag-synthesis') {
+          setEngineBadge(
+            data.model
+              ? `Gemini (${data.model}) · తెలుగు జ్యోతిష్య శాస్త్ర విశ్లేషణ`
+              : 'Gemini · తెలుగు జ్యోతిష్య శాస్త్ర విశ్లేషణ'
+          );
+          setAiFallbackNotice(null);
+        } else {
+          setEngineBadge('బృహత్ పరాశర హోరా శాస్త్రం · ఫలదీపిక ప్రమాణం');
+          const reason: string | undefined = data.aiFallbackReason;
+          setAiFallbackNotice(
+            reason === 'no-api-key'
+              ? 'AI సేవ అమర్చబడలేదు (GEMINI_API_KEY లేదు) — క్రింది విశ్లేషణ శాస్త్ర గణన నుంచి నేరుగా వచ్చింది, AI రాసినది కాదు.'
+              : reason === 'model-error'
+                ? 'AI సేవ ఈ క్షణం సమాధానం ఇవ్వలేదు (మోడల్ లోపం) — క్రింది విశ్లేషణ శాస్త్ర గణన నుంచి వచ్చింది.'
+                : 'AI సమాధానం ఖాళీగా వచ్చింది — క్రింది విశ్లేషణ శాస్త్ర గణన నుంచి వచ్చింది.'
+          );
+        }
       }
     } catch {
       // Fallback already populated
@@ -168,6 +188,14 @@ export const ClassicalAiView: React.FC<ClassicalAiViewProps> = ({
             <div className="text-xs font-mono-tabular text-[#C9A96E]">
               {engineBadge}
             </div>
+            {aiFallbackNotice && (
+              <p
+                role="status"
+                className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#F0C97A] bg-[#C9A96E]/10 border border-[#C9A96E]/40 rounded-lg px-3 py-2"
+              >
+                ⚠️ {aiFallbackNotice}
+              </p>
+            )}
             <h2 className="text-2xl font-display font-bold text-[#EDE8E0] mt-1">
               {reportData.title}
             </h2>

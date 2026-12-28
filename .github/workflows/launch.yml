@@ -1,0 +1,132 @@
+# జ్యోతిష్యం — GitHub నుంచే లాంచ్ (మాన్యువల్, ఒక్క క్లిక్)
+#
+#  • image  → Docker ఇమేజ్‌ను GHCR కు పంపుతుంది (మన సర్వర్ `docker compose pull` చేసుకుంటుంది)
+#  • laptop → ఆ ల్యాప్‌టాప్ machineId కే సంతకం చేసిన machine-locked జిప్ (artifact)
+#
+# ఇది ఏదీ దానంతట అది డిప్లాయ్ చేయదు — మనం నొక్కినప్పుడే నడుస్తుంది.
+name: Launch package
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'image = సర్వర్ కోసం డోకర్ ఇమేజ్ · laptop = machine-locked జిప్'
+        type: choice
+        options: [image, laptop]
+        default: image
+      label:
+        description: 'ఎవరికి (laptop కి మాత్రమే) — ఉదా. "చరణ్ — ల్యాప్‌టాప్ 1"'
+        required: false
+        default: 'ల్యాప్‌టాప్'
+      machine:
+        description: 'ఆ ల్యాప్‌టాప్ machineId (npm run machine:id) — ఉదా. JY-EA97…'
+        required: false
+        default: ''
+      days:
+        description: 'లైసెన్స్ గడువు (రోజులు)'
+        required: false
+        default: '3650'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: launch-${{ github.ref }}-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: ${{ inputs.target == 'image' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: GHCR కు లాగిన్
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: ఇమేజ్ బిల్డ్ & పుష్
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: సారాంశం
+        run: |
+          {
+            echo '## డోకర్ ఇమేజ్ సిద్ధం'
+            echo ''
+            echo '```'
+            echo "ghcr.io/${{ github.repository }}:latest"
+            echo "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+            echo '```'
+            echo ''
+            echo 'సర్వర్‌లో: `docker compose pull && docker compose up -d`'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  laptop:
+    if: ${{ inputs.target == 'laptop' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JYOTHISHYA_KEY_DIR: ${{ github.workspace }}/.license-keys
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: డిపెండెన్సీలు
+        run: npm ci --no-audit --no-fund
+      - name: ప్రైవేట్ కీ (సీక్రెట్ నుంచి — లాగ్‌లో కనిపించదు)
+        env:
+          LICENSE_KEY: ${{ secrets.JYOTHISHYA_LICENSE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$LICENSE_KEY" ]; then
+            echo "::error::సీక్రెట్ JYOTHISHYA_LICENSE_PRIVATE_KEY లేదు (Settings → Secrets → Actions)."
+            exit 1
+          fi
+          mkdir -p "$JYOTHISHYA_KEY_DIR"
+          umask 077
+          printf '%s' "$LICENSE_KEY" > "$JYOTHISHYA_KEY_DIR/private.pem"
+          chmod 600 "$JYOTHISHYA_KEY_DIR/private.pem"
+          npx tsx tools/license/pubkey.ts
+      - name: బిల్డ్ + machine-locked ప్యాకేజీ
+        run: |
+          npm run build
+          npm run package:laptop -- \
+            --to "${{ inputs.label }}" \
+            --machine "${{ inputs.machine }}" \
+            --days "${{ inputs.days }}" \
+            --out release/laptop
+      - name: కీలు తుడిచివేయడం (job ముగిసే ముందే)
+        if: always()
+        run: rm -rf "$JYOTHISHYA_KEY_DIR"
+      - name: జిప్‌గా పంపడం
+        uses: actions/upload-artifact@v4
+        with:
+          name: jyotishyam-laptop-${{ github.run_id }}
+          path: release/laptop
+          retention-days: 7
+          if-no-files-found: error
+      - name: సారాంశం
+        run: |
+          {
+            echo '## ల్యాప్‌టాప్ ప్యాకేజీ సిద్ధం'
+            echo ''
+            echo 'Artifact డౌన్‌లోడ్ చేయండి → ఈ ల్యాప్‌టాప్ ఐడీకే లాక్ చేయబడింది.'
+            echo ''
+            echo 'పంపే ముందు AES-256 పాస్‌వర్డ్ జిప్ చేయండి (docs/LOCAL-LAUNCH.md చూడండి).'
+          } >> "$GITHUB_STEP_SUMMARY"

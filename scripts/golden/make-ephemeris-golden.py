@@ -41,8 +41,10 @@ AYANAMSA_MODES = {
 
 CASES = [
     # (iso_utc, lat, lon, label)
+    # ఆమోద జాతకం (acceptance chart) — Charan 06-08-1998 09:10 IST, సిద్దిపేట
+    ("1998-08-06T03:40:00", 18.1019, 78.8521, "Acceptance chart — Charan 1998-08-06 09:10 IST Siddipet"),
     ("2026-10-22T17:25:00", 17.3843, 78.4583, "mkjxc 2026-10-22 22:55 IST Hyderabad"),
-    ("1998-05-14T03:15:00", 17.3850, 78.4867, "Charan 1998-05-14 08:45 IST Hyderabad"),
+    ("1998-05-14T03:15:00", 17.3850, 78.4867, "Reference chart 1998-05-14 08:45 IST Hyderabad"),
     ("1947-08-14T18:30:00", 28.6519, 77.2315, "Nadi sample 1947-08-15 00:00 IST Delhi"),
     ("1988-09-21T04:48:00", 29.1024, 75.9625, "Year forecast 1988-09-21 10:18 IST Hansi"),
     ("2000-01-01T12:00:00", 51.4779, 0.0000, "J2000 Greenwich"),
@@ -78,6 +80,12 @@ for iso, lat, lon, label in CASES:
         xx, _ = swe.calc_ut(jd, pid, FLAGS)
         pos[name] = round(xx[0], 6)
     pos["Ketu"] = round((pos["Rahu"] + 180.0) % 360.0, 6)
+    # మధ్యమ (mean) రాహు/కేతు మరియు సత్య (true) నోడ్ — యాప్ రెండింటినీ చూపుతుంది
+    mean_rahu, _ = swe.calc_ut(jd, swe.MEAN_NODE, FLAGS)
+    pos["RahuMean"] = round(mean_rahu[0], 6)
+    pos["KetuMean"] = round((mean_rahu[0] + 180.0) % 360.0, 6)
+    pos["RahuTrue"] = round(pos["Rahu"], 6)
+    pos["KetuTrue"] = round(pos["Ketu"], 6)
     modes = {}
     for mname, sid in AYANAMSA_MODES.items():
         swe.set_sid_mode(sid)
@@ -94,7 +102,10 @@ for iso, lat, lon, label in CASES:
     })
 
 out = {
-    "source": f"Swiss Ephemeris {swe.version}, SIDM_LAHIRI, TRUE_NODE, whole-sign houses, FLG_SWIEPH",
+    "source": (
+        f"Swiss Ephemeris {swe.version}, SIDM_LAHIRI, whole-sign houses, FLG_SWIEPH; "
+        "Rahu/Ketu are TRUE_NODE, RahuMean/KetuMean are MEAN"
+    ),
     "ayanamsaModes": list(AYANAMSA_MODES.keys()),
     "generated_by": "scripts/golden/make-ephemeris-golden.py",
     "cases": rows,

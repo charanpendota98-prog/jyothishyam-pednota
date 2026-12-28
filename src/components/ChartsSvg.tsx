@@ -830,7 +830,7 @@ export const SouthIndianKundaliSvg: React.FC<KundaliProps> = ({
   const vargaTitleTe = vargaTitleMapTe[division] ?? `వర్గ చక్రం (${division})`;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full">
+    <div className="flex flex-col items-center justify-center w-full" data-tiny-ok>
       <svg
         viewBox="0 0 480 480"
         className="w-full max-w-[490px] h-auto select-none"

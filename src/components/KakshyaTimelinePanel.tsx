@@ -139,7 +139,7 @@ export default function KakshyaTimelinePanel({ chart, year }: Props) {
             </div>
           </div>
 
-          <div className="text-[10px] text-[#EDE8E0]/35 leading-snug">
+          <div className="text-[10px] text-[#EDE8E0]/55 leading-snug">
             ఆధారం: బృహత్ పరాశర హోరా శాస్త్రం — అష్టకవర్గ కక్ష్యా అధ్యాయం (రాశి 30° ను 3°45′
             చొప్పున ఎనిమిది కక్ష్యలు; క్రమం శని, గురు, కుజ, రవి, శుక్ర, బుధ, చంద్ర, లగ్నం).
             సరిహద్దులు గ్రహ స్ఫుటం నుంచి ద్విభాజనంతో — నిమిషం కచ్చితత్వం.

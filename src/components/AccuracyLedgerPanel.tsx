@@ -135,7 +135,7 @@ export function AccuracyLedgerPanel({ lang = 'te', compact = false, defaultOpen 
                 </div>
                 <table className="w-full">
                   <thead>
-                    <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/35">
+                    <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/55">
                       <th className="text-left font-normal pb-1">{isTe ? 'అంశం' : 'Item'}</th>
                       <th className="text-right font-normal pb-1">{isTe ? 'గరిష్ఠ భేదం' : 'max Δ'}</th>
                       <th className="text-right font-normal pb-1">{isTe ? 'ఆర్క్-సెకన్లు' : 'arcsec'}</th>
@@ -181,7 +181,7 @@ export function AccuracyLedgerPanel({ lang = 'te', compact = false, defaultOpen 
                     <div className="text-[9.5px] text-[#EDE8E0]/40 leading-snug mt-0.5">
                       {isTe ? RISE_SET_ACCURACY.definitionTe : RISE_SET_ACCURACY.definitionEn}
                     </div>
-                    <div className="text-[9px] text-[#EDE8E0]/30 mt-0.5">
+                    <div className="text-[9px] text-[#EDE8E0]/50 mt-0.5">
                       {RISE_SET_ACCURACY.cases} {isTe ? 'దినాలు · స్విస్ ఎఫెమెరిస్' : 'days · Swiss Ephemeris'}
                     </div>
                   </div>
@@ -198,7 +198,7 @@ export function AccuracyLedgerPanel({ lang = 'te', compact = false, defaultOpen 
                     <div className="text-[9.5px] text-[#EDE8E0]/40 leading-snug mt-0.5">
                       {isTe ? LUNAR_CALENDAR_ACCURACY.frameNoteTe : LUNAR_CALENDAR_ACCURACY.frameNoteEn}
                     </div>
-                    <div className="text-[9px] text-[#EDE8E0]/30 mt-0.5">
+                    <div className="text-[9px] text-[#EDE8E0]/50 mt-0.5">
                       {LUNAR_CALENDAR_ACCURACY.newMoons} {isTe ? 'అమావాస్యలు ·' : 'new moons ·'}{' '}
                       {LUNAR_CALENDAR_ACCURACY.amantaMonths} {isTe ? 'మాసాలు ·' : 'months ·'}{' '}
                       {LUNAR_CALENDAR_ACCURACY.adhikaMonths} {isTe ? 'అధిక మాసాలు' : 'adhika months'}
@@ -235,7 +235,7 @@ export function AccuracyLedgerPanel({ lang = 'te', compact = false, defaultOpen 
                     : 'fixture: pyswisseph 2.10.03, FLG_SWIEPH'}
                 </span>
               </div>
-              <div className="text-[10px] text-[#EDE8E0]/35 leading-relaxed">
+              <div className="text-[10px] text-[#EDE8E0]/55 leading-relaxed">
                 {isTe
                   ? 'గమనిక: తెలుగు పంచాంగ పత్రికలు, Astro-Vision ముద్రిత జాతకాలు మధ్యమ రాహును వాడతాయి — ఈ యాప్ కూడా ఇప్పుడు మధ్యమ రాహునే (MEAN_NODE) వాడుతుంది; సత్య రాహు స్ఫుటం కూడా విడిగా చూపబడుతుంది. దాంతో సూచన పత్రికల 16 వర్గాల పట్టికలో రాహు/కేతు సహా అన్ని 160 కణాలూ సరిపోతాయి.'
                   : 'Note: Telugu panchanga patrikās and Astro-Vision printed jātakams use the mean node; this app now uses the mean node (MEAN_NODE) too, and shows the true node sphuṭa separately. All 160 varga cells of the reference patrikā — including Rahu/Ketu — now match.'}

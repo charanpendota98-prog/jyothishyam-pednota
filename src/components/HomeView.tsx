@@ -1,3 +1,4 @@
+import { JATHAKAM_PDF_PAGES } from './ClassicalJathakaPdfDocument.tsx';
 import { useMemo, useState } from 'react';
 import BirthTimeInput from './BirthTimeInput';
 import {
@@ -59,7 +60,7 @@ const QUICK_TOOLS: ToolTile[] = [
     id: 'jathaka_book',
     labelTe: 'సంపూర్ణ జాతక గ్రంథం',
     labelEn: 'Complete Jathaka Grantha',
-    descTe: '46 పుటల పుస్తకం · PDF',
+    descTe: `${JATHAKAM_PDF_PAGES} పుటల పుస్తకం · PDF`,
     descEn: 'Read like a book',
     icon: <BookOpen className="h-6 w-6" />,
   },
@@ -191,13 +192,13 @@ export function HomeView({
           <span className="home-hero-greeting">{lang === 'te' ? `${greetingTe()}!` : 'Welcome!'}</span>
           {' '}
           <span className="gradient-text-animated">
-            {t('Give date · time · place — get the complete 46-page grantha', 'తేదీ · సమయం · స్థలం ఇవ్వండి — సంపూర్ణ జాతక గ్రంథం (46 పుటలు) తయారు!')}
+            {t(`Give date · time · place — get the complete ${JATHAKAM_PDF_PAGES}-page grantha`, `తేదీ · సమయం · స్థలం ఇవ్వండి — సంపూర్ణ జాతక గ్రంథం (${JATHAKAM_PDF_PAGES} పుటలు) తయారు!`)}
           </span>
         </h1>
         <p className="home-hero-sub">
           {t(
             'Whoever walks in with any question — hand us their birth date, time and place. We prepare the complete jathakam: charts, planets, dashas, yogas and phalithalu.',
-            'ఎవరైనా ఏ సమస్యతో వచ్చినా — వారి పుట్టిన తేదీ, సమయం, స్థలం ఇస్తే చాలు. కుండలి, గ్రహాలు, దశలు, యోగాలు, ఫలితాలతో కూడిన సంపూర్ణ జాతక గ్రంథం (46 పుటలు, A4 PDF) మేము సిద్ధం చేస్తాం.',
+            `ఎవరైనా ఏ సమస్యతో వచ్చినా — వారి పుట్టిన తేదీ, సమయం, స్థలం ఇస్తే చాలు. కుండలి, గ్రహాలు, దశలు, యోగాలు, ఫలితాలతో కూడిన సంపూర్ణ జాతక గ్రంథం (${JATHAKAM_PDF_PAGES} పుటలు, A4 PDF) మేము సిద్ధం చేస్తాం.`,
           )}
         </p>
         <div className="home-trust-row">
