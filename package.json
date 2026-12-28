@@ -78,7 +78,8 @@
     "verify:at-rest-server": "tsx scripts/verify-at-rest-server.ts",
     "verify:pdf-quality": "tsx scripts/verify-pdf-quality.ts",
     "verify:personalization": "tsx scripts/verify-personalization.ts",
-    "verify:random-charts": "tsx scripts/audit-random-personalization.ts 6"
+    "verify:random-charts": "tsx scripts/audit-random-personalization.ts 6",
+    "verify:reference-exact": "tsx scripts/verify-reference-exact.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
