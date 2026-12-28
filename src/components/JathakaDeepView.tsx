@@ -624,7 +624,7 @@ export function JathakaDeepView({ chart, lang = 'te' }: JathakaDeepViewProps) {
                   className="px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[#EDE8E0]/80"
                 >
                   <span className="text-[#9B8FD4]">{c.level}</span> {c.lordTe}
-                  <span className="text-[#EDE8E0]/35"> · {c.startLocal.slice(0, 10)}</span>
+                  <span className="text-[#EDE8E0]/55"> · {c.startLocal.slice(0, 10)}</span>
                 </span>
               ))}
             </div>
@@ -763,7 +763,7 @@ export function JathakaDeepView({ chart, lang = 'te' }: JathakaDeepViewProps) {
                       >
                         {r.bandLabelTe}
                       </span>
-                      <span className="text-[#EDE8E0]/30"> · {r.lordTe}</span>
+                      <span className="text-[#EDE8E0]/50"> · {r.lordTe}</span>
                     </td>
                   </tr>
                 ))}
@@ -791,7 +791,7 @@ export function JathakaDeepView({ chart, lang = 'te' }: JathakaDeepViewProps) {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-[12px] font-bold font-mono-tabular text-[#E4C68C]">{r.bindus}</div>
-                    <div className="text-[8.5px] text-[#EDE8E0]/35 font-mono-tabular">{r.bandRangeTe}</div>
+                    <div className="text-[8.5px] text-[#EDE8E0]/55 font-mono-tabular">{r.bandRangeTe}</div>
                   </div>
                 </div>
                 <p className="text-[10.5px] leading-relaxed text-[#EDE8E0]/75">{r.phalaTe}</p>
@@ -970,7 +970,7 @@ export function JathakaDeepView({ chart, lang = 'te' }: JathakaDeepViewProps) {
                   <tr key={r.id} className="border-b border-white/5">
                     <td className="py-1.5 pr-2 sticky left-0 bg-[#0B1020] text-[#EDE8E0] font-sans font-semibold whitespace-nowrap">
                       {r.nameTe}
-                      <span className="ml-1 text-[8.5px] text-[#EDE8E0]/35">{r.dignityTe}</span>
+                      <span className="ml-1 text-[8.5px] text-[#EDE8E0]/55">{r.dignityTe}</span>
                     </td>
                     <td className="py-1.5 px-1 text-center text-[#EDE8E0]/50">{r.house}</td>
                     {AREAS.map((a) => {

@@ -397,7 +397,7 @@ export function VastuPlotPlannerPanel({ defaultName = '', defaultVillage = '', i
               />
               <span>
                 {isTe ? c.te : c.en}
-                <span className="block text-[9.5px] text-[#EDE8E0]/35">{isTe ? c.hint : c.hintEn}</span>
+                <span className="block text-[9.5px] text-[#EDE8E0]/55">{isTe ? c.hint : c.hintEn}</span>
               </span>
             </label>
           ))}

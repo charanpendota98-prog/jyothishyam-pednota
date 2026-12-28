@@ -338,7 +338,7 @@ export const YogaPaintings: React.FC<YogaPaintingProps> = ({ chart, lang = 'te' 
   if (!yogas || yogas.length === 0) {
     return (
       <div className="bg-[#0C1120] border border-[#C9A96E]/30 rounded-xl p-6 text-center">
-        <Award className="w-8 h-8 text-[#C9A96E]/30 mx-auto mb-3" />
+        <Award className="w-8 h-8 text-[#C9A96E]/60 mx-auto mb-3" />
         <p className="text-[11px] text-[#EDE8E0]/60">
           {t('No classical yogas detected for painting.', 'ఏ యోగాలు గుర్తించబడలేదు.', lang)}
         </p>

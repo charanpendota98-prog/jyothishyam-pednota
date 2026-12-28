@@ -2286,7 +2286,7 @@ export default function App() {
                   value={toolQuery}
                   onChange={(event) => setToolQuery(event.target.value)}
                   placeholder={lang === 'te' ? 'జాతకం, పంచాంగం, వివాహం, వాస్తు… వెతకండి' : 'Search chart, panchanga, matching, vastu…'}
-                  className="w-full bg-transparent text-sm text-[#F4F0E8] outline-none placeholder:text-[#EDE8E0]/35"
+                  className="w-full bg-transparent text-sm text-[#F4F0E8] outline-none placeholder:text-[#EDE8E0]/55"
                 />
               </label>
             </div>

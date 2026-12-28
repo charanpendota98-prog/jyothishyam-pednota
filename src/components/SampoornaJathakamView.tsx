@@ -957,7 +957,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-[10.5px]">
                         <thead>
-                          <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/35">
+                          <tr className="text-[9.5px] uppercase tracking-wider text-[#EDE8E0]/55">
                             <th className="text-left font-normal pb-1 w-20">పద్ధతి</th>
                             <th className="text-right font-normal pb-1 w-14">స్కోరు</th>
                             <th className="text-left font-normal pb-1 pl-3">గణన (సంఖ్యలతో)</th>
@@ -973,7 +973,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                               </td>
                               <td className="py-1.5 pl-3 text-[#EDE8E0]/70 leading-relaxed">
                                 {v.evidenceTe}
-                                <div className="text-[9.5px] text-[#EDE8E0]/30 mt-0.5">{v.ruleTe}</div>
+                                <div className="text-[9.5px] text-[#EDE8E0]/50 mt-0.5">{v.ruleTe}</div>
                               </td>
                             </tr>
                           ))}
@@ -1000,7 +1000,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                     )}
 
                     {d.pariseelanaTe.map((p, i) => (
-                      <p key={i} className="text-[9.5px] text-[#EDE8E0]/35 leading-relaxed">◦ {p}</p>
+                      <p key={i} className="text-[9.5px] text-[#EDE8E0]/55 leading-relaxed">◦ {p}</p>
                     ))}
                   </div>
                 </div>
@@ -4217,7 +4217,7 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
                   {sahayaka.rows.map((r) => (
                     <tr key={r.id} className="border-b border-white/5">
                       <td className="py-1.5 pr-2 text-[#EDE8E0] font-sans font-semibold whitespace-nowrap">
-                        {r.nameTe} <span className="text-[8.5px] text-[#EDE8E0]/35">{r.dignityTe}</span>
+                        {r.nameTe} <span className="text-[8.5px] text-[#EDE8E0]/55">{r.dignityTe}</span>
                       </td>
                       <td className="py-1.5 px-1 text-center text-[#EDE8E0]/50">{r.house}</td>
                       {SAHAYAKA_AREAS.map((a) => {

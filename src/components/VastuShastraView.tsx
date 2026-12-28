@@ -1022,9 +1022,9 @@ export function VastuShastraView({
             <div className="flex items-center gap-2 text-[10px] font-mono-tabular">
               <span className="text-[#EDE8E0]/50">{isTe ? 'ఇప్పుడు' : 'now'}</span>
               <span className="text-[#C9A96E]">{plan.scoreProjection.current}</span>
-              <span className="text-[#EDE8E0]/30">→</span>
+              <span className="text-[#EDE8E0]/50">→</span>
               <span className="text-[#66CBBF]">{plan.scoreProjection.afterPhase1}</span>
-              <span className="text-[#EDE8E0]/30">→</span>
+              <span className="text-[#EDE8E0]/50">→</span>
               <span className="text-[#5BBFB5]">{plan.scoreProjection.afterPhase2}</span>
               <span className="text-[#EDE8E0]/50">/100</span>
             </div>

@@ -30,7 +30,7 @@ export const SourceStrip: React.FC<{
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[10px] text-[#EDE8E0]/35 leading-snug">
+      <p className="mt-2 text-[10px] text-[#EDE8E0]/55 leading-snug">
         {lang === 'te'
           ? 'మూల గ్రంథాలు పబ్లిక్ డొమైన్ · అధ్యాయ సంఖ్యలు ప్రామాణిక ముద్రణల ఆధారంగా · పూర్తి గ్రంథ మండలం ‘గ్రంథాలు’ ట్యాబ్‌లో'
           : 'Source texts are public domain · chapter numbers follow standard editions · the full corpus is in the “Granthas” tab'}

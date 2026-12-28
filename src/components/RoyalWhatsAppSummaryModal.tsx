@@ -70,7 +70,7 @@ const MiniSouthIndianGrid: React.FC<{
               </span>
             ))
           ) : (
-            <span className="text-[9px] text-white/20">·</span>
+            <span className="text-[9px] text-white/45">·</span>
           )}
         </div>
       </div>

@@ -504,7 +504,7 @@ export const JaiminiCharaDashaVisualizer: React.FC<
                   <div className="text-[11px] font-bold truncate">{prat.rasiNameTe}</div>
                   <div
                     className={`text-[9px] font-mono-tabular mt-0.5 ${
-                      isPratSelected ? 'text-[#090C18]/80' : 'text-[#EDE8E0]/55'
+                      isPratSelected ? 'text-[#5BBFB5]' : 'text-[#EDE8E0]/55'
                     }`}
                   >
                     {prat.startDate.slice(5)}

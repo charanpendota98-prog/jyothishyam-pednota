@@ -110,10 +110,10 @@ export default function DrishtiPanel({ chart }: { chart: CompleteChartResult }) 
                 className="flex items-center gap-2 text-[10.5px] border-b border-white/[0.05] py-1"
               >
                 <span className="text-[#EDE8E0]/80 w-14 shrink-0">{p.aTe}</span>
-                <span className="text-[#EDE8E0]/30">→</span>
+                <span className="text-[#EDE8E0]/50">→</span>
                 <span className="text-[#EDE8E0]/80 w-14 shrink-0">{p.bTe}</span>
                 <span className="text-[#C9A96E] font-mono-tabular w-12 text-right">{p.aToB.toFixed(1)}</span>
-                <span className="text-[#EDE8E0]/30">/</span>
+                <span className="text-[#EDE8E0]/50">/</span>
                 <span className="text-[#5BBFB5] font-mono-tabular w-12">{p.bToA.toFixed(1)}</span>
                 {p.mutual && (
                   <span className="ml-auto text-[9px] text-[#C9A96E] flex items-center gap-0.5">
@@ -155,7 +155,7 @@ export default function DrishtiPanel({ chart }: { chart: CompleteChartResult }) 
         </div>
       )}
 
-      <div className="text-[10px] text-[#EDE8E0]/35 leading-snug">{report.sourceTe}</div>
+      <div className="text-[10px] text-[#EDE8E0]/55 leading-snug">{report.sourceTe}</div>
     </section>
   );
 }
