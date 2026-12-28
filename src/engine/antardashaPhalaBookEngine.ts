@@ -18,6 +18,20 @@ import type { CompleteChartResult } from './ephemeris.ts';
 import type { DashaNode } from './vimshottariDeepEngine.ts';
 import { computeVimshottariDeep } from './vimshottariDeepEngine.ts';
 import { BHAVA_THEMES_TE } from './ashtakavargaPhalaEngine.ts';
+import { TELUGU_RASIS } from './rasiNames.ts';
+
+/** సూర్యునికి 8° లోపు ఉన్న గ్రహం అస్తంగతం (మౌఢ్యం). */
+const combustIds = (chart: CompleteChartResult): Set<string> => {
+  const sun = chart.planets.find((p) => p.id === 'Sun');
+  const out = new Set<string>();
+  if (!sun) return out;
+  for (const p of chart.planets) {
+    if (p.id === 'Sun' || p.id === 'Rahu' || p.id === 'Ketu') continue;
+    const gap = Math.abs(((p.siderealLon - sun.siderealLon + 540) % 360) - 180);
+    if (gap <= 8) out.add(p.id);
+  }
+  return out;
+};
 
 export interface BhuktiPhalaRow {
   mahaLord: string;
@@ -152,6 +166,7 @@ const DIGNITY_POINTS: Record<string, number> = {
 export function computeAntardashaPhalaBook(chart: CompleteChartResult): AntardashaPhalaBook {
   const dasha = computeVimshottariDeep(chart);
   const byId = new Map(chart.planets.map((p) => [p.id, p]));
+  const combust = combustIds(chart);
   const now = Date.now();
 
   const sections: MahaDashaPhalaSection[] = dasha.mahadashas.map((md: DashaNode) => {
@@ -189,24 +204,48 @@ export function computeAntardashaPhalaBook(chart: CompleteChartResult): Antardas
           ? `అనుకూల ఫలం — ${houseTheme(adHouse).split(',')[0]} రంగంలో విజయం`
           : `సమతుల్య కాలం — ${houseTheme(adHouse).split(',')[0]} రంగంపై శ్రద్ధ`;
 
+      // ── ఫల వాక్యం — ప్రతి ముక్కలోనూ ఈ జాతకపు సంఖ్య/గ్రహ స్థితి ఉండాలి ─────
+      // (గతంలో మూడు స్థిర వాక్యాలుండేవి — యాదృచ్ఛిక జాతకాలన్నింటిలోనూ ఒకటే మాట వచ్చేది.)
+      const adRasiTe = adPlanet ? TELUGU_RASIS[adPlanet.signIndex]?.nameTe ?? '' : '';
+      const lordState = [
+        `${PLANET_TE[ad.lord]} ${adHouse}వ భావంలో (${houseTheme(adHouse)})`,
+        adRasiTe ? `${adRasiTe}లో ${dignityTe}` : dignityTe,
+        adPlanet?.isRetrograde ? 'వక్ర గమనం' : 'సవ్య గమనం',
+        adPlanet ? (combust.has(ad.lord) ? 'అస్తంగతుడు' : 'అస్తంగతం కాదు') : '',
+      ].filter(Boolean).join(' · ');
+
+      const relationLine =
+        relationTe === 'మిత్రత్వం'
+          ? `ఇరువురు మిత్రులు కావడంతో ${PLANET_TE[md.lord]} ఇచ్చే రంగానికి ${PLANET_TE[ad.lord]} తోడ్పాటు ఇస్తాడు`
+          : relationTe === 'శత్రుత్వం'
+            ? `ఇరువురు శత్రువులు కావడంతో ${PLANET_TE[md.lord]} రంగంలో ${PLANET_TE[ad.lord]} ఒత్తిడి కలిగిస్తాడు`
+            : `ఇరువురు సమానులు కావడంతో ${PLANET_TE[md.lord]} రంగంలో ఫలం మిశ్రంగా ఉంటుంది`;
+
       const phalaTe = [
         `${PLANET_TE[md.lord]} మహాదశలో ${PLANET_TE[ad.lord]} భుక్తి (${ad.startLocal.slice(0, 10)} – ${ad.endLocal.slice(0, 10)}).`,
-        `మహాదశాధిపతి ${mdHouse}వ భావంలో (${houseTheme(mdHouse)}), భుక్త్యధిపతి ${adHouse}వ భావంలో (${houseTheme(adHouse)}) — ${dignityTe}.`,
-        `భుక్త్యధిపతి మహాదశాధిపతి నుండి ${bhuktiFromMaha}వ స్థానంలో; ఇరువురి మధ్య ${relationTe}.`,
+        `మహాదశాధిపతి ${mdHouse}వ భావంలో (${houseTheme(mdHouse)}), భుక్త్యధిపతి ${lordState}.`,
+        `భుక్త్యధిపతి మహాదశాధిపతి నుండి ${bhuktiFromMaha}వ స్థానంలో; ${relationLine}.`,
         dusthanaContact
-          ? `ఇది 6/8/12 సంబంధ కాలం కాబట్టి ఆరోగ్యం, ఋణం, వ్యర్థ ప్రయాణాలు, అనవసర వ్యయాలపై అప్రమత్తత అవసరం. కొత్త పెద్ద పెట్టుబడులు, హడావిడి నిర్ణయాలు వాయిదా వేయడం మేలు; ఉన్న పనులను పూర్తి చేయడంపై దృష్టి పెట్టండి.`
+          ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం 6/8/12 లో కలవడంతో ఈ కాలం శ్రమాధిక్యం — ${PLANET_TE[ad.lord]} ఇచ్చే ${houseTheme(adHouse).split(',')[0]} ఫలం ఆలస్యంగా, ఖర్చుతో కలిసి వస్తుంది (బల స్కోరు ${score}/100).`
           : strongContact
-            ? `ఇది త్రికోణ/కేంద్ర సంబంధ కాలం కాబట్టి కుటుంబం, వృత్తి, ఆర్థిక రంగాలలో ముందడుగు పడుతుంది. భుక్త్యధిపతి భావం (${adHouse}) సూచించే ${houseTheme(adHouse)} విషయాలలో ప్రయత్నం ఫలిస్తుంది; పెద్దల ఆశీస్సు, లిఖిత ఒప్పందాలు అనుకూలం.`
-            : `ఫలితాలు శ్రమానుపాతంగా ఉంటాయి. ${houseTheme(adHouse)} రంగంలో క్రమమైన ప్రయత్నం, ఓర్పు అవసరం; తొందరపాటు నిర్ణయాలు నివారించండి.`,
+            ? `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) ${bhuktiFromMaha}వ స్థానంలో శుభ స్థానానికి కలవడంతో ఈ కాలం అనుకూలం — ${houseTheme(adHouse).split(',')[0]} రంగంలో ${PLANET_TE[ad.lord]} ప్రయత్నానికి తగిన ఫలం (బల స్కోరు ${score}/100).`
+            : `${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) మరియు ${bhuktiFromMaha}వ స్థానం కలిసి మధ్యస్థ ఫలం ఇస్తాయి — ${PLANET_TE[ad.lord]} రంగంలో క్రమమైన ప్రయత్నం, ఓర్పు అవసరం (బల స్కోరు ${score}/100).`,
       ].join(' ');
 
-      const cautionTe = dusthanaContact
-        ? 'ఆరోగ్య పరీక్షలు, ఋణ చెల్లింపు క్రమశిక్షణ, ప్రయాణాల్లో జాగ్రత్త; వాహనం/ఆస్తి లావాదేవీలలో పత్రాల తనిఖీ.'
-        : relationTe === 'శత్రుత్వం'
-          ? 'సహచరులతో అభిప్రాయ భేదాలు రావచ్చు; మాటలో మితత్వం, ఒప్పందాలలో స్పష్టత అవసరం.'
-          : 'ఏదీ తీవ్రంగా లేదు; క్రమశిక్షణ కాపాడుకుంటే ఫలితాలు అనుకూలం.';
+      // ── జాగ్రత్త — భుక్త్యధిపతి స్థితి నుంచే, స్థిర వాక్యం కాదు ─────────────
+      const cautions: string[] = [];
+      if (combust.has(ad.lord)) cautions.push(`${PLANET_TE[ad.lord]} అస్తంగతుడు (సూర్యునికి 8° లోపు) — ${houseTheme(adHouse).split(',')[0]} విషయాల్లో నిర్ణయాలు వాయిదా వేయడం మేలు`);
+      if (adPlanet?.isRetrograde) cautions.push(`${PLANET_TE[ad.lord]} వక్ర గమనం — ${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) పనులు తిరిగి సవరించుకోవాల్సి వస్తుంది`);
+      if (adPlanet?.dignity === 'Debilitated') cautions.push(`${PLANET_TE[ad.lord]} నీచ స్థితిలో — ${houseTheme(adHouse).split(',')[0]} రంగంలో ఆత్మవిశ్వాసం కుంచించుకుపోకుండా చూసుకోవాలి`);
+      if (adPlanet?.dignity === 'Own Sign' || adPlanet?.dignity === 'Exalted') cautions.push(`${PLANET_TE[ad.lord]} స్వ/ఉచ్చ స్థానంలో ఉండటం వల్ల ఒత్తిడి తగ్గుతుంది`);
+      if (DUSTHANA.includes(adHouse)) cautions.push(`భుక్త్యధిపతి ${adHouse}వ (దుష్ఠాన) భావంలో — ${houseTheme(adHouse).split(',')[0]} విషయాల్లో క్రమశిక్షణ`);
+      if (relationTe === 'శత్రుత్వం') cautions.push(`${PLANET_TE[md.lord]}–${PLANET_TE[ad.lord]} శత్రుత్వం — ${houseTheme(adHouse).split(',')[0]} విషయాల్లో అభిప్రాయ భేదాలు, ఒప్పందాల్లో స్పష్టత అవసరం`);
+      if (bhuktiFromMaha === 6 || bhuktiFromMaha === 8 || bhuktiFromMaha === 12) cautions.push(`${PLANET_TE[md.lord]} నుంచి ${PLANET_TE[ad.lord]} ${bhuktiFromMaha}వ స్థానంలో — ${houseTheme(adHouse).split(',')[0]} పనులలో ఆటంకాలు, ఆలస్యం సహజం`);
+      const cautionTe = cautions.length
+        ? `${cautions.slice(0, 3).join('; ')}.`
+        : `${PLANET_TE[ad.lord]} ఈ భుక్తిలో నిర్దిష్ట దోషం లేదు — ${houseTheme(adHouse).split(',')[0]} రంగంలో క్రమశిక్షణ కాపాడుకుంటే ఫలితాలు అనుకూలం.`;
 
-      const remedyTe = `${DEITY_TE[ad.lord] ?? 'ఇష్టదైవం'} ఆరాధన; ${DANA_TE[ad.lord] ?? 'దానధర్మాలు'}.`;
+      const remedyTe = `${DEITY_TE[ad.lord] ?? 'ఇష్టదైవం'} ఆరాధన; ${DANA_TE[ad.lord] ?? 'దానధర్మాలు'} — ${adHouse}వ భావం (${houseTheme(adHouse).split(',')[0]}) కోసం ఈ భుక్తిలో చేయాల్సినది.`;
 
       return {
         mahaLord: md.lord,
