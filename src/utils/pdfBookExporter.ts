@@ -10,8 +10,13 @@ export interface PdfExportOptions {
    * 1.85 (పాత విలువ) = 228 DPI — తెరపై బాగానే ఉంటుంది, అచ్చులో సన్నంగా కనిపిస్తుంది.
    */
   renderScale?: number;
-  /** JPEG నాణ్యత (0–1). పాఠ్యం ఉన్న పుటలకు 0.96 సిఫారసు. */
+  /** JPEG నాణ్యత (0–1). పాఠ్యం ఉన్న పుటలకు 0.96 సిఫారసు. PNG ఎంపికలో ఉపయోగం లేదు. */
   jpegQuality?: number;
+  /**
+   * పుట చిత్రం నమూనా: `PNG` (నష్టరహితం — పాఠ్యం అతి స్పష్టం, ఫైల్ పెద్దది) లేదా
+   * `JPEG` (చిన్నది, కానీ అంచుల్లో మసక). డిఫాల్ట్ **PNG** — “అచ్చు పుస్తకం” నాణ్యత.
+   */
+  imageFormat?: 'PNG' | 'JPEG';
 }
 
 /**
@@ -30,12 +35,14 @@ export function renderDpi(renderScale: number): number {
 /** ముద్రణ ప్రమాణం — 733 px × 3.2 = 2346 px / 198 mm ≈ 301 DPI. */
 /**
  * పుట రెండర్ స్కేల్. 194mm వెడల్పు × ఈ స్కేల్ ⇒ ముద్రణ రిజల్యూషన్.
- * 2.2 ⇒ సుమారు 200 DPI — యూజర్ రిఫరెన్స్ PDF (A4 పుట 1654×2339 px) కూడా సరిగ్గా
- * ఈ స్థాయిలోనే ఉంది. మునుపు 3.2 (≈300 DPI) ఉండేది: నాణ్యత కంటికి తేడా లేకుండా
- * డౌన్‌లోడ్ 15 నిమిషాలు పట్టేది — ఇప్పుడు సగం సమయం, ఫైల్ సగం పరిమాణం.
+ * 3.2 ⇒ **≈301 DPI** (A4 పుట 2346 px వెడల్పు) — అచ్చు పుస్తక ప్రమాణం.
+ *
+ * 2026-12-28 సవరణ: 2.2 (≈207 DPI) తో PDF ముద్రించినప్పుడు తెలుగు అక్షరాల అంచులు
+ * మసకగా (సోడీ/జిరాక్స్ లాగా) కనిపించాయి. ఇప్పుడు 300 DPI + **నష్టరహిత PNG**
+ * డిఫాల్ట్ — ఫైల్ పెద్దది అవుతుంది, కానీ అదే “అచ్చు పుస్తకం” నాణ్యత.
  */
-export const PRINT_RENDER_SCALE = 2.2;
-/** వేగవంతమైన ప్రివ్యూ — ~208 DPI. */
+export const PRINT_RENDER_SCALE = 3.2;
+/** వేగవంతమైన ప్రివ్యూ — ~208 DPI (తెరపై చూడటానికి మాత్రమే). */
 export const SCREEN_RENDER_SCALE = 2.2;
 
 /**
@@ -43,6 +50,14 @@ export const SCREEN_RENDER_SCALE = 2.2;
  * ఇమిడ్చేస్తాము (పుస్తకంలో “sheet 1 of 2” అనే అసహజ విభజన రాకూడదు).
  */
 export const SINGLE_SHEET_FIT_RATIO = 1.3;
+
+/**
+ * ఒక పుట ఒక A4 ఆకుపై ఇమడాలంటే ఎంత వరకు కుదించవచ్చు.
+ * 0.68 ⇒ 8.8pt పాఠ్యం 6.0pt అవుతుంది — చిన్నదే కానీ చదవగలిగేది, మరియు
+ * అచ్చు పుస్తకంలో ఒకే పుట కొనసాగింపు షీట్లుగా తెగదు (పాత PDF లో 46 పుటలకు
+ * 78 షీట్లు — 59 “sheet k of N” ముక్కలు — అదే “సోడీ”గా కనిపించడానికి కారణం).
+ */
+export const MAX_SINGLE_SHEET_SHRINK = 0.68;
 
 /** పుట కొద్దిగా పొడవైతే వాడే “దట్టమైన” అక్షర సోపానం (ఒకే A4 లో ఇమడటానికి). */
 export const PDF_FIT_TIGHT_CLASS = 'pdf-fit-tight';
@@ -266,7 +281,59 @@ export async function preloadGranthaPdfFonts(): Promise<void> {
     );
     await document.fonts.ready;
   } catch {
-    /* ఫాంట్ API దొరకని పరిసరాల్లో ఎగుమతి ఆగకూడదు — ఉన్న ఫాంట్‌తోనే కొనసాగుతుంది. */
+    /* ఫాంట్ API దొరకని పరిసరాల్లో ఎగుమతి ఆగకూడదు — క్రింది గ్లిఫ్ తనిఖీ నిర్ణయిస్తుంది. */
+  }
+}
+
+/**
+ * **గ్లిఫ్ హామీ** — తెలుగు అక్షరాలు నిజంగా గీయగలమా అని నిర్ధారణ.
+ *
+ * ఇది లేకపోతే: ఫాంట్ లోడ్ కాకముందే html2canvas గీస్తే PDF లో అక్షరాలన్నీ
+ * ఖాళీ చతురస్రాలు (▯▯▯) అవుతాయి — అంటే పనికిరాని PDF. అలాంటి ఫైల్ ఇవ్వడం కంటే
+ * స్పష్టమైన తెలుగు లోపంతో ఆగడం మంచిది: యూజర్ మళ్లీ నొక్కితే సరి.
+ *
+ * తనిఖీ రెండు స్థాయిలు:
+ *   1. `document.fonts.check()` — ఫాంట్ ముఖం సిద్ధమా
+ *   2. క్యాన్వాస్ కొలత — తెలుగు పదం వెడల్పు ఫాల్‌బ్యాక్ ఫాంట్ వెడల్పుతో సమానమా
+ *      (సమానమంటే అది గీయలేదు — tofu)
+ */
+export async function ensureTeluguGlyphs(timeoutMs = 8000): Promise<void> {
+  if (typeof document === 'undefined') return;
+  const families = ["'Noto Sans Telugu'", "'Noto Serif Telugu'"];
+  const sample = 'క్ష జాతకం శ్రీ ౧౨౩';
+
+  const ready = (): boolean => {
+    if (!document.fonts || typeof document.fonts.check !== 'function') return true;
+    return families.every((f) => document.fonts.check(`400 16px ${f}`, 'అ'));
+  };
+
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline && !ready()) {
+    await document.fonts.load(`400 16px 'Noto Sans Telugu'`, sample).catch(() => undefined);
+    await document.fonts.load(`400 16px 'Noto Serif Telugu'`, sample).catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  if (!ready()) {
+    throw new Error(
+      'ముద్రణ ఫాంట్లు సిద్ధం కాలేదు — PDF తయారు చేయలేదు (తప్పు అక్షరాల PDF ఇవ్వము). ' +
+        'దయచేసి ఒక క్షణం ఆగి మళ్లీ “PDF డౌన్‌లోడ్” నొక్కండి.'
+    );
+  }
+
+  // క్యాన్వాస్ కొలత — ఫాంట్ లోడ్ అయినా గ్లిఫ్ లేకపోతే ఇక్కడ పట్టుబడుతుంది.
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return;
+  const widthWith = (font: string): number => {
+    ctx.font = font;
+    return ctx.measureText(sample).width;
+  };
+  const telugu = widthWith(`16px 'Noto Sans Telugu', monospace`);
+  const fallback = widthWith(`16px monospace`);
+  if (Math.abs(telugu - fallback) < 0.5) {
+    throw new Error(
+      'తెలుగు అక్షరాలు గీయడం సాధ్యం కాలేదు (ఫాంట్ లోడ్ విఫలం) — PDF తయారు చేయలేదు. ' +
+        'పేజీని ఒకసారి రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.'
+    );
   }
 }
 
@@ -306,7 +373,9 @@ export async function exportClassicalJathakaToPdf(
   options?: PdfExportOptions
 ): Promise<void> {
   const renderScale = options?.renderScale ?? PRINT_RENDER_SCALE;
-  const jpegQuality = options?.jpegQuality ?? 0.94;
+  const jpegQuality = options?.jpegQuality ?? 0.96;
+  // నష్టరహిత PNG డిఫాల్ట్ — పాఠ్య అంచులు (తెలుగు గుండ్రని అక్షరాలు) మసకబారకుండా.
+  const imageFormat: 'PNG' | 'JPEG' = options?.imageFormat ?? 'PNG';
   const allPages = Array.from(
     containerEl.querySelectorAll<HTMLElement>('.classical-grantha-page')
   );
@@ -335,6 +404,8 @@ export async function exportClassicalJathakaToPdf(
     statusMessageTe: `ముద్రణ అక్షరాలు సిద్ధమవుతున్నాయి… (Preparing Telugu print fonts)`,
   });
   await preloadGranthaPdfFonts();
+  // **గ్లిఫ్ హామీ** — తెలుగు అక్షరాలు లేని PDF ఎప్పుడూ ఇవ్వము.
+  await ensureTeluguGlyphs();
   // ముఖచిత్రంపై శ్రీ గణేశ చిత్రం మొదలైన బొమ్మలు ముందే డీకోడ్ అవ్వాలి.
   await preloadImages(containerEl);
 
@@ -469,10 +540,13 @@ export async function exportClassicalJathakaToPdf(
         dataUrl: string,
         heightMm: number,
         sheetIndex: number,
-        sheetTotal: number
+        sheetTotal: number,
+        layout?: { xMm: number; widthMm: number }
       ): void => {
         addSheet();
-        pdf.addImage(dataUrl, 'JPEG', marginMm, marginMm, printableWidthMm, heightMm, undefined, 'SLOW');
+        const xMm = layout?.xMm ?? marginMm;
+        const widthMm = layout?.widthMm ?? printableWidthMm;
+        pdf.addImage(dataUrl, imageFormat, xMm, marginMm, widthMm, heightMm, undefined, 'SLOW');
 
         // పుట-సంఖ్య ప్లేట్ (cartouche): అడుగు ఫ్రేమ్ గీతను కలిపే బంగారు చట్రం —
         // అచ్చు పుస్తకాల్లో పుట సంఖ్య ఎలా ఉంటుందో అలా.
@@ -514,10 +588,19 @@ export async function exportClassicalJathakaToPdf(
       // ఒక గ్రంథ-పుట = ఒక A4 షీట్ అనేది పుస్తక నియమం. పుట కొద్దిగా పొడవైతే
       // (≤ 30%) కోయకుండా సూక్ష్మంగా కుదిస్తాము — పాఠ్యం తెగదు, షీట్లు పెరగవు.
       // 30% కంటే ఎక్కువ పొడవైతే మాత్రమే క్రింద కోత విధానం అమలవుతుంది.
-      if (fullHeightMm <= printableHeightMm * SINGLE_SHEET_FIT_RATIO) {
-        const scaleFix = fullHeightMm > printableHeightMm ? printableHeightMm / fullHeightMm : 1;
-        const data = canvas.toDataURL('image/jpeg', jpegQuality);
-        addSheetImage(data, fullHeightMm * scaleFix, 0, 1);
+      // ఒక పుట = ఒక ఆకు (పుస్తక నియమం). కొద్దిగా పొడవైనా **దామాషాగా కుదిస్తాము** —
+      // “sheet 1 of 2” ముక్కలు పుస్తకంలో ఎప్పుడూ ఉండకూడదు. చాలా పొడవైతే మాత్రమే కోత.
+      const oneSheetFactor = fullHeightMm > 0 ? printableHeightMm / fullHeightMm : 1;
+      if (oneSheetFactor >= MAX_SINGLE_SHEET_SHRINK) {
+        const data =
+          imageFormat === 'PNG' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', jpegQuality);
+        const factor = Math.min(1, oneSheetFactor);
+        const widthMm = printableWidthMm * factor;
+        const heightMm = fullHeightMm * factor;
+        addSheetImage(data, heightMm, 0, 1, {
+          xMm: marginMm + (printableWidthMm - widthMm) / 2,
+          widthMm,
+        });
       } else {
         // పొడవుైన పుట — A4 ఎత్తు ముక్కలుగా కోత; ఖాళీ చివరి ముక్క వదిలివేయి.
         const sliceCanvas = document.createElement('canvas');
@@ -576,7 +659,10 @@ export async function exportClassicalJathakaToPdf(
 
             if (!blank) {
               slices.push({
-                data: sliceCanvas.toDataURL('image/jpeg', jpegQuality),
+                data:
+                  imageFormat === 'PNG'
+                    ? sliceCanvas.toDataURL('image/png')
+                    : sliceCanvas.toDataURL('image/jpeg', jpegQuality),
                 heightMm: sliceHeightPx / pxPerMm,
               });
             }

@@ -245,12 +245,15 @@ export const SampoornaJathakamView: React.FC<SampoornaJathakamProps> = ({
       );
     } catch (err) {
       console.error('PDF export error:', err);
+      // గ్లిఫ్/ఫాంట్ లోపాలు స్పష్టమైన తెలుగు సందేశంతో వస్తాయి — అవి అలాగే చూపుతాము.
+      const message = err instanceof Error && /ఫాంట్|అక్షరాలు/.test(err.message)
+        ? err.message
+        : 'PDF డౌన్‌లోడ్‌లో అంతరాయం కలిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.';
       setPdfProgress({
         isExporting: false,
         currentPage: 0,
         totalPages: selectedPages.length,
-        statusMessageTe:
-          'PDF డౌన్‌లోడ్‌లో అంతరాయం కలిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.',
+        statusMessageTe: message,
       });
     }
   };
