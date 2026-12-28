@@ -448,14 +448,15 @@ export async function exportClassicalJathakaToPdf(
   // (నిజమైన అచ్చు పుస్తకాల్లా: "పుట 27 / 37" తరువాతి షీట్‌లో "continued").
   let sheetCount = 0;
 
-  /** ప్రతి షీటుకూ పూర్తి-పుట డబుల్ ఫ్రేమ్ (మరూన్ + బంగారు) — పుస్తక పుటలా. */
+  /**
+   * రిఫరెన్స్ (AstroSuite LifeSign) శైలి: పుటకు **చట్రం లేదు**, తెలుపు నేపథ్యం.
+   * frames కోసం ఇంతకు ముందు మరూన్ + బంగారు రెట్టింపు గీతలు గీసేవాళ్లం; ఇప్పుడు
+   * అవి తీసేశాం (docs/REFERENCE-PDF-SPEC.md §1). Constants మిగిలి ఉన్నాయి —
+   * పుట సంఖ్య ప్లేట్ స్థానం లెక్కించడానికి మాత్రమే.
+   */
   const drawPageFrame = (): void => {
-    pdf.setLineWidth(1.1);
-    pdf.setDrawColor(122, 24, 24);
-    pdf.rect(frameOuterMm, frameOuterMm, a4WidthMm - frameOuterMm * 2, a4HeightMm - frameOuterMm * 2);
-    pdf.setLineWidth(0.35);
-    pdf.setDrawColor(201, 169, 110);
-    pdf.rect(frameInnerMm, frameInnerMm, a4WidthMm - frameInnerMm * 2, a4HeightMm - frameInnerMm * 2);
+    void frameOuterMm;
+    void frameInnerMm;
   };
 
   const addSheet = (): void => {
@@ -552,37 +553,17 @@ export async function exportClassicalJathakaToPdf(
         // అచ్చు పుస్తకాల్లో పుట సంఖ్య ఎలా ఉంటుందో అలా.
         // పొడవైన పుట అనేక A4 షీట్లుగా కోసినప్పుడు — "continued" అనే మసక మాట కాకుండా
         // ఏ షీటు, మొత్తం ఎన్ని అని స్పష్టంగా ముద్రిస్తాము (అచ్చు పుస్తకంలో ఎలా ఉంటుందో అలా).
+        // రిఫరెన్స్ ఫుటర్: ఎడమ బ్రాండ్, కుడి పుట సంఖ్య — 6pt బూడిద, చట్రం లేదు.
         const label =
           sheetTotal > 1 ? `${footerBase}  ·  sheet ${sheetIndex + 1} of ${sheetTotal}` : footerBase;
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(6.2);
-        const plateWidth = Math.min(a4WidthMm - 40, pdf.getTextWidth(label) + 8);
-        const plateHeight = 4.6;
-        const plateTop = a4HeightMm - frameOuterMm - plateHeight / 2;
-        const plateLeft = a4WidthMm / 2 - plateWidth / 2;
-        pdf.setFillColor(255, 254, 250);
-        pdf.setDrawColor(201, 169, 110);
-        pdf.setLineWidth(0.35);
-        pdf.rect(plateLeft, plateTop, plateWidth, plateHeight, 'FD');
-        pdf.setTextColor(122, 24, 24);
-        pdf.text(label, a4WidthMm / 2, plateTop + plateHeight / 2 + 1.1, { align: 'center' });
+        pdf.setFontSize(6.0);
+        pdf.setTextColor(102, 102, 102);
+        pdf.text('Sri Sampoorna Jathaka Maha Grantha', marginMm, a4HeightMm - 5);
+        pdf.text(label, a4WidthMm - marginMm, a4HeightMm - 5, { align: 'right' });
 
-        // పొట్టి పుట అడుగున మిగిలిన ఖాళీ సహజంగా కనిపించేలా — పుస్తక శైలి అలంకారం
-        // (బంగారు గీతలు + మరూన్ బిందువు). కంటెంట్ ముగిసిన 9mm కింద గీస్తాము.
-        const contentBottomMm = marginMm + heightMm;
-        const ornamentY = contentBottomMm + 9;
-        if (ornamentY < a4HeightMm - frameOuterMm - 24) {
-          const cx = a4WidthMm / 2;
-          pdf.setDrawColor(201, 169, 110);
-          pdf.setLineWidth(0.4);
-          pdf.line(cx - 26, ornamentY, cx - 7, ornamentY);
-          pdf.line(cx + 7, ornamentY, cx + 26, ornamentY);
-          pdf.setFillColor(122, 24, 24);
-          pdf.circle(cx, ornamentY, 1.3, 'F');
-          pdf.setFillColor(201, 169, 110);
-          pdf.circle(cx - 5, ornamentY, 0.55, 'F');
-          pdf.circle(cx + 5, ornamentY, 0.55, 'F');
-        }
+        // అలంకారం (బంగారు గీతలు + బిందువు) రిఫరెన్స్‌లో లేదు — తీసేశాం.
+        void heightMm;
       };
 
       // ఒక గ్రంథ-పుట = ఒక A4 షీట్ అనేది పుస్తక నియమం. పుట కొద్దిగా పొడవైతే

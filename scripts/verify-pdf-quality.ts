@@ -54,9 +54,18 @@ check('బొమ్మలు ముందే డీకోడ్ అవుతు�
 /* ── 4. షీట్ విభజన ▪ పుట శీర్షికలు ────────────────────────────── */
 const fitRatio = Number(/export const SINGLE_SHEET_FIT_RATIO = ([\d.]+)/.exec(src)?.[1] ?? 0);
 check('ఒక పుట ఒకA4 కి కుదరడం ప్రయత్నిస్తుంది (≤1.35)', fitRatio > 1 && fitRatio <= 1.35, String(fitRatio));
-check('పుట సంఖ్య ప్లేట్ (cartouche) ఉంది', /plateWidth/.test(src) && /pdf\.rect\(plateLeft/.test(src));
-check('రెట్టింపు చట్రం (మరూన్ + బంగారు) ఉంది', /frameOuterMm/.test(src) && /frameInnerMm/.test(src));
-check('అలంకారం (గీతలు + బిందువు) ఉంది', /ornamentY/.test(src));
+/* రిఫరెన్స్ (AstroSuite LifeSign 118 పుటలు) శైలి — చట్రం/అలంకారం లేదు, చిన్న బూడిద ఫుటర్ */
+check(
+  'పుటకు చట్రం గీయబడదు (రిఫరెన్స్ శైలి)',
+  /const drawPageFrame = \(\): void => \{[\s\S]{0,220}?\}/.test(src) &&
+    !/const drawPageFrame = \(\): void => \{[\s\S]{0,220}?pdf\.rect\(/.test(src)
+);
+check('అలంకారం (గీతలు + బిందువు) తీసేయబడింది', !/ornamentY/.test(src));
+check(
+  'రిఫరెన్స్ లాగా ఫుటర్ (బ్రాండ్ + పుట సంఖ్య) ఉంది',
+  /Sri Sampoorna Jathaka Maha Grantha', marginMm, a4HeightMm - 5/.test(src) &&
+    /setTextColor\(102, 102, 102\)/.test(src)
+);
 check('కుండలి చక్రాలు కత్తిరించబడవు', /data-pdf-atomic/.test(src));
 
 /* ── 4b. “sheet k of N” ముక్కలు నిషేధం ─────────────────────────── */

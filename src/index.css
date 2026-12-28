@@ -642,12 +642,26 @@
     min-height: 0 !important;
     margin: 0 !important;
     padding: 3.5mm 4.5mm !important;
-    border-width: 1.2pt !important;
+    border: 0 !important; /* రిఫరెన్స్: చట్రం లేదు */
+    background: #ffffff !important;
     box-shadow: none !important;
     font-size: 8.8pt !important;
     line-height: 1.32 !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+  }
+
+  /* రిఫరెన్స్ పట్టిక శైలి — నారింజ హెడ్డర్, లేత గులాబీ జీబ్రా */
+  .classical-grantha-page thead tr {
+    background: #c2680e !important;
+  }
+
+  .classical-grantha-page thead th {
+    color: #ffffff !important;
+  }
+
+  .classical-grantha-page tbody tr:nth-child(even) {
+    background: #fbefec !important;
   }
 
   .classical-grantha-page table {
@@ -1177,12 +1191,38 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   min-height: 0 !important;
   margin: 0 !important;
   padding: 10.2mm 8.2mm 5mm !important;
-  border-width: 1.2pt !important;
+  /* రిఫరెన్స్ (AstroSuite LifeSign) శైలి: తెలుపు నేపథ్యం, చట్రం లేదు */
+  border: 0 !important;
+  background: #ffffff !important;
   box-shadow: none !important;
   font-family: 'Noto Sans Telugu', 'Noto Sans Devanagari', Georgia, serif !important;
   font-size: 10pt !important;
   line-height: 1.33 !important;
   color: #221A12 !important;
+}
+
+/* ── రిఫరెన్స్ PDF (AstroSuite LifeSign, 118 పుటలు) శైలి ────────────────────
+   కొలిచిన వివరాలు (docs/REFERENCE-PDF-SPEC.md):
+     · A4 595×842pt, అంచులు 28.3pt (10mm), ఫుటర్ y=820pt లో 6pt #666
+     · పుట నేపథ్యం తెలుపు — డబుల్ బార్డర్/నీడ లేదు
+     · పట్టిక హెడ్డర్ నారింజ, తెల్ల బొద్దు అక్షరాలు; వరుసలు తెలుపు/లేత గులాబీ
+   మన గ్రంథపు మార్గం (ముదురు ఎరుపు చట్రం) రిఫరెన్స్‌కు దగ్గరగా ఉండదు కాబట్టి
+   ఎగుమతి/ముద్రణలో ఈ మూడు లక్షణాలను సరిచేస్తున్నాం. */
+.pdf-a4-export .classical-grantha-page thead tr {
+  background: #c2680e !important; /* నారింజ — తెల్ల అక్షరాలతో 4.6:1 కాంట్రాస్ట్ */
+}
+
+.pdf-a4-export .classical-grantha-page thead th {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.pdf-a4-export .classical-grantha-page tbody tr:nth-child(odd) {
+  background: #ffffff !important;
+}
+
+.pdf-a4-export .classical-grantha-page tbody tr:nth-child(even) {
+  background: #fbefec !important;
 }
 
 .pdf-a4-export .classical-grantha-page p,
