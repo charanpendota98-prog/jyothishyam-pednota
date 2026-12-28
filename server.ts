@@ -1,6 +1,7 @@
 // Environment must be loaded before any module body reads process.env.
 import 'dotenv/config';
 import { reviewSafetyText } from './src/agents/careSkills.ts';
+import { readSealedFile, resolveKey, writeSealedFile } from './src/security/atRest.ts';
 import express from 'express';
 import compression from 'compression';
 import type { NextFunction, Request, Response } from 'express';
@@ -318,11 +319,33 @@ interface ProfileStore {
   sessions: Record<string, BirthInput[]>;
 }
 
+/**
+ * డేటా కీ (AES-256-GCM) — మొదటిసారి వాడినప్పుడు మాత్రమే లోడ్/సృష్టి.
+ * `JYOTHISHYA_DATA_KEY` ఇస్తే అది; లేకపోతే `<dataDir>/store.key` (0600).
+ */
+let dataKeyCache: Buffer | null = null;
+function dataKey(): Buffer {
+  if (!dataKeyCache) dataKeyCache = resolveKey(PROFILE_STORE_DIR);
+  return dataKeyCache;
+}
+
 function loadProfileStore(): ProfileStore {
   try {
-    if (!fs.existsSync(PROFILE_STORE_FILE)) return { version: 2, sessions: {} };
-    const raw = fs.readFileSync(PROFILE_STORE_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
+    type StoredProfiles = BirthInput[] | { version?: number; sessions?: Record<string, BirthInput[]> };
+    const sealed = readSealedFile<StoredProfiles>(PROFILE_STORE_FILE, dataKey());
+    if (!sealed) return { version: 2, sessions: {} };
+    const parsed = sealed.value;
+    if (!sealed.encrypted) {
+      // పాత సాదా ఫైలు — వెంటనే ఎన్‌క్రిప్ట్ చేసి రాసేస్తాము (ఇక సాదాగా ఉండదు)
+      console.warn('[profiles] పాత సాదా నిల్వ కనబడింది — ఇప్పుడు ఎన్‌క్రిప్ట్ చేస్తున్నాం');
+      setTimeout(() => {
+        try {
+          if (parsed && typeof parsed === 'object') writeSealedFile(PROFILE_STORE_FILE, parsed, dataKey());
+        } catch (err) {
+          console.warn('[profiles] ఎన్‌క్రిప్షన్ అప్‌గ్రేడ్ విఫలం:', err);
+        }
+      }, 0);
+    }
     if (Array.isArray(parsed)) {
       const legacy = parsed.filter((p: any) => p && typeof p.name === 'string') as BirthInput[];
       return legacy.length ? { version: 2, sessions: { legacy } } : { version: 2, sessions: {} };
@@ -339,9 +362,8 @@ function loadProfileStore(): ProfileStore {
 function persistProfileStore(store: ProfileStore) {
   try {
     fs.mkdirSync(PROFILE_STORE_DIR, { recursive: true });
-    const tmp = `${PROFILE_STORE_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
-    fs.renameSync(tmp, PROFILE_STORE_FILE);
+    // డిస్క్‌లో ఎప్పుడూ ఎన్‌క్రిప్టెడ్ (AES-256-GCM) + అణు రీతి (tmp → rename)
+    writeSealedFile(PROFILE_STORE_FILE, store, dataKey());
   } catch (err) {
     console.warn('[profiles] నిల్వ చేయలేకపోయాం:', err);
   }
