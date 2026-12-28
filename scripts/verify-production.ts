@@ -11,7 +11,8 @@
  *   6. `/health` 200 · ప్రాసెస్ క్రాష్ అవ్వదు
  */
 import assert from 'node:assert/strict';
-import { spawn, type ChildProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
+import { installCleanupHooks, killTree, spawnServer } from './lib/serverProcess';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,7 +44,9 @@ const env = {
   FRAME_ANCESTORS: '',
 };
 
-const child: ChildProcess = spawn(process.execPath, ['server.ts'], {
+installCleanupHooks();
+
+const child: ChildProcess = spawnServer(process.execPath, ['server.ts'], {
   cwd: root,
   env,
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -53,7 +56,9 @@ child.stdout?.on('data', (d) => (serverLog += String(d)));
 child.stderr?.on('data', (d) => (serverLog += String(d)));
 
 const cleanup = () => {
-  if (!child.killed) child.kill('SIGTERM');
+  killTree(child, 'SIGTERM');
+  // 1.5 సెకన్లలో ఆగకపోతే సమూహాన్ని బలవంతంగా ఆపు (మిగిలిన ప్రక్రియలు మెమరీ నింపకుండా)
+  setTimeout(() => killTree(child, 'SIGKILL'), 1500).unref?.();
 };
 process.on('exit', cleanup);
 

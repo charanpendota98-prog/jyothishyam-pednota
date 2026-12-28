@@ -8,7 +8,8 @@
  *  4. JYOTHISHYA_AUTH తప్పు రూపంలో ఉంటే సర్వర్ మొదలవకూడదు (fail-fast).
  */
 import assert from 'node:assert/strict';
-import { spawn, type ChildProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
+import { installCleanupHooks, killTree, spawnServer } from './lib/serverProcess';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -38,10 +39,12 @@ function freePort(): Promise<number> {
 
 type Launch = { child: ChildProcess; url: string; boundHost: string; stop: () => void };
 
+installCleanupHooks();
+
 async function launch(env: Record<string, string>): Promise<Launch> {
   const port = await freePort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jyotishyam-private-'));
-  const child = spawn(TSX, [SERVER], {
+  const child = spawnServer(TSX, [SERVER], {
     cwd: ROOT,
     env: {
       ...process.env,
@@ -65,7 +68,7 @@ async function launch(env: Record<string, string>): Promise<Launch> {
   });
 
   const stop = () => {
-    if (!child.killed) child.kill('SIGKILL');
+    killTree(child);
     child.stdout?.destroy();
     child.stderr?.destroy();
     child.unref();
@@ -151,7 +154,7 @@ console.log('\nప్రైవేట్ మోడ్ (loopback + optional passwo
 // ── 3. తప్పు రూపం → సర్వర్ మొదలవకూడదు ────────────────────────────────────────
 {
   const port = await freePort();
-  const child = spawn(TSX, [SERVER], {
+  const child = spawnServer(TSX, [SERVER], {
     cwd: ROOT,
     env: {
       ...process.env,
