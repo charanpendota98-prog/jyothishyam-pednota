@@ -70,7 +70,8 @@
     "verify:vastu-three-plans": "tsx scripts/verify-vastu-three-plans.ts",
     "audit:contrast": "tsx scripts/audit-contrast.ts",
     "verify:client-registry": "tsx scripts/verify-client-registry.ts",
-    "verify:gate-hygiene": "tsx scripts/verify-gate-hygiene.ts"
+    "verify:gate-hygiene": "tsx scripts/verify-gate-hygiene.ts",
+    "verify:deploy-plan": "tsx scripts/verify-deploy-plan.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

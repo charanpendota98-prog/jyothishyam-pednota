@@ -16,7 +16,11 @@ services:
     container_name: jyothishyam
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      # భద్రత: డిఫాల్ట్‌గా **లూప్‌బ్యాక్ మాత్రమే** (127.0.0.1) — నెట్‌వర్క్‌లో ఎవరికీ కనిపించదు.
+      # కొన్ని ల్యాప్‌టాప్‌లు వాడాలంటే రెండు మార్గాలు (ఏది ఒకటి):
+      #   • Tailscale (సిఫారసు): JYOTHISHYA_BIND=127.0.0.1 పెట్టి `tailscale serve 3000`
+      #   • అదే Wi-Fi లో మాత్రమే: .env లో JYOTHISHYA_BIND=0.0.0.0 (ఫైర్‌వాల్‌లో పోర్టు మూయండి)
+      - "${JYOTHISHYA_BIND:-127.0.0.1}:3000:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
