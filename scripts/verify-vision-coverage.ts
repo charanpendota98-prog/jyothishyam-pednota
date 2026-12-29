@@ -35,7 +35,7 @@ const COVERED: { n: number; lifeSign: string; marker: string; page: number }[] =
   { n: 18, lifeSign: 'Transit / Favourable Periods / AshtakaVarga Predictions', marker: 'గోచార', page: 33 },
   { n: 18, lifeSign: 'Favourable Periods — లక్ష్యాల వారీ శుభ కాలాలు', marker: 'లక్ష్యాల వారీ శుభ కాలాలు', page: 32 },
   { n: 19, lifeSign: 'Add/View Remarks — పండితుడి వ్యాఖ్యలు', marker: 'పండితుడి వ్యాఖ్యలు', page: 59 },
-  { n: 20, lifeSign: 'PanchaPakshi — జన్మ పక్షి', marker: 'జన్మ పక్షి', page: 60 },
+  { n: 20, lifeSign: 'PanchaPakshi — జన్మ పక్షి', marker: 'జన్మ పక్షి', page: 59 },
 ];
 
 /** ఇంకా మిగిలినవి — విఫలం కావు, కానీ "అన్నీ పూర్తి" అని చెప్పే ముందు ఇవి తెలియాలి */

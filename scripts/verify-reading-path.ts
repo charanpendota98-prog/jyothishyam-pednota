@@ -1,12 +1,12 @@
 /**
  * పఠన మార్గ గేట్ (Reading-path gate)
  *
- * "61 పుటలు ఎవరూ పూర్తిగా చదవరు" — అందుకే గ్రంథంలో రెండు అంతస్తులు:
- *   • ముఖ్య 18 పుటలు (జీవితం అర్థం చేసుకోవడానికి చాలు)
+ * "59 పుటలు ఎవరూ పూర్తిగా చదవరు" — అందుకే గ్రంథంలో రెండు అంతస్తులు:
+ *   • ముఖ్య 16 పుటలు (జీవితం అర్థం చేసుకోవడానికి చాలు)
  *   • సూచన పుటలు (వివర పట్టికలు — పండితులకు)
  *
- * ఈ గేట్ నిర్ధారిస్తుంది: పుటలు తీసేయలేదు (61), ముఖ్య పుటల సంఖ్యలు చెల్లుబాటు,
- * సూచికలో "18 పుటలు" బాక్స్ నిజంగా ముద్రితం, ప్రతి పుట ఏదో ఒక అంతస్తులో ఉంది
+ * ఈ గేట్ నిర్ధారిస్తుంది: పుటలు తీసేయలేదు (59), ముఖ్య పుటల సంఖ్యలు చెల్లుబాటు,
+ * సూచికలో "16 పుటలు" బాక్స్ నిజంగా ముద్రితం, ప్రతి పుట ఏదో ఒక అంతస్తులో ఉంది
  * (ఏ పుటా మర్చిపోబడలేదు).
  */
 import React from 'react';
@@ -39,9 +39,9 @@ const check = (label: string, cond: boolean, detail = '') => {
 };
 
 /* ── 1) పఠన మార్గ నిర్వచనం ── */
-check('ముఖ్య పుటలు 18', CORE_READING_PAGES.length === 18, `${CORE_READING_PAGES.length}`);
+check(`ముఖ్య పుటలు ${CORE_READING_PAGES.length}`, CORE_READING_PAGES.length === 16, `${CORE_READING_PAGES.length}`);
 check('ముఖ్య పుటలు ఆరోహణ క్రమంలో, పునరావృత్తి లేదు', CORE_READING_PAGES.every((n, i, a) => i === 0 || a[i - 1] < n));
-check('ముఖ్య పుటలు 1..61 పరిధిలో', CORE_READING_PAGES.every((n) => n >= 1 && n <= JATHAKAM_PDF_PAGES));
+check('ముఖ్య పుటలు 1..N పరిధిలో', CORE_READING_PAGES.every((n) => n >= 1 && n <= JATHAKAM_PDF_PAGES));
 check('సూచన పుటలు కూడా పరిధిలో', REFERENCE_ONLY_PAGES.every((n) => n >= 1 && n <= JATHAKAM_PDF_PAGES));
 check('రెండో అంతస్తు పుటలు పరిధిలో', SECOND_READING_PAGES.every((n) => n >= 1 && n <= JATHAKAM_PDF_PAGES));
 check('మార్గదర్శన పుటలు పరిధిలో', GUIDE_PAGES.every((n) => n >= 1 && n <= JATHAKAM_PDF_PAGES));
@@ -68,14 +68,14 @@ const html = renderToStaticMarkup(
   } as any)
 );
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-check('సూచికలో "18 పుటలు చాలు" బాక్స్ ముద్రితం', /తొందర ఉంటే[\s\S]{0,40}?18 పుటలు చాలు/.test(text), 'బాక్స్ కనిపించలేదు');
+check('సూచికలో ముఖ్య పుటల బాక్స్ ముద్రితం', /తొందర ఉంటే[\s\S]{0,60}?పుటలు చాలు/.test(text), 'బాక్స్ కనిపించలేదు');
 check('బాక్స్‌లో ముఖ్య పుటల సంఖ్యలు ఉన్నాయి', text.includes(readingPathLineTe(CORE_READING_PAGES)),
   `కనిపించిన సంఖ్యలు సరిపోలలేదు: ${readingPathLineTe(CORE_READING_PAGES)}`);
 check('బాక్స్‌లో రెండో అంతస్తు పుటల సంఖ్యలు ఉన్నాయి', text.includes(readingPathLineTe(SECOND_READING_PAGES)),
   'రెండో అంతస్తు జాబితా లేదు');
 check('"సూచన" గుర్తు సూచికలో ఉంది', /సూచన/.test(text));
-check('పుటల సంఖ్య 61 — ఏ పుటా తీసేయలేదు', (html.match(/<section id="grantha-p/g) ?? []).length === JATHAKAM_PDF_PAGES);
-check('గ్రంథ పేజీ మ్యాప్‌లో 61 పుటలు', (GRANTHA_PAGES as unknown[]).length === JATHAKAM_PDF_PAGES, `${(GRANTHA_PAGES as unknown[]).length}`);
+check(`పుటల సంఖ్య ${JATHAKAM_PDF_PAGES} — ఏ పుటా తీసేయలేదు`, (html.match(/<section id="grantha-p/g) ?? []).length === JATHAKAM_PDF_PAGES);
+check(`గ్రంథ పేజీ మ్యాప్‌లో ${JATHAKAM_PDF_PAGES} పుటలు`, (GRANTHA_PAGES as unknown[]).length === JATHAKAM_PDF_PAGES, `${(GRANTHA_PAGES as unknown[]).length}`);
 
 /* ── 3) ముఖ్య పుటలు నిజంగా ఉన్నాయా (శీర్షికలు) ── */
 const pages: ReadonlyArray<{ num: number; titleTe: string }> = GRANTHA_PAGES;
@@ -84,5 +84,5 @@ for (const n of [1, 2, 4, 21, 23, 24, 34, 45]) {
   check(`ముఖ్య పుట ${n} శీర్షిక ఉంది`, Boolean(page && page.titleTe.length > 5), String(page?.titleTe));
 }
 
-console.log(`\n${fail === 0 ? '✓' : '✗'} పఠన మార్గం: ${pass} పాస్ · ${fail} విఫలం (18 ముఖ్య · ${GUIDE_PAGES.length} మార్గదర్శన · ${REFERENCE_ONLY_PAGES.length} సూచన · ${SECOND_READING_PAGES.length} తర్వాత)`);
+console.log(`\n${fail === 0 ? '✓' : '✗'} పఠన మార్గం: ${pass} పాస్ · ${fail} విఫలం (${CORE_READING_PAGES.length} ముఖ్య · ${GUIDE_PAGES.length} మార్గదర్శన · ${REFERENCE_ONLY_PAGES.length} సూచన · ${SECOND_READING_PAGES.length} తర్వాత)`);
 if (fail) process.exit(1);

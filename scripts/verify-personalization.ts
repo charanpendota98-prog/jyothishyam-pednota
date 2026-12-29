@@ -23,6 +23,7 @@ import { calculateChart, type BirthInput } from '../src/engine/ephemeris';
 import { generateTeluguSampoornaJathakam } from '../src/engine/teluguJathakam';
 import { generateUpayaPariharaReport } from '../src/engine/upayaPariharaEngine';
 import { generateVerificationAndAnalysisReport } from '../src/engine/jathakaVerifications';
+import { JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
 import { generateAstroVisionMasterReport } from '../src/engine/astroVisionAndTransitEngine';
 import { generateSiddhantaAdvancedAppendices } from '../src/engine/siddhantaAdvancedAppendices';
 import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChronicleEngine';
@@ -241,7 +242,7 @@ check(
 /* ── 3. 12 భావాల తీర్పులు జాతకానికి తేడాగా ───────────────────────── */
 const verdictOf = (pages: Map<number, RenderedPage>): string[] => {
   const out: string[] = [];
-  for (let n = 1; n <= 61; n++) {
+  for (let n = 1; n <= JATHAKAM_PDF_PAGES; n++) {
     const t = pages.get(n)?.text ?? '';
     const m = t.match(/మీ \d+వ భావ విషయములలో[^.]{0,200}\. కారణం: ([^.]{10,400})/);
     if (m) out.push(m[1].trim());

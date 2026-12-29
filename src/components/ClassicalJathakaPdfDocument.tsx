@@ -1301,7 +1301,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
           ))}
         </div>
 
-        {/* తొందరగా చదివేవారికి — 61 పుటలు కాదు, 18 పుటలు చాలు */}
+        {/* తొందరగా చదివేవారికి — 59 పుటలు కాదు, ఈ కొన్ని పుటలు చాలు */}
         <div className="mt-2 border-2 border-[#7A1818] bg-[#FFFDF6] px-2 py-[3px]" data-core-reading="1">
           <div className="text-[9px] leading-snug text-[#7A1818]">
             <strong>తొందర ఉంటే — ఈ {CORE_READING_PAGES.length} పుటలు చాలు: </strong>
@@ -2851,40 +2851,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <ReferrerBrandFooter referrer={referrer} />
       </section>
 
-      {/* ===================================================================== */}
-      {/* PAGE: DWADASHA BHAVA DEEP II — భావాలు 7–12                              */}
-      {/* ===================================================================== */}
-      <section id={`grantha-p${pageNumberOf(15)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={pageNumberOf(15)} pageTitleTe="ద్వాదశ భావ సూక్ష్మ విచారం II — భావాలు 7–12 (ఆధారం · అధిపతి · నివాసులు · దృష్టి · బలం · కాలం)" />
-        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
-          <strong className="text-[#7A1818]">బలమైన భావం: </strong>{vistaraDeep.strongBhavaTe} · <strong className="text-[#7A1818]">శ్రద్ధార్హ భావం: </strong>{vistaraDeep.weakBhavaTe}
-        </div>
-        <div className="space-y-2">
-          {vistaraDeep.bhavas.slice(6, 12).map((bh) => (
-            <div key={bh.house} className="border border-[#4A4032]">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="grantha-h4 text-[10px] font-bold">{bh.house}. {bh.titleTe}</span>
-                <span className="text-[8.4px]">
-                  {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
-                {bh.sections.map((sec) => (
-                  <div key={sec.headingTe}>
-                    <span className="font-bold text-[#5C3A21]">{sec.headingTe}: </span>
-                    {sec.bodyTe}
-                  </div>
-                ))}
-              </div>
-              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
-                <div><strong className="text-[#7A1818]">తీర్పు: </strong>{bh.verdictTe}</div>
-                <div><strong className="text-[#144D3E]">పరిహారం: </strong>{bh.remedyTe}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <ReferrerBrandFooter referrer={referrer} />
-      </section>
+            {/* (తీసేశాం: ద్వాదశ భావ సూక్ష్మ విచారం — పుట 34–45 లోని భావ విస్తరం పుటలే ఇదే విషయాన్ని పూర్తిగా చెబుతాయి) */}
 
       {/* ===================================================================== */}
       {/* PAGE: NAVAGRAHA DEEP I — సూర్యుడు · చంద్రుడు · కుజుడు                    */}
@@ -3410,41 +3377,7 @@ export const ClassicalJathakaPdfDocument: React.FC<
         <ReferrerBrandFooter referrer={referrer} />
       </section>
 
-      {/* ===================================================================== */}
-      {/* PAGE: DWADASHA BHAVA DEEP I — భావాలు 1–6                                */}
-      {/* ===================================================================== */}
-      <section id={`grantha-p${pageNumberOf(14)}`} className="classical-grantha-page print-page-break bg-[#FFFEFA] border-[3px] border-double border-[#7A1818] p-5 sm:p-7 shadow-xl">
-        <PageHeaderStrip pageNum={pageNumberOf(14)} pageTitleTe="ద్వాదశ భావ సూక్ష్మ విచారం I — భావాలు 1–6 (ఆధారం · అధిపతి · నివాసులు · దృష్టి · బలం · కాలం)" />
-        <div className="mb-2 border border-[#4A4032] bg-[#FBF6E9] p-2 text-[9px] leading-snug">
-          <strong className="text-[#7A1818]">సమగ్ర సమన్వయం: </strong>{vistaraDeep.synthesisTe}
-          <div className="text-[8px] text-[#5C3A21] mt-0.5">{vistaraDeep.methodNoteTe}</div>
-        </div>
-        <div className="space-y-2">
-          {vistaraDeep.bhavas.slice(0, 6).map((bh) => (
-            <div key={bh.house} className="border border-[#4A4032]">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 bg-[#F3E8CE] px-2 py-1">
-                <span className="grantha-h4 text-[10px] font-bold">{bh.house}. {bh.titleTe}</span>
-                <span className="text-[8.4px]">
-                  {bh.rasiTe} · సర్వాష్టక <strong>{bh.sav}</strong> · {bh.savBandTe} · అధిపతి {bh.lordTe} {bh.lordHouse}వ భావంలో · <strong className="text-[#144D3E]">{bh.scorePct}%</strong>
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-1 text-[8.2px] leading-snug">
-                {bh.sections.map((sec) => (
-                  <div key={sec.headingTe}>
-                    <span className="font-bold text-[#5C3A21]">{sec.headingTe}: </span>
-                    {sec.bodyTe}
-                  </div>
-                ))}
-              </div>
-              <div className="border-t border-[#4A4032]/40 px-2 py-1 text-[8.4px] leading-snug">
-                <div><strong className="text-[#7A1818]">తీర్పు: </strong>{bh.verdictTe}</div>
-                <div><strong className="text-[#144D3E]">పరిహారం: </strong>{bh.remedyTe}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <ReferrerBrandFooter referrer={referrer} />
-      </section>
+            {/* (తీసేశాం: ద్వాదశ భావ సూక్ష్మ విచారం — పుట 34–45 లోని భావ విస్తరం పుటలే ఇదే విషయాన్ని పూర్తిగా చెబుతాయి) */}
       {/* ── పుట 47–58: ద్వాదశ భావ విస్తరం — ప్రతి భావానికి ఒక ప్రత్యేక పుట (LifeSign 17 పుటల శైలి) ── */}
       {vistaraDeep.bhavas.map((bh, idx) => {
         const pageNum = pageNumberOf(47 + idx);

@@ -15,6 +15,7 @@ import { calculateChart, type BirthInput } from '../src/engine/ephemeris';
 import { generateTeluguSampoornaJathakam } from '../src/engine/teluguJathakam';
 import { generateUpayaPariharaReport } from '../src/engine/upayaPariharaEngine';
 import { generateVerificationAndAnalysisReport } from '../src/engine/jathakaVerifications';
+import { JATHAKAM_PDF_PAGES } from '../src/components/ClassicalJathakaPdfDocument';
 import { generateAstroVisionMasterReport } from '../src/engine/astroVisionAndTransitEngine';
 import { generateSiddhantaAdvancedAppendices } from '../src/engine/siddhantaAdvancedAppendices';
 import { generateSampoornaLifeChronicle } from '../src/engine/sampoornaLifeChronicleEngine';
@@ -87,7 +88,7 @@ const FULL = sanitizeReferrer({
 const withBrand = render(FULL);
 const pages = sectionsOf(withBrand);
 
-check('పండితుడు: 61 పుటలు', pages.length === 61, `${pages.length}`);
+check(`పండితుడు: ${JATHAKAM_PDF_PAGES} పుటలు`, pages.length === JATHAKAM_PDF_PAGES, `${pages.length}`);
 check('పండితుడు: ప్రతి పుటకూ బ్రాండ్ ముద్ర', pages.every((p) => p.body.includes('data-referrer-footer="1"')), `${pages.filter((p) => !p.body.includes('data-referrer-footer="1"')).length} పుటలు లేవు`);
 check('పండితుడు: ప్రతి పుటలో పేరు', pages.every((p) => p.body.includes(FULL.name)));
 check('పండితుడు: ప్రతి పుటలో ఫోన్', pages.every((p) => p.body.includes(FULL.phone)));
@@ -116,14 +117,14 @@ const LONG = sanitizeReferrer({
 })!;
 const longBrand = render(LONG);
 check('పొడవైన పేరు: పేరు 60 అక్షరాలకు కత్తిరించబడింది', (LONG.name ?? '').length <= REFERRER_LIMITS.name, `${LONG.name.length}`);
-check('పొడవైన పేరు: 61 పుటలే', sectionsOf(longBrand).length === 61, `${sectionsOf(longBrand).length}`);
+check(`పొడవైన పేరు: ${JATHAKAM_PDF_PAGES} పుటలే`, sectionsOf(longBrand).length === JATHAKAM_PDF_PAGES, `${sectionsOf(longBrand).length}`);
 check('పొడవైన పేరు: ప్రతి పుటలో ముద్ర ఉంది', sectionsOf(longBrand).every((p) => p.body.includes('data-referrer-footer="1"')));
 check('పొడవైన పేరు: ముద్ర ఒకే లైను', sectionsOf(longBrand).every((p) => !/data-referrer-footer="1"[\s\S]{0,600}?<br\s*\/?>/.test(p.body)));
 
 /* ── 3) పండితుడు లేకపోతే ── */
 const noBrand = render(null);
 const noPages = sectionsOf(noBrand);
-check('పండితుడు లేడు: 61 పుటలు', noPages.length === 61, `${noPages.length}`);
+check(`పండితుడు లేడు: ${JATHAKAM_PDF_PAGES} పుటలు`, noPages.length === JATHAKAM_PDF_PAGES, `${noPages.length}`);
 check('పండితుడు లేడు: ప్రతి పుటకూ యాప్ లైను', noPages.every((p) => p.body.includes('data-app-footer="1"')), `${noPages.filter((p) => !p.body.includes('data-app-footer="1"')).length} లేవు`);
 check('పండితుడు లేడు: పండితుడి ముద్ర వద్దు', !noBrand.includes('data-referrer-footer="1"'));
 check('పండితుడు లేడు: పరిచయ బ్లాక్ వద్దు', !noBrand.includes('data-referrer-intro="1"'));
@@ -136,5 +137,5 @@ check('sanitize: ఫోన్ తక్కువ అంకెలు ఉంటే
 check('sanitize: ఫోటో data-URL కానిది తీసేయబడుతుంది', sanitizeReferrer({ name: 'పండితుడు', phone: '9876543210', photoDataUrl: 'http://evil.example/x.png' })?.photoDataUrl === undefined);
 check('sanitize: పొడవైన కథ కత్తిరించబడుతుంది', (sanitizeReferrer({ name: 'పండితుడు', phone: '9876543210', storyTe: 'అ'.repeat(5000) })?.storyTe ?? '').length <= REFERRER_LIMITS.storyTe);
 
-console.log(`\n${fail === 0 ? '✓' : '✗'} పండితుడి బ్రాండింగ్: ${pass} పాస్ · ${fail} విఫలం (61 పుటలు · ప్రతి పుట అడుగున ఒకే లైను)`);
+console.log(`\n${fail === 0 ? '✓' : '✗'} పండితుడి బ్రాండింగ్: ${pass} పాస్ · ${fail} విఫలం (${JATHAKAM_PDF_PAGES} పుటలు · ప్రతి పుట అడుగున ఒకే లైను)`);
 if (fail) process.exit(1);

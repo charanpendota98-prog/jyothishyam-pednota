@@ -95,7 +95,7 @@ for (const { label, input } of CASES) {
   // 4) జన్మ నక్షత్రం + పాదం — ముఖచిత్రం · ముఖపత్రం · దశా పుటలో ఒకటే
   const nakTe = jathakam.janmaNakshatramTe ?? '';
   const nakShort = nakTe.split(' ')[0];
-  const nakPages = [1, 2, 61].filter((n) => !P(n).includes(nakShort));
+  const nakPages = [1, 2, JATHAKAM_PDF_PAGES].filter((n) => !P(n).includes(nakShort));
   if (nakPages.length === 0) ok();
   else bad(label, `జన్మ నక్షత్రం (${nakShort}) సరిపోలని పుటలు: ${nakPages.join(', ')}`);
   // దశా శేషం (బాల్యంలో మొదటి మహాదశ) పుస్తకంలో ఎక్కడో ఒకచోట ఉండాలి
