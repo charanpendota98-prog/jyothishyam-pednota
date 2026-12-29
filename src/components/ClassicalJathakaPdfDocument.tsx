@@ -3459,59 +3459,34 @@ export const ClassicalJathakaPdfDocument: React.FC<
               pageTitleTe={`ద్వాదశ భావ విస్తరం — ${bh.house}. ${bh.titleTe} (${bh.rasiTe})`}
             />
 
-            {/* భావ ముఖ్య సంగ్రహం */}
-            <div className="border-2 border-[#7A1818] bg-[#FBF6E9] p-2.5 mb-3 text-[10px] leading-relaxed text-justify">
-              <div className="font-bold text-[#7A1818] text-[11px] mb-1">
-                {bh.house}. {bh.titleTe} · {bh.rasiTe} · అధిపతి {bh.lordTe}
+            {/* భావ ముఖ్య సంగ్రహం — రిఫరెన్స్ శైలి: పెట్టె లేదు, నిండు వాక్యాలు */}
+            <div className="mb-2.5">
+              <div className="grantha-h3 text-[11pt]">
+                {bh.house}. {bh.titleTe} — {bh.rasiTe}
               </div>
-              <div className="text-[#3B2A1A]">{bh.themeTe}</div>
-              <div className="mt-1 text-[#144D3E] font-semibold">{bh.verdictTe}</div>
+              <p className="grantha-prose">{bh.themeTe}</p>
+              <p className="grantha-prose grantha-prose-key">{bh.verdictTe}</p>
             </div>
 
-            {/* భావ కారక సంఖ్యలు */}
-            <table className="w-full border-collapse border border-[#4A4032] text-[9px] mb-3">
-              <thead>
-                <tr className="bg-[#7A1818] text-white">
-                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">అంశం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">వివరం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">అంశం</th>
-                  <th className="py-0.5 px-1.5 text-left border border-[#4A4032]">వివరం</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="bg-[#FFFEFA]">
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">భావాధిపతి</td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-bold text-[#7A1818]">
-                    {bh.lordTe} ({bh.lordHouse}వ భావంలో · {bh.lordDignityTe} · షడ్బల నిష్పత్తి {bh.lordShadbalaRatio.toFixed(2)})
-                  </td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">నివాస గ్రహాలు</td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
-                    {bh.occupantsTe.length ? `${bh.occupantsTe.join(', ')} (${bh.occupantNatureTe})` : 'ఖాళీ'}
-                  </td>
-                </tr>
-                <tr className="bg-[#F9F4E8]">
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">దృష్టి</td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50">
-                    {bh.aspectersTe.length ? bh.aspectersTe.join(', ') : 'ఎవరూ లేరు'} · శుభ {bh.beneficAspects} / పాప {bh.maleficAspects}
-                  </td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">అష్టకవర్గ బిందువులు</td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-mono-tabular">
-                    {bh.sav} ({bh.savBandTe}) · భావ బలం {bh.scorePct}%
-                  </td>
-                </tr>
-                <tr className="bg-[#FFFEFA]">
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50 font-semibold text-[#5C3A21]">భావ వర్గం</td>
-                  <td className="py-0.5 px-1.5 border border-[#4A4032]/50" colSpan={3}>{bh.houseClassTe}</td>
-                </tr>
-              </tbody>
-            </table>
+            {/* భావాధిపతి · నివాసులు · దృష్టి · బలం — వాక్య రూపంలో (రిఫరెన్స్ లో పట్టిక లేదు) */}
+            <div className="mb-2">
+              <div className="grantha-h4">భావాధిపతి, నివాసులు, దృష్టి, బలం</div>
+              <p className="grantha-prose">
+                భావాధిపతి <strong>{bh.lordTe}</strong> — {bh.lordHouse}వ భావంలో · {bh.lordDignityTe} · షడ్బల నిష్పత్తి{' '}
+                {bh.lordShadbalaRatio.toFixed(2)}. నివాస గ్రహాలు:{' '}
+                {bh.occupantsTe.length ? `${bh.occupantsTe.join(', ')} (${bh.occupantNatureTe})` : 'ఏ గ్రహమూ లేదు'}. దృష్టి:{' '}
+                {bh.aspectersTe.length ? bh.aspectersTe.join(', ') : 'ఎవరూ లేరు'} — శుభ {bh.beneficAspects} · పాప{' '}
+                {bh.maleficAspects}. అష్టకవర్గ బిందువులు {bh.sav} ({bh.savBandTe}) · భావ బలం {bh.scorePct}%. ఈ భావం{' '}
+                {bh.houseClassTe}.
+              </p>
+            </div>
 
-            {/* సూక్ష్మ విచారాలు */}
-            <div className="space-y-1.5 mb-3">
+            {/* సూక్ష్మ విచారాలు — నీలం ఉపశీర్షిక + నిండు వాక్యాలు */}
+            <div className="mb-2.5">
               {bh.sections.map((sec) => (
-                <div key={sec.headingTe} className="text-[9.5px] leading-snug">
-                  <div className="font-bold text-[#7A1818]">{sec.headingTe}</div>
-                  <div className="text-[#241C14] text-justify">{sec.bodyTe}</div>
+                <div key={sec.headingTe} className="mb-1.5">
+                  <div className="grantha-h4">{sec.headingTe}</div>
+                  <p className="grantha-prose">{sec.bodyTe}</p>
                 </div>
               ))}
             </div>

@@ -1091,6 +1091,20 @@ button, a, input, select, textarea { transition: outline-color .15s ease; }
   text-rendering: optimizeLegibility;
 }
 
+.grantha-prose {
+  font-size: 10.4pt;
+  line-height: 1.62;
+  text-align: justify;
+  text-justify: inter-word;
+  color: #241C14;
+  margin: 0 0 1.4mm 0;
+  text-indent: 0;
+}
+.grantha-prose-key {
+  color: #144D3E;
+  font-weight: 600;
+}
+
 .grantha-h3 {
   color: #7A1818;
   font-size: 10.4pt;
